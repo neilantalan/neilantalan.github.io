@@ -1,5 +1,34 @@
 # Manila Run / Jasper Racing 3D
 
+## Pasada v0.18 · Flyovers, potholes and DPWH roadworks
+
+Open **Routes** with **F** or the **Transit & Delivery** button. Choose **Manila**, **Kaybiang**, **Tagaytay** or **Baguio**, then press **Drive Flyover** in free drive. If a job is active, finish it or end the shift first. To see the road crew, choose **Manila** and **Free Drive**, then drive straight from Baywalk.
+
+- Seven elevated stretches rise 7–13 metres above the local terrain. Manila has two on Bay Run, Kaybiang has one, and Tagaytay and Baguio each have two. Luneta keeps its garden loop. The camera, traffic, wheels, GPS arrows and gravity follow the ramps. Look for purple lines on the map.
+- Starting a new drive or job changes the pothole layout on all five maps. Resuming keeps the saved layout on this device. Each wheel responds separately. Rough pavement briefly reduces grip and moves the suspension. Rain fills the holes with water. Crossing a pothole never triggers a wall impact.
+- Orange triangles mark 16 fictional DPWH work zones across the five maps. Watch for blinking signs, cones, asphalt patches, a worker with a tamper and a roller. Traffic slows and moves around the work. Signs and cones fold down on contact. The driver controls braking throughout.
+- The update includes the traffic signals and offline web app from the two earlier development builds below. No change to saved coins, unlocks, repairs or fare rules.
+
+### Road assets and tests
+
+The playable file already contains the meshes. To verify their sources, run `python3 tools/road_assets.py` with Python 3.10 or newer. To edit a ramp, change its start, end and peak in the `Flyovers` table in the HTML, then run `python3 tools/road_assets.py --write`. Distances and heights use metres. Keep ramps clear of stops and the tunnel.
+
+The road tests sample 300 randomized layouts, 96 wet and dry vehicle passes, 20,153 deck positions and 17,768 road vertices. See **Play and verify** below for the full suite. Physical Android device testing is still needed.
+
+## Pasada v0.17 · Working Manila traffic signals
+
+- Added 35 signalized city intersections, with 140 far-side traffic masts and clearly colored red, amber and green lamps. Phases stagger by intersection and include all-red clearance intervals.
+- City NPCs slow and queue for a red signal, then accelerate when green. Vehicles already in an intersection clear it; rain changes braking distance. The player remains in full manual control and receives only a helpful signal cue. Bay Run and provincial roads are unchanged.
+- Masts stay outside the drivable boundary, and signal arms have overhead vehicle clearance. Shared lightweight meshes and view culling avoid a large performance cost.
+- Automated tests verify 16,800 non-conflicting phase samples, all mast positions, dry/wet stopping and resumption, live software rendering, existing manual-stop and PWA logic.
+
+## Pasada v0.16 · Installable Android browser edition
+
+- Added a standalone landscape web-app manifest, three original Pasada icons including a maskable icon, and a browser installation button when supported. On compatible Android browsers, use Install app or Add to home screen. This is an installable web app, not a native APK.
+- A service worker caches the complete self-contained game for offline use after a successful online load. The game checks for updated content when online and serves the cached game if the connection fails. Existing browser/device saves are preserved.
+- The offline cache is restricted to Manila Run; the homepage, app-ads.txt, and unrelated applications are not intercepted. Directly opening the HTML file still works without the service worker.
+- Verified offline navigation simulation, versioned URL fallback, cache isolation, manifest/icons, existing 70 manual-stop tests, road contact, GPS and rendering. Actual installation on a physical Android phone remains unverified.
+
 ## Pasada v0.15 · Bay Run and manual stops
 
 - Hold **Brake** or **S / ↓** to stop in the gold ring. Coasting to a standstill works too. Passing a pickup or drop-off at speed leaves the job active. GPS provides a braking cue and directs you back. A held brake stays at zero inside the stop instead of selecting reverse.
@@ -21,7 +50,10 @@ Run the tests from this folder with Node.js. The last check uses Python and Mesa
 ```sh
 node tests/simulation.cjs
 node tests/stops.cjs
+node tests/pwa.cjs
+node tests/signals.cjs
 node tests/road-contact.cjs
+node tests/roads.cjs
 node tests/software-smoke.cjs
 python3 tests/glsl-validate.py index.html
 ```

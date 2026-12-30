@@ -74,3 +74,54 @@ const frames=vm.runInContext(`(()=>{
  return count;
 })()`,ctx,{timeout:18000});
 console.log('PASS exchange poses, hand contact, all seven vehicles, pending incident and passport save',frames);
+
+const signalRender=vm.runInContext(`(function(){
+ career.area=sim.area=0;career.stage=0;career.ticks=1200;syncTraffic(career,true);sim.x=-33;sim.y=-3.3;sim.yaw=0;steeringCam=0;panel=0;
+ let lights=0;streetScene((name)=>{if(name.startsWith('Signal'))lights++},()=>{},0,60,()=>{},false);
+ routeDisplay();render({brake:false});
+ return {lights,hud:$('trafficSignal').textContent,hidden:$('trafficSignal').hidden};
+})()`,ctx,{timeout:15000});assert(signalRender.lights>=4);assert(signalRender.hud.includes('SIGNAL'));assert(!signalRender.hidden);assert(rendered.data.some(v=>v!==0));console.log('PASS actual city signal geometry and HUD',signalRender);
+const deckUI=vm.runInContext(`(()=>{
+ endJob(career);
+ let ramps=0;
+ for(let i=0;i<5;i++){
+   openPanel(3);$('map'+i).onclick();
+   if($('flyover').hidden!==(i===1))throw Error('map shortcut state');
+   if(i===1)continue;
+   $('flyover').onclick();
+   if(panel||career.stage||sim.area!==i||sim.speed!==0||!sim.flyoverTour||!openRoad(i,sim.x,sim.y))throw Error('bad launch');
+   if(!i){
+     hud();routeDisplay();
+     if(!$('distance').textContent.includes('BAY EXIT'))throw Error('wrong tour HUD');
+   }
+   for(const [lo,hi,peak] of Flyovers[i]){
+     const point=courseAt(i,lo+(hi-lo)*.18,-3.1);
+     sim.x=point.x;sim.y=point.y;sim.yaw=steeringCam=point.theta;
+     const pose=gradePose('BodyEco',sim.x,sim.y,sim.yaw,0);
+     const height=altitude(i,sim.x,sim.y);
+     if(Math.abs(height-pose.z)>.001||Math.abs(height-altitude(i,sim.x))<1)throw Error('deck alignment');
+     for(let c=0;c<3;c++)for(let j=0;j<3;j++){
+       const m=pose.m,dp=m[c*3]*m[j*3]+m[c*3+1]*m[j*3+1]+m[c*3+2]*m[j*3+2];
+       if(Math.abs(dp-(c===j?1:0))>1e-7)throw Error('invalid ramp normals');
+     }
+     render(controls());ramps++;
+   }
+ }
+ openPanel(3);$('map0').onclick();$('explore').onclick();
+ career.roadSeed=42;career.rain=true;career.ticks=102;
+ const field=ensureSurface(career),p=field.pits[0];
+ const shot=()=>{const names=[];drawRoadConditions(name=>names.push(name),()=>true);return names};
+ const first=shot();
+ for(const name of ['WorksSign','WorksBeacon','WorksCone','RoadCrew','RoadRoller','FreshTar'])if(!first.includes(name))throw Error('work site missing '+name);
+ if(!surfaceCue(career,sim,0).includes('DPWH'))throw Error('no approach cue');
+ sim.x=p.x-10;sim.y=p.y;render(controls());
+ if(!surfaceCue(career,sim,0).includes('POTHOLE')||!shot().includes('Puddle'+p.size))throw Error('rain hazard');
+ career.rain=false;if(shot().includes('Puddle'+p.size))throw Error('dry puddle');
+ saveCareer();career.roadSeed=777;ensureSurface(career);resumeCareer();
+ if(career.roadSeed!==42||JSON.stringify(ensureSurface(career).pits)!==JSON.stringify(field.pits))throw Error('lost pothole layout');
+ career.stage=3;openPanel(3);const before=career.roadSeed;
+ $('flyover').onclick();if(!$('flyover').hidden||career.stage!==3||career.roadSeed!==before)throw Error('tour cancelled job');
+ return ramps;
+})()`,ctx,{timeout:30000});
+assert.equal(deckUI,7);
+console.log('PASS flyover menu, free drive, deck poses, active job guard, warnings, DPWH props, puddles and per-device road save');
