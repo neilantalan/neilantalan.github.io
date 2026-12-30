@@ -17,7 +17,7 @@ vm.runInContext(prefix+`\n globalThis.test=()=>{const results=[];const no={gas:f
  const ss=createCareer(),sd=new Drive();ss.vehicle=6;sd.x=0;sd.y=-200;sd.speed=18;ss.area=1;sd.x=0;sd.y=-200;
  for(let i=0;i<125;i++)advance(ss,sd,{...no,gas:true,slide:true});
  if(sd.stunt<.8||sd.stuntTicks<90)throw Error('stunt pose did not enter');
- advance(ss,sd,{...no,gas:true});if(ss.stunts!==1||ss.wallet!==3)throw Error('stunt payout '+ss.stunts+' '+ss.wallet);
+ advance(ss,sd,{...no,gas:true});if(ss.stunts!==0||sd.stuntPending!==1)throw Error('stunt paid before recovery');for(let i=0;i<25;i++)advance(ss,sd,{...no,gas:true});if(ss.stunts!==1||ss.wallet!==3)throw Error('stunt payout '+ss.stunts+' '+ss.wallet);
  for(let i=0;i<70;i++)advance(ss,sd,{...no,gas:true,slide:true});if(ss.stunts!==1)throw Error('stunt cooldown');
  const day=worldLighting(1,0),night=worldLighting(3,InitialWorldClock),midnight=worldLighting(0,0),sunrise=worldLighting(0,21600),dusk=worldLighting(0,64800);
  if(day.day!==1||night.night!==1||midnight.night!==1||Math.abs(sunrise.day-.5)>1e-6||dusk.dusk!==1)throw Error('lighting presets or continuity');
@@ -59,6 +59,19 @@ vm.runInContext(prefix+`\n globalThis.test=()=>{const results=[];const no={gas:f
  if(driverRank(rank).name!=='BRONZE'||rank.lastRankBonus!==20||rank.wallet!==offer(rank)+5+20)throw Error('rank milestone');
  finishTrip(rank);if(rank.ratedTrips!==5||rank.fiveStar!==5)throw Error('rank paid twice');
  endJob(rank);if(rank.fiveStar!==5||rank.contract!==0||rank.tripTicks!==0)throw Error('end job lost career');
+  const stuntCareer=createCareer(),bike=new Drive(),neutral={slide:false,brake:false},held={slide:true,brake:false};stuntCareer.vehicle=6;bike.vehicle=6;bike.speed=14;
+ const stepStunt=(k,trick=true)=>{stuntCareer.ticks++;updateStunts(stuntCareer,bike,k,trick)};
+ for(let i=0;i<100;i++)stepStunt(held);if(bike.stuntKind!==0||bike.stunt<.9)throw Error('Superman selection');
+ stepStunt(neutral);if(stuntCareer.wallet!==0||!bike.stuntPending)throw Error('premature stunt payout');
+ for(let i=0;i<25;i++)stepStunt(neutral);if(stuntCareer.wallet!==3||stuntCareer.stunts!==1)throw Error('clean landing payout');
+ for(let i=0;i<300;i++)stepStunt(neutral);
+ stuntCareer.stuntChoice=1;for(let i=0;i<100;i++)stepStunt(held);if(bike.stuntKind!==1)throw Error('wheelie selection');
+ stepStunt(neutral);for(let i=0;i<25;i++)stepStunt(neutral);
+ if(stuntCareer.stunts!==2||stuntCareer.wheelies!==1||stuntCareer.stuntCombos!==1||stuntCareer.wallet!==12)throw Error('two-style combo payout');
+ for(let i=0;i<300;i++)stepStunt(neutral);
+ for(let i=0;i<100;i++)stepStunt(held);stepStunt(neutral);bike.impact=.25;for(let i=0;i<25;i++)stepStunt(neutral);bike.impact=0;
+ if(stuntCareer.wallet!==12||stuntCareer.stunts!==2||bike.stuntPending)throw Error('crashed stunt paid');
+ for(let i=0;i<120;i++)stepStunt(held,false);if(bike.stuntTicks||stuntCareer.wallet!==12)throw Error('stunt allowed on job');
   const trafficScenarios=[];
  for(const rain of [false,true]){
    const state=createCareer(),driver=new Drive();depart(state,driver,4,9,false);state.rain=rain;
@@ -114,4 +127,4 @@ const a=code.indexOf('const models='),z=code.indexOf('const canvas=');vm.runInCo
 
 // Validate actual local save code, including legacy nine-vehicle saves.
 const storage=new Map();ctx.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};const legacy={wallet:55,owned:1,paint:0,pin:0,stat:[0,0,0,0,0,0],fleet:115,vehicle:1,levels:[1,0,2,0,0,0,0,0,0],damage:[0,2,0,3,0,0,0,0,0]};storage.set('manila-run.pista.v1',JSON.stringify(legacy));
-const a2=code.indexOf('const career=createCareer()'),z2=code.indexOf('resumeCareer();',a2);vm.runInContext('const sim=new Drive();'+code.slice(a2,z2)+`\nresumeCareer();globalThis.saved=()=>[career.wallet,career.vehicle,career.levels[2],career.damage[3],career.levels.length,(career.fleet>>9)&7];globalThis.write=()=>{career.stunts=4;career.ratedTrips=5;career.ratingTotal=23;career.fiveStar=3;career.contractWins=2;career.preferredContract=2;career.vehicle=10;career.worldClock=12345;career.timeMode=3;career.rain=true;saveCareer();}`,ctx);assert.deepStrictEqual(Array.from(ctx.saved()),[55,1,2,3,12,7]);ctx.write();const saved=JSON.parse(storage.get('manila-run.pista.v1'));assert.equal(saved.stunts,4);assert.equal(saved.vehicle,10);assert.equal(saved.levels.length,12);assert.equal(saved.timeMode,3);assert.equal(saved.rain,true);assert.equal(saved.ratedTrips,5);assert.equal(saved.ratingTotal,23);assert.equal(saved.fiveStar,3);assert.equal(saved.contractWins,2);assert.equal(saved.preferredContract,2);assert.equal(saved.worldClock,12345);console.log('PASS old save migration and new save round trip');
+const a2=code.indexOf('const career=createCareer()'),z2=code.indexOf('resumeCareer();',a2);vm.runInContext('const sim=new Drive();'+code.slice(a2,z2)+`\nresumeCareer();globalThis.saved=()=>[career.wallet,career.vehicle,career.levels[2],career.damage[3],career.levels.length,(career.fleet>>9)&7];globalThis.write=()=>{career.stunts=4;career.wheelies=2;career.stuntCombos=1;career.stuntChoice=1;career.ratedTrips=5;career.ratingTotal=23;career.fiveStar=3;career.contractWins=2;career.preferredContract=2;career.vehicle=10;career.worldClock=12345;career.timeMode=3;career.rain=true;saveCareer();}`,ctx);assert.deepStrictEqual(Array.from(ctx.saved()),[55,1,2,3,12,7]);ctx.write();const saved=JSON.parse(storage.get('manila-run.pista.v1'));assert.equal(saved.stunts,4);assert.equal(saved.wheelies,2);assert.equal(saved.stuntCombos,1);assert.equal(saved.stuntChoice,1);assert.equal(saved.vehicle,10);assert.equal(saved.levels.length,12);assert.equal(saved.timeMode,3);assert.equal(saved.rain,true);assert.equal(saved.ratedTrips,5);assert.equal(saved.ratingTotal,23);assert.equal(saved.fiveStar,3);assert.equal(saved.contractWins,2);assert.equal(saved.preferredContract,2);assert.equal(saved.worldClock,12345);console.log('PASS old save migration and new save round trip');

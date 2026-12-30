@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');const code=fs.r
 const nodes=new Map(),saved=new Map();let rendered;let rainLines=0;let drawCalls=0;
 function makeCanvas(id){return new Proxy({createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),putImageData:img=>{if(id==='stage'){rendered=img;drawCalls++}},lineTo:()=>{if(id==='weatherFX')rainLines++}}, {get(t,k){return k in t?t[k]:()=>{}},set(t,k,v){t[k]=v;return true}})}
 function element(id){if(!nodes.has(id)){const cv=makeCanvas(id);nodes.set(id,{id,hidden:id==='weatherFX',style:{},classList:{toggle(){}},setAttribute(){},getContext:type=>type==='webgl2'?null:cv})}return nodes.get(id)}
-const ctx={document:{getElementById:element,querySelectorAll:()=>[],fullscreenEnabled:true},console,innerWidth:640,innerHeight:360,devicePixelRatio:.5,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},requestAnimationFrame:()=>{},addEventListener:()=>{},atob};vm.createContext(ctx);vm.runInContext(code,ctx,{timeout:10000});
+const ctx={document:{getElementById:element,querySelectorAll:()=>[],fullscreenEnabled:true},console,innerWidth:640,innerHeight:360,devicePixelRatio:.5,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},requestAnimationFrame:()=>{},addEventListener:()=>{},atob};vm.createContext(ctx);vm.runInContext(code,ctx,{timeout:45000});
 for(const area of [1,2,3,4]){
  const result=vm.runInContext(`openPanel(3);$('map${area}').onclick();$('jobCar${area%2?10:11}').onclick();$('jobGo').onclick();career.timeMode=1;career.rain=false;career.stage=3;sim.working=true;frame(${1000+area*16});syncEnvironment();JSON.stringify({area:career.area,vehicle:career.vehicle,traffic:career.crowd.length,route:$('goal').textContent})`,ctx,{timeout:15000});
  assert.equal(JSON.parse(result).area,area);assert(nodes.get('gpsRemain').textContent.includes('GPS'));assert(nodes.get('distance').textContent.includes('M'));assert(rendered&&rendered.data.length>0);console.log('regional frame',result);
@@ -125,3 +125,125 @@ const deckUI=vm.runInContext(`(()=>{
 })()`,ctx,{timeout:30000});
 assert.equal(deckUI,7);
 console.log('PASS flyover menu, free drive, deck poses, active job guard, warnings, DPWH props, puddles and per-device road save');
+
+// Auto quality: sustained slow frames lower detail, sustained fast frames recover it;
+// paused/background gaps do not trigger adjustments, and a fixed selection is persisted.
+const adaptive=vm.runInContext(`(function(){
+ const m=newQualityMeter();let tier=2;
+ for(let i=0;i<100;i++)tier=adaptQuality(m,tier,.05,true);
+ if(tier!==1)throw Error('auto did not lower quality');
+ for(let i=0;i<30;i++)tier=adaptQuality(m,tier,1,false);
+ if(tier!==1)throw Error('background frames changed tier');
+ for(let i=0;i<1000;i++)tier=adaptQuality(m,tier,1/60,true);
+ if(tier!==2)throw Error('auto did not restore quality');
+ setQualityMode(4);if(q!==3||qualityMode!==4)throw Error('manual tier');
+ const manual=$('tier').textContent;
+ setQualityMode(0);return {tier,manual,auto:$('tier').textContent};
+})()`,ctx);assert.equal(adaptive.tier,2);assert(adaptive.auto.startsWith('A·'));assert.equal(saved.get('manila-run.graphics.v1'),'0');console.log('PASS adaptive graphics hysteresis, background handling, manual selection and save',adaptive);
+
+// Static scene culling must produce byte-identical pixels at the same settings/pose.
+let framesChecked=0,unculledMs=0,culledMs=0;
+for(let area=0;area<5;area++)for(let view=0;view<3;view++){
+ vm.runInContext(`career.area=sim.area=${area};career.stage=0;career.vehicle=sim.vehicle=9;panel=0;cam=0;career.timeMode=${view===2?3:1};career.rain=${view===1};syncTraffic(career,true);
+ if(career.area){const p=courseAt(career.area,Roads[career.area].length*${.18+.23*view},-3.1);sim.x=p.x;sim.y=p.y;sim.yaw=p.theta;}
+ else{sim.x=${view===2?100:-33};sim.y=${view===2?-230:-3.3};sim.yaw=${view===2?-Math.PI/2:0};}
+ steeringCam=sim.yaw+${view===1?.82:0};q=1;resize();cpuBatchCulling=false;render({brake:false});`,ctx,{timeout:15000});
+ let start=performance.now();vm.runInContext('render({brake:false})',ctx,{timeout:15000});unculledMs+=performance.now()-start;const original=Buffer.from(rendered.data);
+ start=performance.now();vm.runInContext('cpuBatchCulling=true;render({brake:false})',ctx,{timeout:15000});culledMs+=performance.now()-start;
+ const optimized=Buffer.from(rendered.data);assert(original.equals(optimized),`renderer pixel mismatch on map ${area}, view ${view}`);framesChecked++;
+}
+console.log('PASS pixel-identical conservative static mesh culling',{framesChecked,unculledMs:Math.round(unculledMs),culledMs:Math.round(culledMs)});
+const wheeliePose=vm.runInContext(`(function(){
+ career.area=sim.area=1;career.vehicle=sim.vehicle=6;career.stage=0;sim.roll=.14;sim.pitchBody=.05;sim.stuntKind=1;sim.stunt=1;panel=0;
+ const root=gradePose('Rider',sim.x,sim.y,sim.yaw,-sim.pitchBody),tilt=arcadeWheeliePose(root,1);
+ const oldAxle=wheelPose(root.m,-.69,0,.3,0,0),newAxle=wheelPose(tilt.m,-.69,0,.3,0,0),oldFront=wheelPose(root.m,.695,0,.3,0,0),newFront=wheelPose(tilt.m,.695,0,.3,0,0);
+ if(Math.hypot(oldAxle.x-newAxle.x-tilt.x,oldAxle.y-newAxle.y-tilt.y,oldAxle.z-newAxle.z-tilt.dz)>1e-8)throw Error('rear axle pivot shifted');
+ const rise=newFront.z+tilt.dz-oldFront.z;if(rise<.4)throw Error('front wheel did not lift');
+ const calls=[];drawTransit((...args)=>calls.push(args),'Rider',sim.x,sim.y,sim.heave,sim.yaw,-sim.pitchBody,1.4,.1);
+ if(calls.length!==3||!calls[0][6]||!calls[1][6])throw Error('articulated wheelie draws');
+ q=1;resize();render({brake:false});routeDisplay();const visible=!$('stuntPick').hidden;
+ $('stuntPick').onclick(); // virtual control persists selected mode
+ return {rise,visible,selection:career.stuntChoice,mesh:playerStuntMesh()};
+})()`,ctx,{timeout:15000});assert(wheeliePose.visible);assert(wheeliePose.rise>.4);assert.equal(wheeliePose.mesh,'Rider');assert(rendered.data.some(v=>v!==0));console.log('PASS rendered wheelie rear-axle pivot and front-wheel lift',wheeliePose);
+
+// Driver-road camera: cycle the actual controls, render distinct pixels in both orientations,
+// and bound eye movement for all vehicle seating profiles without altering the simulation.
+const cameraChecks=vm.runInContext(`(()=>{
+ openPanel(0);career.area=sim.area=0;career.stage=0;career.vehicle=sim.vehicle=9;sim.x=-33;sim.y=-3.3;sim.yaw=steeringCam=0;sim.heave=0;sim.pitchBody=0;impactShake=0;syncTraffic(career,true);
+ setCameraMode(0);for(let i=0;i<3;i++)$('camera').onclick();
+ if(cam!==3||$('cameraBadge').hidden||!$('camera').title.includes('Driver road view'))throw Error('camera cycle');
+ for(let i=0;i<Cars.length;i++)for(const yaw of [-Math.PI,0,Math.PI]){
+   const d={yaw,heave:.6,pitchBody:2};const eye=roadCamera(d,i,yaw+Math.PI*.99);
+   if(!Object.values(eye).every(Number.isFinite)||eye.ht<1||eye.ht>2.6||eye.dist>=0||Math.abs(eye.az-yaw)>.18||Math.abs(eye.pitch)>.14)throw Error('unstable profile '+i);
+ }
+ career.stage=4;career.doors=78;career.eventTime=0;
+ if(!handoffShot(1.78))throw Error('handoff override lost');
+ render({brake:false});career.stage=0;
+ return {profiles:Cars.length,cam};
+})()`,ctx,{timeout:20000});assert.equal(cameraChecks.profiles,12);assert.equal(cameraChecks.cam,3);
+let roadViews=0;
+for(const [width,height] of [[640,360],[360,640]]){
+ ctx.innerWidth=width;ctx.innerHeight=height;
+ for(const [area,vehicle] of [[0,1],[1,6],[2,9],[3,10],[4,11]]){
+   vm.runInContext(`career.area=sim.area=${area};career.vehicle=sim.vehicle=${vehicle};career.stage=0;career.timeMode=1;career.rain=false;syncTraffic(career,true);panel=0;
+   if(career.area){const p=courseAt(career.area,Roads[career.area].length*.34,-3.1);sim.x=p.x;sim.y=p.y;sim.yaw=p.theta;}
+   else{sim.x=-33;sim.y=-3.3;sim.yaw=0}steeringCam=sim.yaw;q=1;resize();setCameraMode(0);render({brake:false});`,ctx,{timeout:15000});
+   const chase=Buffer.from(rendered.data);
+   const before=vm.runInContext('JSON.stringify([sim.x,sim.y,sim.yaw,sim.speed,career.wallet,career.stage])',ctx);
+   vm.runInContext('setCameraMode(3);render({brake:false})',ctx,{timeout:15000});
+   assert.equal(vm.runInContext('JSON.stringify([sim.x,sim.y,sim.yaw,sim.speed,career.wallet,career.stage])',ctx),before);
+   assert(!chase.equals(Buffer.from(rendered.data)));assert(rendered.data.some(v=>v!==0));roadViews++;
+ }
+}
+vm.runInContext("$('camera').onclick();if(cam!==0||!$('cameraBadge').hidden)throw Error('camera wrap')",ctx);
+console.log('PASS driver road view, 12 seating profiles, 10 rendered landscape/portrait views, cinematic override and unchanged simulation',{roadViews});
+
+const clouds=vm.runInContext(`(()=>{
+ let count=0,wet=0,dry=0,drift=0;
+ for(let i=0;i<96;i++)for(let j=0;j<20;j++){
+   const a=i*Math.PI*2/96,z=.02+j*.05,x=Math.cos(a),y=Math.sin(a);
+   const c=cloudMask(x,y,z,0,0,2),r=cloudMask(x,y,z,0,1,2),d=cloudMask(x,y,z,7,0,2);
+   if(![c,r,d].every(v=>Number.isFinite(v)&&v>=0&&v<=1)||r+1e-12<c)throw Error('invalid cloud field');
+   if(Math.abs(c-cloudMask(x*3,y*3,z*3,0,0,2))>1e-10)throw Error('not directional');
+   dry+=c;wet+=r;drift+=Math.abs(c-d);count++;
+ }
+ if(cloudMask(1,2,-.01,0,0,3)!==0||wet<dry*1.2||drift<20)throw Error('rain, drift or horizon fade');
+ return {samples:count,dry,wet,drift};
+})()`,ctx);assert.equal(clouds.samples,1920);
+ctx.innerWidth=640;ctx.innerHeight=360;
+vm.runInContext(`career.area=sim.area=2;career.vehicle=sim.vehicle=9;career.stage=0;career.timeMode=1;career.rain=false;career.ticks=0;panel=0;syncTraffic(career,true);const cloudPoint=courseAt(2,Roads[2].length*.18,-3);sim.x=cloudPoint.x;sim.y=cloudPoint.y;sim.yaw=steeringCam=cloudPoint.theta;setCameraMode(3);q=2;resize();render({brake:false});`,ctx);
+const sunnySkies=Buffer.from(rendered.data);vm.runInContext('career.ticks=36000;render({brake:false})',ctx);const driftedSkies=Buffer.from(rendered.data);assert(!sunnySkies.equals(driftedSkies));
+vm.runInContext('career.rain=true;render({brake:false})',ctx);assert(!driftedSkies.equals(Buffer.from(rendered.data)));console.log('PASS directional cloud coverage, rain density, drift and software sky pixels',clouds);
+// Verify the actual road-trip buttons, destination choices, renderer and device save.
+const lakeSmoke=vm.runInContext(`(()=>{
+ depart(career,sim,2,0,false);career.timeMode=1;career.rain=false;career.visits=0;
+ openPanel(3);$('poi').value='16';$('poi').onchange();
+ const pos=globalPoint(career.area,sim);
+ if(!$('tourStart').hidden||$('tourGPS').hidden)throw Error('district launch');
+ $('tourGPS').onclick();
+ if(panel||career.area!==2||career.tripGoal!==16||tripPath().length<5000||pos.x!==globalPoint(career.area,sim).x)throw Error('set GPS');
+ openPanel(3);$('tourClear').onclick();if(career.tripGoal!==-1)throw Error('clear route');
+ const loaded=new Set(),seen=new Set();
+ let open=0;
+ for(let id=0;id<12;id++){
+   openPanel(3);$('poi').value=String(id);$('poi').onchange();
+   if($('tourStart').hidden)throw Error('missing start button');
+   $('tourStart').onclick();hud();careerHUD();
+   const w=Waypoints[id],loc=localPoint(career.area,w);
+   if(panel||career.tripGoal!==id||$('gpsRemain').hidden||$('goal').textContent!==w.name.toUpperCase())throw Error('road trip HUD '+id);
+   const dist=hypot(sim.x-loc.x,sim.y-loc.y);
+   if(dist<25||dist>85||!openRoad(career.area,sim.x,sim.y))throw Error('start lane '+id);
+   islandScene(key=>loaded.add(key),sim.yaw);
+   for(const key of ['StopShop'+w.brand,'StopSign'+w.brand,'Island'+w.h.id,'Fiesta'])if(!loaded.has(key))throw Error('missing geometry '+key);
+   render(controls());seen.add(w.brand);open++;
+   sim.x=loc.x;sim.y=loc.y;sim.speed=0;advance(career,sim,controls());hud();careerHUD();
+   if(!$('distance').textContent.includes('+10'))throw Error('arrival receipt');
+   loaded.clear();
+ }
+ saveCareer();career.visits=0;resumeCareer();if(career.visits!==4095)throw Error('saved visits');
+ depart(career,sim,0,1,true);openPanel(3);$('tourStart').onclick();$('tourGPS').onclick();
+ if(!career.stage||panel!==3||!$('tourStart').hidden||!$('tourGPS').hidden)throw Error('shift guard');
+ return [seen.size,open,career.visits];
+})()`,ctx);
+assert.deepEqual([...lakeSmoke],[10,12,4095]);
+console.log('PASS GPS, nearby start, all 12 storefronts, visit save and active shift guard');

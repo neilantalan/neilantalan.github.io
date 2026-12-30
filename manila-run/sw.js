@@ -1,6 +1,6 @@
 'use strict';
 // Scoped to /manila-run/ only. Never clear other applications' caches.
-const CACHE='manila-run-pasada-shell-v0.18';
+const CACHE='manila-run-pasada-shell-v0.23';
 const PREFIX='manila-run-pasada-shell-';
 const root=new URL(self.registration.scope);
 const shell=new URL('index.html',root).href;

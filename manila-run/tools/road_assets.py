@@ -1,4 +1,4 @@
-"""Rebuild Manila Run's v0.18 road and maintenance meshes from source.
+"""Rebuild Manila Run's v0.23 roads, districts and landmarks from source.
 
 Run with Python 3.10 or newer. The default verifies existing assets.
 Use --write after editing the Flyovers table in index.html or this generator.
@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 
 from maynila import install
 from meshpack import pack
+from lakbay import PORTS, clear_cut, assemble
 
 
 def bake_roads(dst, curves, areas, decks):
@@ -90,6 +91,10 @@ def bake_roads(dst, curves, areas, decks):
                         box(xx,yy,h+6.83,.41,.41,.31,(255,224,162),9)
             strip(-.13,.13,.037,.037,gold,15)
             for ss in (-1,1):
+                # Leave the outward shoulder open at the highway junction.
+                if any(a==area and ss==-1 and i-3<=j<i+3 for a,i,side in PORTS):
+                    strip(ss*9.5,ss*13.03,0,0,(13,18,27),24)
+                    continue
                 strip(ss*9.5,ss*11.1,0,-.09,(23,35,45))
                 strip(ss*11.1,ss*12,-.09,.23,(79,84,89))
                 strip(ss*12,ss*13.05,.23,.23,(64,79,82))
@@ -112,13 +117,15 @@ def bake_roads(dst, curves, areas, decks):
         # The rolling landscape, road edge plantings, and suburb silhouettes are generated from the actual route.
         turf=[None,(28,81,35),(25,64,44),(33,87,41),(19,56,39)][area]
         for x in range(-560,560,10):
-            poly([(X,Y,height(X)-.56) for X,Y in [(x,-450),(x+10,-450),(x+10,500),(x,500)]],turf)
+            poly([(X,Y,height(X)-.56-clear_cut(area,X,curve)) for X,Y in [(x,-450),(x+10,-450),(x+10,500),(x,500)]],turf)
         for j in range(42):
             theta=2*pi*j/42;x=cos(theta)*630;y=sin(theta)*660
+            if (abs(y)<245 and abs(x)>365) or (area==1 and abs(y+100)<300 and abs(x)>340):continue
             cone(x,y,-70,rng.uniform(105,184),rng.uniform(120,238) if area>1 else rng.uniform(67,110),(25,52,69))
         poly([(-890,-840,-49),(890,-840,-49),(890,840,-49),(-890,840,-49)],(23,71,112),14)
         for j in range(0,len(curve),2):
             d=rng.choice([-1,1])*rng.uniform(21,62);x,y,h=ribbon(j,d)
+            if any(a==area and abs(y-curve[i][1])<36 and side*(x-curve[i][0])>-26 for a,i,side in PORTS):continue
             if min(hypot(x-X,y-Y) for X,Y in curve)<20:continue
             if abs(y+200)<55 and -94<x<96:continue
             if area==2 and d<0 and j%4:continue
@@ -334,6 +341,13 @@ def main():
         bake_roads(work, curves, areas, decks)
         assets = {p.stem: pack(p.read_bytes()) for p in work.glob('*.jrm')}
         assets.update(bake_worksites(work))
+        new_world=assemble(assets,meshes,areas,curves)
+        current,lo,hi=read_data('Lakbay')
+        if current!=new_world:
+            if not args.write:raise SystemExit('World data needs rebuilding')
+            html=html[:lo]+json.dumps(new_world,separators=(',',':'))+html[hi:]
+            meshes,start,end=read_data('models')
+            page.write_text(html,encoding='utf8')
     different = [k for k,v in assets.items() if meshes.get(k)!=v]
     if not different:
         print('PASS', len(assets), 'road and maintenance meshes verified')

@@ -1,5 +1,40 @@
 # Manila Run / Jasper Racing 3D
 
+## Pasada v0.23 · Lakbay Luzon
+
+- Drive continuously from Kaybiang to Tagaytay, Manila, Luneta and Baguio. Each connecting region has a main road and a scenic fork. The geography is fictional and compressed for arcade play.
+- Pass beach bancas in Batangas Cove, volcanic foothills in Silang, rice farms in Bulacan and terraced mountain roads in Benguet. Watch for traffic on the main roads.
+- Open **Routes & Jobs** with the map button or F. Choose a destination in **Lakbay Luzon**. **Set GPS** guides you from your current position. **Start Nearby** resets your run and places you on the approach to a business. End an active shift to select a new road trip.
+- Visit MekDito, JolliBiyahe, Kare Kanto, Silog Sa Silang, Mami Mia, Goto Know, Inn Ka Na, Higa Na Inn, Check Inn Mo and Sana All Suites. Two chains have multiple branches. Select each stop and brake to a standstill inside its ring. First visits pay 10 coins per location, up to 120 per device save.
+- Active jobs keep their original route, fare and passenger count across boundaries. Start and end points for regular shifts remain local. Driving through a ring never forces a stop.
+- Open index.html directly for offline play. For installation and offline caching, serve the complete directory over HTTPS. Run each tests/*.cjs file with Node.js 22 or newer, run python tests/glsl-validate.py index.html with Mesa GLES and run python tools/road_assets.py to verify the world meshes. The generator reads the embedded surveys and builds the new terrain and shops from tools/lakbay.py.
+
+## Pasada v0.22 · Living tropical skies
+
+- Added slowly drifting, world-directional procedural cloud cover for the day, sunset and night skies. Rain thickens and darkens the cover, with a soft horizon fade. No new texture download is required.
+- The software fallback samples clouds at coarse intervals with interpolation; higher detail tiers add a third noise layer. The WebGL shader only evaluates the cloud field for sky fragments, not road or vehicle surfaces.
+- Verified 1,920 direction samples, wet/dry coverage, motion, both shader stages, actual GLES sky pixels and software-rendered weather; previous delivery, road and save tests remain intact.
+
+## Pasada v0.21 · Driver road camera
+
+- Press C or tap the camera to cycle chase, close chase, cinematic side and the new driver-height road view. The forward camera uses seating-height profiles for all 12 vehicles, a wider field of view, bounded head movement and terrain/suspension-following motion. It shows an unobstructed view of the road, not a simulated dashboard.
+- Delivery handoff cinematics and showroom views override it temporarily. All stop, fare, steering and collision physics are unchanged.
+- Verified all 12 seating profiles, ten rendered software views across five maps and both orientations, camera controls, cinematic override and unchanged simulation values.
+
+## Pasada v0.20 · Two-style arcade stunts
+
+- Free-drive scooter players can select the Superman or new Wheelie animation using the game’s style control (X on desktop). Stunts are arcade game actions, not a real-world riding simulator. Delivery and transit jobs cannot enter stunt mode.
+- The new wheelie animation pivots the original modeled chassis around its rear axle, lifts the front wheel with the body, and returns smoothly to its driving pose. NPC kamote riders now alternate the two animations.
+- Coins are awarded only after a clean virtual recovery: Superman +3, Wheelie +4. A distinct second completed style within the combo window adds +5 coins. Impacts cancel pending rewards. The HUD shows the next style for a combo; personal stunt totals and your selected style are saved on the device.
+- Verified the 3D axle pivot, front-wheel lift, rendered frames, single payout, mixed-style combo, impact cancellation, job restriction and old-save migration. v0.19 adaptive quality and all v0.18 road features remain included.
+
+## Pasada v0.19 · Adaptive graphics and low-end performance
+
+- Auto graphics is now the default, starting at Balanced on mobile/software or High on desktop WebGL. Sustained slow frame rates lower a quality tier; sustained fast frames increase it with long hysteresis. Pause, menus and background gaps do not affect the decision. Tap the quality badge or press Q to choose a fixed tier. Choice is saved per browser.
+- The CPU fallback now skips static map batches entirely outside the camera frustum while retaining triangle order. This reduces unnecessary projection and raster work without changing the visible geometry. Mesh buffers size to the largest loaded mesh, including future maps.
+- Fifteen software-rendered scenes across all five maps, camera directions, rain and night produced byte-identical pixels with and without culling. Adaptive mode, persistence, delivery handoffs, flyovers, rain puddles, traffic signals and existing game tests pass. The sample benchmark showed a modest reduction in CPU render time; Android FPS still needs real-device testing.
+- All v0.18 manual stops, pothole physics, seven flyovers, DPWH work zones and local saves are preserved.
+
 ## Pasada v0.18 · Flyovers, potholes and DPWH roadworks
 
 Open **Routes** with **F** or the **Transit & Delivery** button. Choose **Manila**, **Kaybiang**, **Tagaytay** or **Baguio**, then press **Drive Flyover** in free drive. If a job is active, finish it or end the shift first. To see the road crew, choose **Manila** and **Free Drive**, then drive straight from Baywalk.
