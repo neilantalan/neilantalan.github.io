@@ -1,0 +1,41 @@
+name: Bardagulan release checks
+on:
+  push:
+    paths:
+      - 'pinoy-creator-royale/**'
+      - '.github/workflows/bardagulan.yml'
+  pull_request:
+    paths:
+      - 'pinoy-creator-royale/**'
+      - '.github/workflows/bardagulan.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bardagulan-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: pinoy-creator-royale
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: pinoy-creator-royale/server/package-lock.json
+      - run: npm ci --prefix server --ignore-scripts --no-fund --no-audit
+      - run: node --check sw.js && npm --prefix server test
+      - run: docker build --tag bardagulan:ci .
+      - name: Verify container probes
+        run: |
+          docker run --rm --name rooms -d -p 127.0.0.1:8080:8080 bardagulan:ci
+          trap 'docker stop rooms' EXIT
+          curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:8080/readyz
+          curl -fsS http://127.0.0.1:8080/livez
