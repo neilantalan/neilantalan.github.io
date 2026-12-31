@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{once}=require('node:events');
 const {readFileSync:read}=require('node:fs'),path=require('node:path');
 const {WebSocket}=require('ws'),{makeServer}=require('./rooms.cjs');
-const {Combat,FIGHTERS}=require('../combat.js');
+const {Combat,FIGHTERS,TagCombat}=require('../combat.js');
 const version=require('./package.json').version;
 const file=name=>read(path.join(__dirname,'..',name),'utf8');
 test('complete offline release and synchronized versions',()=>{
@@ -17,11 +17,11 @@ test('complete offline release and synchronized versions',()=>{
  }
  new (require('node:vm').Script)(html.split('<script>').at(-1).split('</script>')[0])
 });
-test('all 32 distinct fighters use one special each on both sides',()=>{
- assert.equal(FIGHTERS.length,32);
- for(const k of ['name','special','key'])assert.equal(new Set(FIGHTERS.map(f=>f[k])).size,32);
+test('all 38 distinct fighters use one special each on both sides',()=>{
+ assert.equal(FIGHTERS.length,38);
+ for(const k of ['name','special','key'])assert.equal(new Set(FIGHTERS.map(f=>f[k])).size,38);
  for(const f of FIGHTERS)for(const side of [0,1]){
-  const c=new Combat(),rival=FIGHTERS[(f.id+1)%32];
+  const c=new Combat(),rival=FIGHTERS[(f.id+1)%FIGHTERS.length];
   c.reset(side?[rival,f]:[f,rival],[[-.8,0],[.8,0]]);
   const a=c.actors[side],b=c.actors[1-side];a.meter=100;
   let hits=0;
@@ -81,10 +81,10 @@ test('compute a match result and retire its state exactly once',{timeout:7000},a
 });
 
 test('each fighter has a unique line and can taunt from either side',()=>{
- assert.equal(new Set(FIGHTERS.map(d=>d.banat)).size,32);
+ assert.equal(new Set(FIGHTERS.map(d=>d.banat)).size,38);
  for(const f of FIGHTERS)for(const side of [0,1]){
   assert.ok(f.banat.length>0);
-  const c=new Combat(),r=FIGHTERS[(f.id+1)%32];
+  const c=new Combat(),r=FIGHTERS[(f.id+1)%FIGHTERS.length];
   c.reset(side?[r,f]:[f,r],[[-2,0],[2,0]]);
   const a=c.actors[side],b=c.actors[1-side],inputs=[{},{}];
   b.meter=35;inputs[side]={attack:'trash'};
@@ -121,4 +121,26 @@ test('private duel broadcasts taunt and authoritative cooldown',{timeout:6000},a
  let frame;do{frame=await receive(b)}while(!frame.events.length&&frame.tick<90);
  assert.equal(frame.events[0].move,'trash');
  assert.equal(frame.actors[0].meter,20);assert.ok(frame.actors[0].trashCD>9);
+});
+test('parody names preserve fighter keys and existing duel slots',()=>{
+ const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev'.split(' ');
+ assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
+ assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
+ for(const f of ['kooltos.webp','quiapo.webp','plaza.webp']){
+  assert.ok(file('sw.js').includes(f)&&file('Dockerfile').includes(f));
+  assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
+ }
+});
+test('tag swaps keep state, reject duplicates, respect cooldown and replace knocked out leads',()=>{
+ const c=new TagCombat(),pair=FIGHTERS.slice(0,2),points=[[-2,0],[2,0]];
+ assert.throws(()=>c.reset(pair,points,pair));
+ c.reset(pair,points,FIGHTERS.slice(2,4));
+ const [a,b]=c.actors;a.hp=50;a.meter=90;
+ c.step(1/60,[{tag:true},{}]);assert.equal(c.reserve[0],a);assert.equal(c.actors[0].data.id,2);
+ c.step(1/60,[{tag:true},{}]);assert.equal(c.reserve[0],a);
+ c.actors[0].hp=0;c.step(1/60,[{},{}]);assert.equal(c.done,false);assert.equal(c.actors[0],a);
+ assert.deepEqual([a.hp,a.meter],[50,90]);assert.ok(c.swaps[0].forced);
+ a.hp=0;c.step(1/60,[{},{}]);assert.equal(c.done,true);assert.equal(c.winner(),1);
+ c.reset(pair,points,FIGHTERS.slice(2,4));c.reserve[1].hp-=12;c.time=.01;c.step(.02,[{},{}]);
+ assert.equal(c.winner(),0);assert.equal(c.done,true)
 });

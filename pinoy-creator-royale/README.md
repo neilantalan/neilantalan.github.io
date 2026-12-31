@@ -1,14 +1,23 @@
-# Bardagulan Royale · 0.6.0
+# Bardagulan Royale · 0.7.0
 
-[Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The KoolPals](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
+[Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
-Pick one of 32 original fighters, choose a CPU opponent and arena, then tap **Fight Now**. Use **All crews** to see the cast. Tap the move name to preview it. Tap **360°** to inspect a fighter, drag to rotate, or switch to a portrait. Browse with the arrows, then choose **Use fighter**. The crew names identify fan themes. The creator directory is a separate list of references. The creators listed as inspirations are not depicted and have not endorsed this game. Both modes support one player per side. A 32-player online battle is future work.
+Choose from **38 parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
+
+## Play modes
+
+- **Versus** pits you against a CPU rival. Choose a rival or leave it on Random.
+- **Tag Team** opens a four-fighter lineup. Tap the names to change any slot. Shuffle keeps your lead. Tap **Laban!** to start a 99-second fight. Tag while free to move, then wait six seconds before tagging again. Each fighter keeps their own health and Viral meter. A knockout brings in a surviving partner automatically. Defeat both rivals or finish with the higher percentage of combined team health.
+- **Ladder** takes you through five different rivals, rotating the arena each time. Retry a defeat or finish all five to earn Champion.
+- **Practice** gives you an unlimited clock, a full Viral meter and a training partner who resets after a knockout. Pause to return to fighter selection. Practice never affects your record.
+
+The Filipino arenas include two illustrated stages, Quiapo Nights and Plaza Fiesta, and two modeled environments, Barangay Court and Takipsilim Camp. The articulated 3D fighters run in the browser using WebGL with a Canvas fallback. A live 32-player battle royale is still planned. The local tag mode gives one player control over a two-fighter team against the CPU.
 
 ## Android and desktop
 
 - Open the arcade in Chrome. Once Settings shows **Ready for offline play**, reopen it without a connection or use **Add to Home screen**. Browser storage can be cleared by the device.
 - Choose Adaptive, Battery saver or High. Battery saver caps rendering near 30 FPS. The match still uses fixed 60 Hz simulation steps. Frame stats show render rate and p99 frame interval over at most 120 frames, measured on the device.
-- Move with the pad or WASD. Use J to jab, K to kick, L to hold guard and I for a full-meter Viral move. Tap **Trash Talk** or press **T** within 4.8 arena units. A successful taunt fills up to 20 points of your Viral meter and drains up to 10 from your rival. Hold Guard, interrupt the 0.44-second windup with a hit or move away to counter it. The skill has a 10-second cooldown even if interrupted and deals no damage. Each fighter has a different original line. Tap pause or press P. Switching tabs pauses local fights.
+- Slide over the pad to steer, including diagonals, or use WASD. Use J to jab, H for a heavy strike, K to kick, U to tag, L to hold guard and I for a full-meter Viral move. Tap **Trash Talk** or press **T** within 4.8 arena units. A successful taunt fills up to 20 points of your Viral meter and drains up to 10 from your rival. Hold Guard, interrupt the 0.44-second windup with a hit or move away to counter it. The skill has a 10-second cooldown even if interrupted and deals no damage. Each fighter has a different original line. Tap pause or press P. Switching tabs pauses local fights.
 - Wins and settings stay in this browser. The rolling summary covers the latest 50 solo rounds. The first release keys for wins and the selected fighter remain readable.
 
 ## Running a private duel
@@ -28,8 +37,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.6.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.6.0
+docker build -t bardagulan:0.7.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.7.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
@@ -40,7 +49,7 @@ For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Cadd
 
 Run the server tests and syntax checks before release. The game-specific Actions recipe verifies the engine, release assets, rooms, Docker build and container probes. Pages publishing is independent of that check. To require a passing check before release, merge through a protected pull request.
 
-For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches five allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
+For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches eight allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
 
 ## Operational boundaries
 

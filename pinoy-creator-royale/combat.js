@@ -1,12 +1,14 @@
-// Bardagulan Royale engine 0.6.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.7.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
 // The roster uses permanent keys so the last pick survives later additions.
 // Crew, role, clothes and special technique belong to each individual fighter.
-const CREWS=['Team Payaman','The KoolPals','Pencilbox Comedy','Capinpin Family','Kolokoys TV','Solo Stars','Bonus Stars'];
+const CREWS=['Team Payaman','The Kooltos','Pencilbox Comedy','Capinpin Family','Kolokoys TV','Solo Stars','Bonus Stars'];
 // Original playful lines performed by fictional fighters. These are not real quotes.
 const banat={
+ jay:'Sarado na, boss!',jas:'Bulaklak lang katapat mo!',laj:'Uy, may mas nakakatawa pa!',
+ bill:'Ang bagal ng replay mo!',doc:'Kasaysayan ka na!',kev:'Dito ka lang sa kanto!',
  kiko:'Kuha ulit! Mali ang suntok!',aya:'I-cut ko na talo mo?',barya:'Kulang pa sa puhunan!',jet:'Ilaw lang ang tumama!',nina:'Nasa tono ka ba?',pao:'Pati suntok mo, malabo!',
  punch:'Biro ba ’yang banat mo?',luz:'Bakit ako ang nahihiya?',ben:'Talo ka na, improv pa!',bim:'Naka-mute ba suntok mo?',suki:'Ulit? Wala pang tumawa!',riff:'Wala ka sa beat, pare!',
  sketch:'Talo ka sa script!',bea:'Acting lang ’yang tapang!',ding:'Props ba ’yang kamao?',lino:'Spoiler! Talo ka!',pia:'Bagay sa ’yo ang talo!',cue:'Teka, wala ka pang cue!',
@@ -26,38 +28,44 @@ const TECH={
 const records=[
  // Each member gets a distinct slot, look, and move that both sides can use.
  // key, alias, crew, creator role, jersey, HP, strength, stride, move, technique, hair, costume, palette, build, height, accessory
- ['kiko','Direk Kiko',0,'Vlog captain','f05b34',105,1.02,4.2,'Take Two','rush','swoop','varsity',0,1.06,1.02,'cans'],
- ['aya','Aya Cut',0,'Video editor','12b5aa',93,.95,4.95,'Jump Cut','counter','tail','track',1,.90,1,'specs'],
- ['barya','Boss Barya',0,'Producer','edb13c',115,1.14,3.35,'Payday Smash','drive','slick','vest',2,1.13,1.02,'beard'],
- ['jet','Jet Ilaw',0,'Lighting lead','6264ec',96,.97,4.65,'Flash Frame','lift','rows','sport',3,.98,1.08,'shades'],
- ['nina','Nina Loop',0,'Dance host','e94384',98,1,4.58,'Loop Step','sweep','buns','hood',4,.94,.96,'hoops'],
- ['pao','Pao Lens',0,'Cameraman','3596d9',107,1.03,3.99,'Wide Shot','burst','cap','utility',5,1.05,1,'cam'],
- ['punch','Punchline',1,'Stand-up host','e37036',100,1,3.9,'Mic Drop','drive','quiff','jacket',3,1,1,'mic'],
- ['luz','Luz Pikon',1,'Roast comic','ed5161',95,.97,4.69,'Clapback','counter','bob','varsity',2,.93,.98,'specs'],
- ['ben','Ben Tawa',1,'Improv comic','7187ec',109,1.05,3.74,'Crowd Work','burst','curls','vest',1,1.14,.98,'moustache'],
- ['bim','Bim Banat',1,'Podcast host','41ba99',96,.97,4.52,'Last Laugh','lift','fade','hood',0,1.02,1.03,'cans'],
- ['suki','Suki Soli',1,'Touring comic','ce58ce',102,.99,4.39,'Encore','sweep','waves','track',5,.94,1.07,'hoops'],
- ['sketch','Sketch Master',2,'Sketch director','27c4bd',95,.94,4.8,'Plot Twist','counter','beret','jacket',1,.9,.98,'moustache'],
- ['bea','Bea Bit',2,'Character actor','ed6261',97,.99,4.68,'Quick Change','rush','bob','hood',4,.95,.98,'bow'],
- ['ding','Ding Props',2,'Prop maker','f09d34',114,1.09,3.64,'Set Break','drive','curls','utility',3,1.13,1,'goggles'],
- ['lino','Lino Linya',2,'Scriptwriter','658bff',101,1.01,4.2,'Reversal','lift','swoop','vest',5,.97,1.08,'specs'],
- ['scout','Trail Scout',3,'Hike guide','78ba44',105,.98,4.2,'Trailblazer','sweep','bucket','camp',3,1.01,1.05,'scarf'],
- ['mina','Mina Peak',3,'Climbing host','ec6748',94,.97,4.73,'Summit Lift','lift','tail','sport',0,.94,1.03,'goggles'],
- ['nico','Nico Alon',3,'River guide','26b4d4',111,1.08,3.62,'High Tide','burst','waves','utility',1,1.13,.98,'beard'],
- ['meme','Meme King',4,'Meme host','af6ceb',97,1.02,4.5,'Viral Storm','burst','quiff','hood',4,.92,.99,'shades'],
- ['tala','Tala Tropa',4,'Challenge host','ec4482',99,.99,4.58,'Bilis Blitz','rush','buns','varsity',5,.92,.97,'mic'],
- ['tobi','Tobi Trip',4,'Prank editor','f7b02b',103,1.02,4.25,'Double Take','counter','cap','track',2,1.02,1.03,'scarf'],
- ['iron','Iron Coach',5,'Fitness coach','ec405d',120,1.2,3.25,'Final Rep','drive','fade','sport',3,1.22,1.09,'band'],
- ['chef','Chef Sizzle',5,'Food vlogger','ec9132',108,1.05,3.8,'Sizzle Strike','lift','toque','apron',2,1.12,.97,'moustache'],
- ['pixel','Pixel Pilot',5,'Game streamer','4578ec',92,.93,5,'Lag Breaker','rush','rows','tech',1,.89,1.04,'visor'],
- ['tanso','Don Tanso',6,'Rare coin dealer','0ba994',103,1.01,4.35,'Huling Tawad','counter','topper','dealer',6,1.01,1.0,'monocle'],
- ['vera','Vera Bakal',6,'Powerlifter','3878ea',117,1.12,3.52,'Buhat Bagyo','lift','hawk','power',7,1.18,1.06,'wraps'],
- ['diva','Diva Nova',6,'Pop performer','bb46db',94,.98,4.76,'Birit Boom','burst','comet','stage',8,.94,1.02,'halo'],
- ['alab','Chef Alab',6,'Grill master','eb4a29',100,1.03,4.15,'Sili Spin','sweep','flame','grill',9,1.03,1.03,'knot'],
- ['riff','Riff',1,'Musical comic','2770cf',99,.98,4.59,'Sound Check','rush','hawk','jacket',5,.98,1.04,'cans'],
- ['pia','Pia Palit',2,'Costume artist','e04991',95,.98,4.7,'Wig Flip','sweep','comet','vest',4,.93,1,'bow'],
- ['cue','Milo Cue',2,'Stage manager','169578',103,1.01,4.1,'Cut to Black','burst','cap','track',3,1.06,1.04,'cans'],
- ['gulo','Riko Gulo',4,'Stunt comic','ef6951',110,1.09,3.68,'Fake Out','drive','bucket','varsity',1,1.09,.99,'goggles']
+ ['kiko','Kong TKO',0,'Vlog captain','f05b34',105,1.02,4.2,'Take Two','rush','swoop','varsity',0,1.06,1.02,'cans'],
+ ['aya','Vee Cuttez',0,'Video editor','12b5aa',93,.95,4.95,'Jump Cut','counter','tail','track',1,.90,1,'specs'],
+ ['barya','Boss Ka-Ching',0,'Producer','edb13c',115,1.14,3.35,'Payday Smash','drive','slick','vest',2,1.13,1.02,'beard'],
+ ['jet','Junnie Boom',0,'Lighting lead','6264ec',96,.97,4.65,'Flash Frame','lift','rows','sport',3,.98,1.08,'shades'],
+ ['nina','Vien Ikot',0,'Dance host','e94384',98,1,4.58,'Loop Step','sweep','buns','hood',4,.94,.96,'hoops'],
+ ['pao','Yow Zoom',0,'Cameraman','3596d9',107,1.03,3.99,'Wide Shot','burst','cap','utility',5,1.05,1,'cam'],
+ ['punch','GB Labanador',1,'Stand-up host','292536',100,1,3.9,'Mic Drop','drive','widow','comic',0,1.04,1,'goatee'],
+ ['luz','Jams Karaan',1,'Roast comic','494962',95,.97,4.69,'Clapback','counter','shave','comic',2,1.08,1,'goatee'],
+ ['ben','Nonong Banat',1,'Improv comic','427197',109,1.05,3.74,'Crowd Work','burst','flatcap','denim',0,1.2,0.98,'sun'],
+ ['bim','Ryan Rhymes',1,'Podcast host','2e2637',96,.97,4.52,'Last Laugh','lift','waves','rock',1,1.02,1.03,'shades'],
+ ['suki','Muman Reps',1,'Touring comic','1c2239',102,.99,4.39,'Encore','sweep','shave','neon',0,1.08,1.07,'trim'],
+ ['sketch','Pat Trick',2,'Sketch director','27c4bd',95,.94,4.8,'Plot Twist','counter','beret','jacket',1,.9,.98,'moustache'],
+ ['bea','Cha-Rush',2,'Character actor','ed6261',97,.99,4.68,'Quick Change','rush','bob','hood',4,.95,.98,'bow'],
+ ['ding','JP Agyera',2,'Prop maker','f09d34',114,1.09,3.64,'Set Break','drive','curls','utility',3,1.13,1,'goggles'],
+ ['lino','Dyn Altira',2,'Scriptwriter','658bff',101,1.01,4.2,'Reversal','lift','swoop','vest',5,.97,1.08,'specs'],
+ ['scout','Ser Geymwin',3,'Hike guide','78ba44',105,.98,4.2,'Trailblazer','sweep','bucket','camp',3,1.01,1.05,'scarf'],
+ ['mina','Kap Kickzy',3,'Climbing host','ec6748',94,.97,4.73,'Summit Lift','lift','tail','sport',0,.94,1.03,'goggles'],
+ ['nico','Chief All-In',3,'River guide','26b4d4',111,1.08,3.62,'High Tide','burst','waves','utility',1,1.13,.98,'beard'],
+ ['meme','Malupiston',4,'Meme host','af6ceb',97,1.02,4.5,'Viral Storm','burst','quiff','hood',4,.92,.99,'shades'],
+ ['tala','Happy Frenzy',4,'Challenge host','ec4482',99,.99,4.58,'Bilis Blitz','rush','buns','varsity',5,.92,.97,'mic'],
+ ['tobi','Awutch',4,'Prank editor','f7b02b',103,1.02,4.25,'Double Take','counter','cap','track',2,1.02,1.03,'scarf'],
+ ['iron','Wil Dashoflex',5,'Fitness coach','ec405d',120,1.2,3.25,'Final Rep','drive','fade','sport',3,1.22,1.09,'band'],
+ ['chef','Erwan Heatsup',5,'Food vlogger','ec9132',108,1.05,3.8,'Sizzle Strike','lift','toque','apron',2,1.12,.97,'moustache'],
+ ['pixel','Lagodia',5,'Game streamer','4578ec',92,.93,5,'Lag Breaker','rush','rows','tech',1,.89,1.04,'visor'],
+ ['tanso','Boss Tuyo',6,'Rare coin dealer','0ba994',103,1.01,4.35,'Huling Tawad','counter','topper','dealer',6,1.01,1.0,'monocle'],
+ ['vera','Rendong Bakal',6,'Powerlifter','3878ea',117,1.12,3.52,'Buhat Bagyo','lift','hawk','power',7,1.18,1.06,'wraps'],
+ ['diva','Kween Yaslam',6,'Pop performer','bb46db',94,.98,4.76,'Birit Boom','burst','comet','stage',8,.94,1.02,'halo'],
+ ['alab','Ninong Fry',6,'Grill master','eb4a29',100,1.03,4.15,'Sili Spin','sweep','flame','grill',9,1.03,1.03,'knot'],
+ ['riff','Rojer Naldo',1,'Musical comic','302938',99,.98,4.59,'Sound Check','rush','bald','tee',2,0.99,1.04,'plain'],
+ ['pia','Donna Kadyak',2,'Costume artist','e04991',95,.98,4.7,'Wig Flip','sweep','comet','vest',4,.93,1,'bow'],
+ ['cue','Jarvin Pasok',2,'Stage manager','169578',103,1.01,4.1,'Cut to Black','burst','cap','track',3,1.06,1.04,'cans'],
+ ['gulo','Don Armores',4,'Stunt comic','ef6951',110,1.09,3.68,'Fake Out','drive','bucket','varsity',1,1.09,.99,'goggles'],
+ ['jay','Jomar Yay',1,'Club bouncer','374247',114,1.12,3.53,'Last Call','drive','shave','tee',0,1.21,1.03,'plain'],
+ ['jas','Jaspar Rayes',1,'Warm-up act','f36b17',101,1.04,4.48,'Floral Fist','rush','fringe','polo',2,1.04,1.01,'sleeve'],
+ ['laj','Kuya Laugh',1,'Fiesta clown','9b9394',104,1.02,4.02,'Perya Pop','burst','flatcap','bib',2,1.13,.98,'specs'],
+ ['bill','Bill Bilis',1,'Show producer','99bfe9',95,.97,4.88,'Bilis Balik','counter','part','barong',0,1,1.06,'plain'],
+ ['doc','Dok Siyaw',1,'History buff','f7e0b5',111,1.07,3.86,'Balik-Tanaw','lift','part','barong',1,1.12,1.01,'specs'],
+ ['kev','Kev In',1,'Street comic','252238',98,.98,4.46,'Kanto Sweep','sweep','bucket','polo',1,1.01,1.03,'sun']
 ];
 const palettes=[
  ['#d78c57','#261e2c','#273353','#ffdc6a'],['#bd744a','#171d2a','#34485a','#fff5d9'],
@@ -92,7 +100,7 @@ const STYLES=records.map(row=>{
  return {hairdo,fit,build,tall,gear,skin,hair,pants,accent};
 });
 
-const MOVES={trash:{duration:.84,impact:.44,reach:4.8,cooldown:10,gain:20,drain:10},jab:{damage:8,reach:1.75,duration:.31,impact:.12,stun:.17,gain:13},kick:{damage:14,reach:2.2,duration:.48,impact:.22,stun:.26,gain:18},special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}};
+const MOVES={heavy:{damage:19,reach:1.99,impact:.33,duration:.63,stun:.30,gain:22,push:.71},trash:{duration:.84,impact:.44,reach:4.8,cooldown:10,gain:20,drain:10},jab:{damage:8,reach:1.75,duration:.31,impact:.12,stun:.17,gain:13},kick:{damage:14,reach:2.2,duration:.48,impact:.22,stun:.26,gain:18},special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}};
 class Combat {
  reset(entries,positions){this.actors=entries.map((data,id)=>({id,data,x:positions[id][0],z:positions[id][1],hp:data.hp,meter:0,trashCD:0,move:null,elapsed:0,hit:false,stun:0,block:false,combo:0,comboTime:0,angle:id===0?Math.PI/2:-Math.PI/2,walk:0,flash:0}));this.time=60;this.done=false;this.events=[];}
  target(a){let t=null,dist=Infinity;for(const b of this.actors){if(a===b||b.hp<=0)continue;let d=hypot(a.x-b.x,a.z-b.z);if(d<dist){dist=d;t=b}}return t}
@@ -122,6 +130,40 @@ class Combat {
  winner(){const s=[...this.actors].sort((a,b)=>b.hp/b.data.hp-a.hp/a.data.hp);return !s[1]||Math.abs(s[0].hp/s[0].data.hp-s[1].hp/s[1].data.hp)>.00001?s[0].id:-1}
 }
 
-return {CREWS,STYLES,FIGHTERS,MOVES,Combat}
+// Only active actors collide. Reserves keep HP, Viral and their own taunt cooldown.
+class TagCombat extends Combat {
+ reset(entries,positions,partners){
+  if(!partners||new Set([...entries,...partners].map(f=>f.id)).size!==4)throw Error('Pick four different fighters');
+  super.reset(entries,positions);
+  const spare=new Combat();spare.reset(partners,positions);
+  this.reserve=spare.actors;this.tagWait=[0,0];this.swaps=[];this.time=99;
+ }
+ swap(i,forced=false){
+  const a=this.actors[i],b=this.reserve[i];
+  if(!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block)))return false;
+  Object.assign(b,{x:a.x,z:a.z,angle:a.angle,block:false,walk:0,move:null,stun:0,
+    launch:0,flash:0,elapsed:0,combo:0,comboTime:0,hit:false,entry:.38});
+  this.actors[i]=b;this.reserve[i]=a;this.tagWait[i]=6;
+  this.swaps.push({side:i,name:b.data.name,forced});return true
+ }
+ step(dt,inputs){
+  this.swaps=[];if(this.done){this.events=[];return}
+  for(const i of [0,1]){
+   this.tagWait[i]=Math.max(0,this.tagWait[i]-dt);
+   this.reserve[i].trashCD=Math.max(0,this.reserve[i].trashCD-dt);
+   const a=this.actors[i];a.entry=Math.max(0,(a.entry||0)-dt);
+   if(inputs[i]?.tag)this.swap(i)
+  }
+  super.step(dt,inputs);
+  for(const i of [0,1])if(!this.actors[i].hp)this.swap(i,true);
+  this.done=this.time<=0||this.actors.some(a=>a.hp<=0)
+ }
+ winner(){
+  const score=i=>(this.actors[i].hp+this.reserve[i].hp)/(this.actors[i].data.hp+this.reserve[i].data.hp);
+  const delta=score(0)-score(1);return Math.abs(delta)<.00001?-1:delta>0?0:1
+ }
+}
+
+return {CREWS,STYLES,FIGHTERS,MOVES,Combat,TagCombat}
 })();
 if(typeof module==='object')module.exports=ArcadeCombat;
