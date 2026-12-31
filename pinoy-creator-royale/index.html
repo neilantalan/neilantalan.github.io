@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><title>Pinoy Creator Royale</title><meta name="description" content="Choose from 24 original Filipino creator fighters, preview their moves and face a CPU rival in a 3D arcade match.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><title>Bardagulan Royale</title><meta name="application-name" content="Bardagulan Royale"><meta property="og:title" content="Bardagulan Royale"><meta name="description" content="Choose from 24 original Filipino creator fighters, preview their moves and face a CPU rival in a 3D arcade match.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101320;color:#fff6df;font-family:system-ui,Arial,sans-serif;user-select:none}
 button,select{color:inherit;cursor:pointer;font:inherit;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #64ecff;outline-offset:-3px}
@@ -8,8 +8,10 @@ button,select{color:inherit;cursor:pointer;font:inherit;border:none;touch-action
 .mast,.lineup,.record,.crewbar,.pick,.stats,.move,.settings{display:flex;align-items:center}
 .mast{height:clamp(82px,13vh,121px);justify-content:space-between}
 .wordmark,h1,h2,.play,#alias,.crewselect select,.card strong{font-family:"Arial Black","DejaVu Sans",Arial,sans-serif;font-weight:1000}
-.wordmark{line-height:.83;letter-spacing:-.068em;transform:skew(-12deg);font-size:clamp(32px,5.3vh,50px);color:#ffce42;text-shadow:2px 3px #b4332f}
-.wordmark span{display:block;color:#fff9e6;letter-spacing:.022em;font-size:.445em;margin:0 0 .28em .13em;text-shadow:none}
+.wordmark{line-height:.86;letter-spacing:-.06em;transform:skew(-12deg);font-size:clamp(32px,5.3vh,50px);color:#ffce42;text-shadow:.045em .08em #b4332f;white-space:nowrap}
+.wordmark span{display:flex;align-items:center;gap:.42em;color:#fff9e6;letter-spacing:.32em;font-size:.50em;margin:.32em 0 0 .12em;text-shadow:none}
+.wordmark span:before,.wordmark span:after{content:"";height:.18em;flex:1;background:#ffce42}
+.wordmark span:after{margin-left:-.32em}
 .record{gap:20px;font-size:14px;font-weight:750;color:#ffcc42}.record small{color:#959eb9;font-weight:600;font-size:12px}
 .lineup{flex:1;min-height:0;gap:clamp(22px,3.5vw,68px);align-items:stretch}
 .poster{position:relative;overflow:hidden;isolation:isolate;flex:1.04;--paint:#f05b34;--ring:#ffd248;clip-path:polygon(0 0,100% 0,100% 94%,94% 100%,0% 100%);background:linear-gradient(155deg,color-mix(in srgb,var(--paint),#fff 15%),var(--paint) 44%,#271d3c 118%);border-radius:4px}
@@ -53,7 +55,7 @@ option,optgroup{background:#222a43;color:white}
  .selector{gap:1.5vh}.pick h2{font-size:4.55vh}.crewbar{height:9.2vh}.crewbar button{width:12vh;font-size:7vh}.crewselect select{font-size:4vh}.settings select{height:9vh;padding-left:7px;font-size:clamp(10px,2.9vh,15px);margin-top:2px}.settings label{font-size:clamp(9px,2.5vh,12px)}.settings label:after{bottom:4.1vh;right:9px}.settings{gap:5px}.card strong{font-size:clamp(10px,min(1.8vw,3.1vh),16px)}.card.active:after{border-width:2px}#roster{gap:1.4vh}.job{font-size:2.65vh}.play{font-size:4.5vh;padding:.42em .6em}.move{margin-top:1.6vh;padding-top:1.6vh}.move small,.stats{font-size:clamp(9px,2.68vh,13px)}.move strong{font-size:3.75vh}h1{font-size:min(4.3vw,8.4vh)}.move{gap:7px}.bolt{width:4.6vh}
 }
 @media(max-aspect-ratio:1/1){
- .shell{padding:0 4vw 14px;height:100%;min-height:660px;max-height:1200px;top:0;transform:none;max-width:710px}.mast{height:clamp(54px,8vh,95px)}.wordmark{font-size:clamp(25px,3.75vh,44px)}.record{gap:12px;font-size:12px}.lineup{flex-direction:column;gap:1.7vh}
+ .shell{padding:0 4vw 14px;height:100%;min-height:660px;max-height:1200px;top:0;transform:none;max-width:710px}.mast{height:clamp(54px,8vh,95px)}.wordmark{font-size:min(7.8vw,clamp(25px,3.75vh,44px))}.record{gap:12px;font-size:12px}.lineup{flex-direction:column;gap:1.7vh}
  .poster{flex:.63;min-height:0;clip-path:polygon(0 0,100% 0,100% 91%,94% 100%,0 100%)}.sun{width:50%;top:7%;left:1%}.rays{background:repeating-conic-gradient(from 8deg at 25% 36%,#fff1b430 0deg 9deg,transparent 9deg 20deg)}
  .poster:after{background:linear-gradient(90deg,transparent 24%,#10132219 37%,#101322e8 55%,#101322ee)}.identity{left:46%;right:2%;top:50%;bottom:auto;transform:translateY(-50%)}.job{font-size:clamp(9px,2.3vw,13px)}h1{font-size:clamp(17px,5.65vw,38px);margin:.37em 0}.move{gap:6px;margin-top:1.5vh;padding-top:1.5vh}.move small{font-size:clamp(10px,2.5vw,14px)}.move strong{font-size:clamp(15px,3.7vw,23px)}.bolt{width:4.4vw;max-width:28px}.stats{font-size:clamp(9px,2.4vw,14px);gap:1.6vw}.selector{flex:1.2;gap:1.22vh}.pick h2{font-size:clamp(19px,2.8vh,34px)}.crewbar{height:clamp(37px,5vh,57px)}.crewselect select{font-size:clamp(15px,2.16vh,24px)}.card strong{font-size:clamp(11px,3.25vw,19px)}.settings select{height:clamp(36px,5.1vh,53px);font-size:clamp(11px,2.85vw,16px);padding-left:6px;padding-right:15px}.settings label:after{right:7px;bottom:clamp(16px,2.54vh,25px);width:4px;height:4px}.settings label{font-size:clamp(10px,1.3vh,14px)}.play{font-size:clamp(18px,2.6vh,28px)}.settings{gap:5px}
 }
@@ -74,7 +76,7 @@ option,optgroup{background:#222a43;color:white}
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
-   <div class="wordmark"><span>PINOY CREATOR</span>ROYALE</div>
+   <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
    <div class="record"><span id="wins">0 wins</span><small>v0.3</small></div>
   </header>
   <div class="lineup">
