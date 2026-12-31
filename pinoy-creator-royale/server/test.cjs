@@ -127,7 +127,7 @@ test('parody names preserve fighter keys and existing duel slots',()=>{
  assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
  assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
  for(const f of ['kooltos.webp','quiapo.webp','plaza.webp']){
-  assert.ok(file('sw.js').includes(f)&&file('Dockerfile').includes(f));
+  assert.ok(file('sw.js').includes(f));
   assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
  }
 });
@@ -143,4 +143,14 @@ test('tag swaps keep state, reject duplicates, respect cooldown and replace knoc
  a.hp=0;c.step(1/60,[{},{}]);assert.equal(c.done,true);assert.equal(c.winner(),1);
  c.reset(pair,points,FIGHTERS.slice(2,4));c.reserve[1].hp-=12;c.time=.01;c.step(.02,[{},{}]);
  assert.equal(c.winner(),0);assert.equal(c.done,true)
+});
+
+test('artwork is served intact from the release image',async t=>{
+ const {origin}=await fixture(t);
+ for(const f of ['kooltos.webp','quiapo.webp','plaza.webp']){
+  const response=await fetch(origin+'/'+f);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-type'),'image/webp');
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),read(path.join(__dirname,'..',f)))
+ }
 });
