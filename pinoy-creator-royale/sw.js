@@ -1,5 +1,5 @@
 // No site-wide scope. A version installs only when the entire arcade is ready.
-const VERSION='0.5.0', prefix='bardagulan-arcade-', cacheName=prefix+VERSION;
+const VERSION='0.6.0', prefix='bardagulan-arcade-', cacheName=prefix+VERSION;
 const root=new URL('./',self.location.href);
 const files=['index.html','combat.js','icon-192.png','icon-512.png','manifest.webmanifest'];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));

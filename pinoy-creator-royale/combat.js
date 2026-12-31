@@ -1,10 +1,20 @@
-// Bardagulan Royale engine 0.5.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.6.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
 // The roster uses permanent keys so the last pick survives later additions.
 // Crew, role, clothes and special technique belong to each individual fighter.
-const CREWS=['Hustle House','Mic Check','Sketch Lab','Camp Crew','Chaos Squad','Solo Stars','Bonus Stars'];
+const CREWS=['Team Payaman','The KoolPals','Pencilbox Comedy','Capinpin Family','Kolokoys TV','Solo Stars','Bonus Stars'];
+// Original playful lines performed by fictional fighters. These are not real quotes.
+const banat={
+ kiko:'Kuha ulit! Mali ang suntok!',aya:'I-cut ko na talo mo?',barya:'Kulang pa sa puhunan!',jet:'Ilaw lang ang tumama!',nina:'Nasa tono ka ba?',pao:'Pati suntok mo, malabo!',
+ punch:'Biro ba ’yang banat mo?',luz:'Bakit ako ang nahihiya?',ben:'Talo ka na, improv pa!',bim:'Naka-mute ba suntok mo?',suki:'Ulit? Wala pang tumawa!',riff:'Wala ka sa beat, pare!',
+ sketch:'Talo ka sa script!',bea:'Acting lang ’yang tapang!',ding:'Props ba ’yang kamao?',lino:'Spoiler! Talo ka!',pia:'Bagay sa ’yo ang talo!',cue:'Teka, wala ka pang cue!',
+ scout:'Naliligaw ka na ba?',mina:'Hanggang diyan ka lang?',nico:'Anod ka sa banat ko!',
+ meme:'Pang-replay ’yang sablay!',tala:'Challenge mo, tumama!',tobi:'Prank ba ’yang suntok?',gulo:'Ay! Akala ko tutorial!',
+ iron:'Warm-up pa lang ’to!',chef:'Hilaw pa ang galaw mo!',pixel:'Lag ba o talagang ganyan?',
+ tanso:'Kahit libre, lugi ako!',vera:'Mas mabigat pa bag ko!',diva:'Hanggang backup ka lang!',alab:'Ihaw ka na, boss!'
+};
 const TECH={
  rush:['Rush','Closes the gap',.25,2.26,25,.35,.63,.55],
  drive:['Power','Heavy knockback',.36,2.08,32,.41,1.02,.08],
@@ -58,7 +68,7 @@ const palettes=[
 ];
 const FIGHTERS=records.map(([key,name,group,role,col,hp,power,speed,special,tech],id)=>{
  const [style,tip,impact,reach,damage,stun,push,dash]=TECH[tech];
- return {id,key,name,group,crew:CREWS[group],role,color:'#'+col,hp,power,speed,special,tech,style,tip,
+ return {id,key,name,banat:banat[key],group,crew:CREWS[group],role,color:'#'+col,hp,power,speed,special,tech,style,tip,
    finisher:{duration:impact+.43,impact,reach,damage,stun,push,dash,gain:0}};
 });
 // Each spotlight technique changes timing, reach or displacement as well as the pose.
@@ -82,18 +92,29 @@ const STYLES=records.map(row=>{
  return {hairdo,fit,build,tall,gear,skin,hair,pants,accent};
 });
 
-const MOVES={jab:{damage:8,reach:1.75,duration:.31,impact:.12,stun:.17,gain:13},kick:{damage:14,reach:2.2,duration:.48,impact:.22,stun:.26,gain:18},special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}};
+const MOVES={trash:{duration:.84,impact:.44,reach:4.8,cooldown:10,gain:20,drain:10},jab:{damage:8,reach:1.75,duration:.31,impact:.12,stun:.17,gain:13},kick:{damage:14,reach:2.2,duration:.48,impact:.22,stun:.26,gain:18},special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}};
 class Combat {
- reset(entries,positions){this.actors=entries.map((data,id)=>({id,data,x:positions[id][0],z:positions[id][1],hp:data.hp,meter:0,move:null,elapsed:0,hit:false,stun:0,block:false,combo:0,comboTime:0,angle:id===0?Math.PI/2:-Math.PI/2,walk:0,flash:0}));this.time=60;this.done=false;this.events=[];}
+ reset(entries,positions){this.actors=entries.map((data,id)=>({id,data,x:positions[id][0],z:positions[id][1],hp:data.hp,meter:0,trashCD:0,move:null,elapsed:0,hit:false,stun:0,block:false,combo:0,comboTime:0,angle:id===0?Math.PI/2:-Math.PI/2,walk:0,flash:0}));this.time=60;this.done=false;this.events=[];}
  target(a){let t=null,dist=Infinity;for(const b of this.actors){if(a===b||b.hp<=0)continue;let d=hypot(a.x-b.x,a.z-b.z);if(d<dist){dist=d;t=b}}return t}
  step(dt,inputs){this.events=[];if(this.done)return;this.time=Math.max(0,this.time-dt);
  for(const a of this.actors){const cmd=inputs[a.id]||{};a.block=!!cmd.block&&!a.move&&!a.stun&&a.hp>0;}
- for(const a of this.actors){if(a.hp<=0)continue;const t=this.target(a),cmd=inputs[a.id]||{};if(t)a.angle=Math.atan2(t.x-a.x,t.z-a.z);a.stun=Math.max(0,a.stun-dt);a.flash=Math.max(0,a.flash-dt);a.launch=Math.max(0,(a.launch||0)-dt);a.comboTime=Math.max(0,a.comboTime-dt);if(!a.comboTime)a.combo=0;a.block=!!cmd.block&&!a.move&&!a.stun;a.walk=0;if(a.stun)continue;
- if(!a.move&&!a.block){const x=cmd.x||0,z=cmd.z||0,m=Math.max(1,hypot(x,z));a.x+=x/m*a.data.speed*dt;a.z+=z/m*a.data.speed*dt;a.walk=hypot(x,z);if(Object.hasOwn(MOVES,cmd.attack)&&(cmd.attack!=='special'||a.meter>=100)){a.move=cmd.attack;a.elapsed=0;a.hit=false;if(a.move==='special')a.meter=0}}
+ for(const a of this.actors){if(a.hp<=0)continue;const t=this.target(a),cmd=inputs[a.id]||{};if(t)a.angle=Math.atan2(t.x-a.x,t.z-a.z);a.trashCD=Math.max(0,a.trashCD-dt);a.stun=Math.max(0,a.stun-dt);a.flash=Math.max(0,a.flash-dt);a.launch=Math.max(0,(a.launch||0)-dt);a.comboTime=Math.max(0,a.comboTime-dt);if(!a.comboTime)a.combo=0;a.block=!!cmd.block&&!a.move&&!a.stun;a.walk=0;if(a.stun)continue;
+ if(!a.move&&!a.block){const x=cmd.x||0,z=cmd.z||0,m=Math.max(1,hypot(x,z));a.x+=x/m*a.data.speed*dt;a.z+=z/m*a.data.speed*dt;a.walk=hypot(x,z);if(Object.hasOwn(MOVES,cmd.attack)&&(cmd.attack!=='trash'||!a.trashCD)&&(cmd.attack!=='special'||a.meter>=100)){a.move=cmd.attack;a.elapsed=0;a.hit=false;if(a.move==='trash')a.trashCD=MOVES.trash.cooldown;if(a.move==='special')a.meter=0}}
  if(a.move){const m=a.move==='special'?a.data.finisher:MOVES[a.move];
  if(m.dash&&a.elapsed<m.impact){const ds=m.dash*Math.min(dt,m.impact-a.elapsed)/m.impact;
  if(t&&hypot(t.x-a.x,t.z-a.z)>1.06){a.x+=ds*Math.sin(a.angle);a.z+=ds*Math.cos(a.angle)}}
- a.elapsed+=dt;if(!a.hit&&a.elapsed>=m.impact){a.hit=true;if(t&&t.hp>0&&hypot(t.x-a.x,t.z-a.z)<=m.reach){const block=t.block&&a.move!=='special',damage=m.damage*a.data.power*(block?.22:1);t.hp=Math.max(0,t.hp-damage);t.stun=block?.08:m.stun;t.flash=.18;if(!block){t.move=null;a.combo++;a.comboTime=1.35}const shove=block?.14:(m.push||.44);
+ a.elapsed+=dt;if(!a.hit&&a.elapsed>=m.impact){a.hit=true;
+ const near=t&&t.hp>0&&hypot(t.x-a.x,t.z-a.z)<=m.reach;
+ if(a.move==='trash'&&t){
+   // A taunt commits the user to the animation. A hit during windup cancels it.
+   const block=near&&t.block;
+   const gain=near&&!block?Math.min(m.gain,100-a.meter):0;
+   const drain=near&&!block?Math.min(m.drain,t.meter):0;
+   a.meter+=gain;t.meter-=drain;
+   this.events.push({attacker:a.id,target:t.id,damage:0,move:'trash',block,miss:!near,gain,drain})
+ }else if(near){const block=t.block&&a.move!=='special',damage=m.damage*a.data.power*(block?.22:1);t.hp=Math.max(0,t.hp-damage);t.stun=block?.08:m.stun;t.flash=.18;if(!block){
+ if(t.move==='trash'&&!t.hit)this.events.push({attacker:t.id,target:a.id,damage:0,move:'trash',interrupted:true});
+ t.move=null;a.combo++;a.comboTime=1.35}const shove=block?.14:(m.push||.44);
  if(a.move==='special'&&a.data.tech==='lift')t.launch=.5;
  t.x+=Math.sin(a.angle)*shove;t.z+=Math.cos(a.angle)*shove;a.meter=Math.min(100,a.meter+m.gain);t.meter=Math.min(100,t.meter+7);this.events.push({attacker:a.id,target:t.id,damage,block,move:a.move})}}if(a.elapsed>=m.duration)a.move=null}}
  for(let i=0;i<this.actors.length;i++)for(let j=i+1;j<this.actors.length;j++){const a=this.actors[i],b=this.actors[j],dx=b.x-a.x,dz=b.z-a.z,d=hypot(dx,dz);if(d<.9){const s=(.9-d)/2,nx=d>1e-5?dx/d:1,nz=d>1e-5?dz/d:0;a.x-=nx*s;a.z-=nz*s;b.x+=nx*s;b.z+=nz*s}}

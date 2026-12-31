@@ -1,14 +1,14 @@
-# Bardagulan Royale · 0.5.0
+# Bardagulan Royale · 0.6.0
 
-[Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [Mic Check](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Sketch Lab](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
+[Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The KoolPals](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
-Pick one of 32 original fighters, choose a CPU opponent and arena, then tap **Fight Now**. Use **All crews** to see the cast. Tap the move name to preview it. The creators listed as inspirations are not depicted and have not endorsed this game. Both modes support one player per side. A 32-player online battle is future work.
+Pick one of 32 original fighters, choose a CPU opponent and arena, then tap **Fight Now**. Use **All crews** to see the cast. Tap the move name to preview it. Tap **360°** to inspect a fighter, drag to rotate, or switch to a portrait. Browse with the arrows, then choose **Use fighter**. The crew names identify fan themes. The creator directory is a separate list of references. The creators listed as inspirations are not depicted and have not endorsed this game. Both modes support one player per side. A 32-player online battle is future work.
 
 ## Android and desktop
 
 - Open the arcade in Chrome. Once Settings shows **Ready for offline play**, reopen it without a connection or use **Add to Home screen**. Browser storage can be cleared by the device.
 - Choose Adaptive, Battery saver or High. Battery saver caps rendering near 30 FPS. The match still uses fixed 60 Hz simulation steps. Frame stats show render rate and p99 frame interval over at most 120 frames, measured on the device.
-- Move with the pad or WASD. Use J to jab, K to kick, L to hold guard and I for a full-meter Viral move. Tap pause or press P. Switching tabs pauses local fights.
+- Move with the pad or WASD. Use J to jab, K to kick, L to hold guard and I for a full-meter Viral move. Tap **Trash Talk** or press **T** within 4.8 arena units. A successful taunt fills up to 20 points of your Viral meter and drains up to 10 from your rival. Hold Guard, interrupt the 0.44-second windup with a hit or move away to counter it. The skill has a 10-second cooldown even if interrupted and deals no damage. Each fighter has a different original line. Tap pause or press P. Switching tabs pauses local fights.
 - Wins and settings stay in this browser. The rolling summary covers the latest 50 solo rounds. The first release keys for wins and the selected fighter remain readable.
 
 ## Running a private duel
@@ -28,8 +28,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.5.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.5.0
+docker build -t bardagulan:0.6.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.6.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.

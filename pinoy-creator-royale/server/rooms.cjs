@@ -5,8 +5,8 @@ const {randomBytes,randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const {WebSocketServer}=require('ws');
 const {FIGHTERS,Combat}=require('../combat.js');
-const BUILD='0.5.0', route='/api/v1/arena';
-const order=['jab','kick','special'];
+const BUILD='0.6.0', route='/api/v1/arena';
+const order=['jab','kick','special','trash'];
 const waitLimit=90_000;
 function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}={}){
  const root=path.join(__dirname,'..');

@@ -79,3 +79,46 @@ test('compute a match result and retire its state exactly once',{timeout:7000},a
  let m;do{m=await receive(a)}while(!m.done);
  assert.equal(m.winner,0);assert.equal(metrics.completed,1);assert.equal(rooms.size,0)
 });
+
+test('each fighter has a unique line and can taunt from either side',()=>{
+ assert.equal(new Set(FIGHTERS.map(d=>d.banat)).size,32);
+ for(const f of FIGHTERS)for(const side of [0,1]){
+  assert.ok(f.banat.length>0);
+  const c=new Combat(),r=FIGHTERS[(f.id+1)%32];
+  c.reset(side?[r,f]:[f,r],[[-2,0],[2,0]]);
+  const a=c.actors[side],b=c.actors[1-side],inputs=[{},{}];
+  b.meter=35;inputs[side]={attack:'trash'};
+  const events=[];
+  for(let i=0;i<100;i++){c.step(1/60,inputs);events.push(...c.events)}
+  assert.equal(events.length,1);assert.equal(events[0].attacker,side);
+  assert.deepEqual([a.meter,b.meter,a.combo,a.hp,b.hp],[20,25,0,f.hp,r.hp]);
+  assert.ok(a.trashCD>8&&a.trashCD<9);
+  for(let i=0;i<510;i++)c.step(1/60,[{},{}]);
+  assert.equal(a.trashCD,0);
+  c.step(1/60,inputs);assert.equal(a.move,'trash')
+ }
+});
+test('Trash Talk honors guard, range, interruption and meter limits',()=>{
+ for(const action of ['guard','far','jab','cap']){
+  const c=new Combat();c.reset(FIGHTERS.slice(0,2),[[0,0],[action==='far'?5.2:1.4,0]]);
+  const [a,b]=c.actors;a.meter=93;b.meter=4;
+  let event;
+  for(let i=0;i<60;i++){
+   c.step(1/60,[{attack:i?'':'trash'},{block:action==='guard',attack:i===4&&action==='jab'?'jab':''}]);
+   event??=c.events.find(e=>e.move==='trash')
+  }
+  assert.ok(a.trashCD>8);
+  if(action==='jab'){assert.ok(event.interrupted);assert.equal(b.meter,4+13);assert.ok(a.hp<a.data.hp)}
+  else if(action==='cap')assert.deepEqual([a.meter,b.meter,event.gain,event.drain],[100,0,7,4]);
+  else{assert.ok(action==='guard'?event.block:event.miss);assert.deepEqual([a.meter,b.meter],[93,4])}
+ }
+});
+test('private duel broadcasts taunt and authoritative cooldown',{timeout:6000},async t=>{
+ const {connect}=await fixture(t);
+ const a=await connect({type:'host'}),{code}=await receive(a);
+ const b=await connect({type:'join',code,fighter:5});await receive(b);
+ a.send(JSON.stringify({type:'input',seq:1,x:0,z:0,block:false,attack:'trash'}));
+ let frame;do{frame=await receive(b)}while(!frame.events.length&&frame.tick<90);
+ assert.equal(frame.events[0].move,'trash');
+ assert.equal(frame.actors[0].meter,20);assert.ok(frame.actors[0].trashCD>9);
+});
