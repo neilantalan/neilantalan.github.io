@@ -1,4 +1,4 @@
-// Bardagulan Royale engine 0.7.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.8.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
@@ -100,34 +100,170 @@ const STYLES=records.map(row=>{
  return {hairdo,fit,build,tall,gear,skin,hair,pants,accent};
 });
 
-const MOVES={heavy:{damage:19,reach:1.99,impact:.33,duration:.63,stun:.30,gain:22,push:.71},trash:{duration:.84,impact:.44,reach:4.8,cooldown:10,gain:20,drain:10},jab:{damage:8,reach:1.75,duration:.31,impact:.12,stun:.17,gain:13},kick:{damage:14,reach:2.2,duration:.48,impact:.22,stun:.26,gain:18},special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}};
+// Side-view simulation. Direction samples use a number pad seen from the player.
+// The vertical axis (-1 up, +1 down) never changes the depth of a fighter.
+const MOVES={
+ jab:    {damage:8, reach:1.70,impact:.10,duration:.29,stun:.25,gain:13,push:.17,high:true},
+ kick:   {damage:14,reach:2.14,impact:.19,duration:.46,stun:.28,gain:18,push:.40},
+ heavy:  {damage:19,reach:1.98,impact:.30,duration:.60,stun:.32,gain:22,push:.62},
+ lowjab: {damage:6, reach:1.50,impact:.11,duration:.30,stun:.17,gain:11,push:.17,low:true},
+ sweep:  {damage:12,reach:2.12,impact:.21,duration:.53,stun:.38,gain:15,push:.51,low:true},
+ airjab: {damage:9, reach:1.75,impact:.08,duration:.32,stun:.19,gain:14,push:.2,air:true},
+ airkick:{damage:15,reach:2.00,impact:.11,duration:.45,stun:.27,gain:16,push:.40,air:true},
+ burst:  {damage:15,reach:6.8, impact:.23,duration:.67,stun:.28,gain:14,push:.52,title:'KIDLAT'},
+ rising: {damage:21,reach:1.97,impact:.16,duration:.71,stun:.46,gain:20,push:.57,dash:.35,title:'SIKLAB'},
+ spin:   {damage:18,reach:2.34,impact:.26,duration:.67,stun:.30,gain:17,push:.7,dash:1.25,title:'IPOIPO'},
+ ender:  {damage:16,reach:2.22,impact:.16,duration:.56,stun:.35,gain:20,push:1.0,dash:.52,title:'TATLONG TAMA'},
+ trash:  {duration:.84,impact:.44,reach:4.8,cooldown:10,gain:20,drain:10},
+ special:{damage:28,reach:2.65,duration:.8,impact:.32,stun:.48,gain:0}
+};
+const direction=(x,z)=>5+x-3*z;
+const relative=(n,dir)=>dir>0?n:n+[0,2,0,-2,2,0,-2,2,0,-2][n];
+const params=a=>a.move==='special'?a.data.finisher:MOVES[a.move];
+const buttons=['jab','kick','heavy','trash','special'];
+function sample(a,n){
+ if(a.lastDir===n)return;
+ a.lastDir=n;
+ if(n>6)a.requestJump=n-8;
+ if(n===5)return;
+ a.motion.push({n,life:.56});if(a.motion.length>7)a.motion.shift()
+}
+function decide(a,button){
+ if(a.y>0)return button==='kick'?'airkick':button==='jab'||button==='heavy'?'airjab':null;
+ const seq=a.motion.map(v=>relative(v.n,a.face)).join('');
+ if(button==='heavy'&&/6[32]*23(6)?$/.test(seq))return 'rising';
+ if(button==='jab'&&/2(3)?6$/.test(seq))return 'burst';
+ if(button==='kick'&&/2(1)?4$/.test(seq))return 'spin';
+ if(button==='kick'&&a.duo>0)return 'ender';
+ if(a.crouch&&button==='kick')return 'sweep';
+ if(a.crouch&&button==='jab')return 'lowjab';
+ if(button==='special'&&a.meter<100||button==='trash'&&a.trashCD>0)return null;
+ return button
+}
+function createActor(data,id,x){
+ return {id,data,x,z:0,y:0,vx:0,vy:0,face:id===0?1:-1,crouch:false,lastDir:5,motion:[],buffer:null,
+  hp:data.hp,meter:0,trashCD:0,move:null,elapsed:0,hit:false,landed:false,stun:0,block:false,combo:0,
+  comboTime:0,duo:0,jabs:0,walk:0,flash:0,moveLabel:'',labelTime:0};
+}
 class Combat {
- reset(entries,positions){this.actors=entries.map((data,id)=>({id,data,x:positions[id][0],z:positions[id][1],hp:data.hp,meter:0,trashCD:0,move:null,elapsed:0,hit:false,stun:0,block:false,combo:0,comboTime:0,angle:id===0?Math.PI/2:-Math.PI/2,walk:0,flash:0}));this.time=60;this.done=false;this.events=[];}
- target(a){let t=null,dist=Infinity;for(const b of this.actors){if(a===b||b.hp<=0)continue;let d=hypot(a.x-b.x,a.z-b.z);if(d<dist){dist=d;t=b}}return t}
- step(dt,inputs){this.events=[];if(this.done)return;this.time=Math.max(0,this.time-dt);
- for(const a of this.actors){const cmd=inputs[a.id]||{};a.block=!!cmd.block&&!a.move&&!a.stun&&a.hp>0;}
- for(const a of this.actors){if(a.hp<=0)continue;const t=this.target(a),cmd=inputs[a.id]||{};if(t)a.angle=Math.atan2(t.x-a.x,t.z-a.z);a.trashCD=Math.max(0,a.trashCD-dt);a.stun=Math.max(0,a.stun-dt);a.flash=Math.max(0,a.flash-dt);a.launch=Math.max(0,(a.launch||0)-dt);a.comboTime=Math.max(0,a.comboTime-dt);if(!a.comboTime)a.combo=0;a.block=!!cmd.block&&!a.move&&!a.stun;a.walk=0;if(a.stun)continue;
- if(!a.move&&!a.block){const x=cmd.x||0,z=cmd.z||0,m=Math.max(1,hypot(x,z));a.x+=x/m*a.data.speed*dt;a.z+=z/m*a.data.speed*dt;a.walk=hypot(x,z);if(Object.hasOwn(MOVES,cmd.attack)&&(cmd.attack!=='trash'||!a.trashCD)&&(cmd.attack!=='special'||a.meter>=100)){a.move=cmd.attack;a.elapsed=0;a.hit=false;if(a.move==='trash')a.trashCD=MOVES.trash.cooldown;if(a.move==='special')a.meter=0}}
- if(a.move){const m=a.move==='special'?a.data.finisher:MOVES[a.move];
- if(m.dash&&a.elapsed<m.impact){const ds=m.dash*Math.min(dt,m.impact-a.elapsed)/m.impact;
- if(t&&hypot(t.x-a.x,t.z-a.z)>1.06){a.x+=ds*Math.sin(a.angle);a.z+=ds*Math.cos(a.angle)}}
- a.elapsed+=dt;if(!a.hit&&a.elapsed>=m.impact){a.hit=true;
- const near=t&&t.hp>0&&hypot(t.x-a.x,t.z-a.z)<=m.reach;
- if(a.move==='trash'&&t){
-   // A taunt commits the user to the animation. A hit during windup cancels it.
-   const block=near&&t.block;
-   const gain=near&&!block?Math.min(m.gain,100-a.meter):0;
-   const drain=near&&!block?Math.min(m.drain,t.meter):0;
-   a.meter+=gain;t.meter-=drain;
-   this.events.push({attacker:a.id,target:t.id,damage:0,move:'trash',block,miss:!near,gain,drain})
- }else if(near){const block=t.block&&a.move!=='special',damage=m.damage*a.data.power*(block?.22:1);t.hp=Math.max(0,t.hp-damage);t.stun=block?.08:m.stun;t.flash=.18;if(!block){
- if(t.move==='trash'&&!t.hit)this.events.push({attacker:t.id,target:a.id,damage:0,move:'trash',interrupted:true});
- t.move=null;a.combo++;a.comboTime=1.35}const shove=block?.14:(m.push||.44);
- if(a.move==='special'&&a.data.tech==='lift')t.launch=.5;
- t.x+=Math.sin(a.angle)*shove;t.z+=Math.cos(a.angle)*shove;a.meter=Math.min(100,a.meter+m.gain);t.meter=Math.min(100,t.meter+7);this.events.push({attacker:a.id,target:t.id,damage,block,move:a.move})}}if(a.elapsed>=m.duration)a.move=null}}
- for(let i=0;i<this.actors.length;i++)for(let j=i+1;j<this.actors.length;j++){const a=this.actors[i],b=this.actors[j],dx=b.x-a.x,dz=b.z-a.z,d=hypot(dx,dz);if(d<.9){const s=(.9-d)/2,nx=d>1e-5?dx/d:1,nz=d>1e-5?dz/d:0;a.x-=nx*s;a.z-=nz*s;b.x+=nx*s;b.z+=nz*s}}
- for(const a of this.actors){a.x=clamp(a.x,-6.5,6.5);a.z=clamp(a.z,-3.5,3.5)}this.done=this.actors.filter(a=>a.hp>0).length<=1||this.time<=0;}
- winner(){const s=[...this.actors].sort((a,b)=>b.hp/b.data.hp-a.hp/a.data.hp);return !s[1]||Math.abs(s[0].hp/s[0].data.hp-s[1].hp/s[1].data.hp)>.00001?s[0].id:-1}
+ reset(entries,positions){
+  this.actors=entries.map((data,id)=>createActor(data,id,positions[id][0]));
+  this.time=60;this.done=false;this.events=[];this.bolts=[]
+ }
+ target(a){let t=null,d=Infinity;for(const b of this.actors)if(b!==a&&b.hp>0&&Math.abs(b.x-a.x)<d){t=b;d=Math.abs(b.x-a.x)}return t}
+ tickActor(a,cmd,dt){
+  if(!a.hp)return;
+  const t=this.target(a),x=cmd.x||0,z=cmd.z||0;
+  if(t&&!a.move&&Math.abs(t.x-a.x)>.025)a.face=Math.sign(t.x-a.x);
+  a.walk=0;
+  for(const k of ['stun','flash','comboTime','trashCD','duo','labelTime'])a[k]=Math.max(0,a[k]-dt);
+  if(!a.comboTime){a.combo=0;a.jabs=0}
+  for(const v of a.motion)v.life-=dt;
+  while(a.motion[0]?.life<=0)a.motion.shift();
+  a.requestJump=null;
+  for(const n of cmd.path||[])sample(a,n);
+  sample(a,direction(x,z));
+  if(a.buffer&&(a.buffer.life-=dt)<=0)a.buffer=null;
+  if(a.y>0||a.vy){
+   a.vy-=19.6*dt;a.y=Math.max(0,a.y+a.vy*dt);a.x+=a.vx*dt;
+   if(!a.y){a.vy=a.vx=0;if(params(a)?.air)a.move=null}
+  }
+  a.block=false;
+  if(a.stun){a.crouch=false;a.buffer=null;return}
+  if(!a.move&&!a.y&&a.requestJump!==null&&!cmd.block){
+   a.vy=7.5;a.vx=a.requestJump*a.data.speed*1.16;a.y=.045;a.motion=[];a.duo=a.jabs=0
+  }
+  a.crouch=!a.y&&(a.move?!!params(a)?.low:z>0);
+  if(buttons.includes(cmd.attack)){
+   const move=decide(a,cmd.attack);
+   if(move){a.buffer={move,life:.235};if(MOVES[move]?.title)a.motion=[]}
+  }
+  const follow=a.buffer?.move;
+  const cancel=a.landed&&a.move==='jab'&&a.elapsed>=.14&&['jab','kick','heavy','ender','burst','spin','rising'].includes(follow);
+  if(follow&&(!a.move||cancel)&&!cmd.block&&!!a.y===!!MOVES[follow].air){
+   a.move=follow;a.elapsed=0;a.hit=false;a.landed=false;a.buffer=null;a.crouch=!!params(a).low;
+   if(follow==='trash')a.trashCD=MOVES.trash.cooldown;
+   if(follow==='special')a.meter=0;
+   if(follow!=='jab'){a.duo=0;a.jabs=0}
+   if(params(a).title){a.moveLabel=params(a).title;a.labelTime=.95}
+  }
+  if(!a.move&&!a.y){
+   a.block=!!cmd.block||x===-a.face&&!!t&&((!!t.move&&t.move!=='trash')||this.bolts.some(b=>b.owner!==a.id));
+   if(!a.crouch&&!a.block){a.x+=x*a.data.speed*dt;a.walk=x*a.face}
+  }
+  if(!a.move)return;
+  const m=params(a);
+  if(m.dash&&a.elapsed<m.impact&&t&&Math.abs(t.x-a.x)>1.04)a.x+=a.face*m.dash*Math.min(dt,m.impact-a.elapsed)/m.impact;
+  a.elapsed+=dt;
+  if(a.move==='rising'&&!a.hit&&a.elapsed>=m.impact){a.vy=5.25;a.y=.05;a.vx=a.face*.74}
+ }
+ strike(a,t,move,m,projectile=false){
+  const blocked=t.block&&move!=='special'&&(!m.low||t.crouch)&&(!m.air||!t.crouch);
+  const damage=m.damage*a.data.power*(blocked?.20:1);
+  t.hp=Math.max(0,t.hp-damage);t.flash=.14;t.stun=blocked?.09:m.stun;
+  if(!blocked){
+   if(t.move==='trash'&&!t.hit)this.events.push({attacker:t.id,target:a.id,damage:0,move:'trash',interrupted:true});
+   t.move=null;t.buffer=null;t.duo=t.jabs=0;t.motion=[];
+   a.combo++;a.comboTime=1.12;
+   if(!projectile)a.landed=true;
+   if(move==='jab'){a.jabs++;if(a.jabs>=2)a.duo=.56}
+   if(move==='rising'||move==='special'&&a.data.tech==='lift'){
+    t.vy=6.25;t.y=Math.max(.04,t.y);t.vx=1.2*a.face
+   }
+  }
+  const side=Math.sign(t.x-a.x)||a.face;t.x+=side*(blocked?.1:m.push||.44);
+  a.meter=Math.min(100,a.meter+m.gain);t.meter=Math.min(100,t.meter+7);
+  this.events.push({attacker:a.id,target:t.id,damage,block:blocked,move,height:t.y+(m.low?.51:m.air?1.76:1.39)})
+ }
+ impact(a){
+  if(!a.move||a.hp<=0)return;
+  const m=params(a),t=this.target(a),move=a.move;
+  if(!a.hit&&a.elapsed>=m.impact){
+   a.hit=true;
+   if(!t)return;
+   const dx=t.x-a.x,near=Math.abs(dx)<=m.reach&&dx*a.face>=-.08;
+   if(move==='burst'){
+    this.bolts.push({owner:a.id,x:a.x+a.face*.68,v:a.face*7.6,life:.92,color:a.data.color})
+   }else if(move==='trash'){
+    const block=near&&t.block;
+    const gain=near&&!block?Math.min(m.gain,100-a.meter):0,drain=near&&!block?Math.min(m.drain,t.meter):0;
+    a.meter+=gain;t.meter-=drain;
+    this.events.push({attacker:a.id,target:t.id,damage:0,move,block,miss:!near,gain,drain})
+   }else if(near&&!(m.high&&t.crouch)&&
+    (move==='rising'||m.low&&t.y<.35||!m.low&&t.y<=(m.high?1.22:1.0)+a.y)&&
+    (!m.air||a.y-t.y<=(t.crouch?.99:1.6))){
+     this.strike(a,t,move,m)
+   }
+  }
+  if(a.elapsed>=m.duration)a.move=null
+ }
+ step(dt,inputs){
+  this.events=[];if(this.done)return;
+  this.time=Math.max(0,this.time-dt);
+  for(const a of this.actors)this.tickActor(a,inputs[a.id]||{},dt);
+  for(const a of this.actors)this.impact(a);
+  for(const b of this.bolts){
+   b.x+=b.v*dt;b.life-=dt;
+   const a=this.actors[b.owner],t=this.target(a);
+   if(t&&Math.abs(t.x-b.x)<.54&&t.y<1.23){
+    this.strike(a,t,'burst',MOVES.burst,true);b.life=0
+   }
+  }
+  this.bolts=this.bolts.filter(b=>b.life>0&&Math.abs(b.x)<7.1);
+  for(const a of this.actors)a.x=clamp(a.x,-6.5,6.5);
+  for(let i=0;i<this.actors.length;i++)for(let j=i+1;j<this.actors.length;j++){
+   const a=this.actors[i],b=this.actors[j],gap=Math.abs(a.x-b.x);
+   if(gap<.86&&Math.max(a.y,b.y)<1.03){
+    const l=a.x<=b.x?a:b,r=l===a?b:a;
+    l.x=clamp((l.x+r.x-.86)*.5,-6.5,5.64);r.x=l.x+.86
+   }
+  }
+  this.done=this.time<=0||this.actors.filter(a=>a.hp>0).length<=1
+ }
+ winner(){
+  const s=[...this.actors].sort((a,b)=>b.hp/b.data.hp-a.hp/a.data.hp);
+  return !s[1]||Math.abs(s[0].hp/s[0].data.hp-s[1].hp/s[1].data.hp)>.00001?s[0].id:-1
+ }
 }
 
 // Only active actors collide. Reserves keep HP, Viral and their own taunt cooldown.
@@ -140,10 +276,10 @@ class TagCombat extends Combat {
  }
  swap(i,forced=false){
   const a=this.actors[i],b=this.reserve[i];
-  if(!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block)))return false;
-  Object.assign(b,{x:a.x,z:a.z,angle:a.angle,block:false,walk:0,move:null,stun:0,
+  if(!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block||a.y>0)))return false;
+  Object.assign(b,{x:a.x,z:0,y:0,vy:0,vx:0,face:a.face,crouch:false,lastDir:5,buffer:null,motion:[],jabs:0,duo:0,labelTime:0,block:false,walk:0,move:null,stun:0,
     launch:0,flash:0,elapsed:0,combo:0,comboTime:0,hit:false,entry:.38});
-  this.actors[i]=b;this.reserve[i]=a;this.tagWait[i]=6;
+  this.bolts=this.bolts.filter(q=>q.owner!==i);this.actors[i]=b;this.reserve[i]=a;this.tagWait[i]=6;
   this.swaps.push({side:i,name:b.data.name,forced});return true
  }
  step(dt,inputs){

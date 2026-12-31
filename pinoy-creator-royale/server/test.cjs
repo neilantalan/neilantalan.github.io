@@ -126,7 +126,7 @@ test('parody names preserve fighter keys and existing duel slots',()=>{
  const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev'.split(' ');
  assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
  assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
- for(const f of ['kooltos.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','quiapo.webp','plaza.webp']){
   assert.ok(file('sw.js').includes(f));
   assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
  }
@@ -147,10 +147,92 @@ test('tag swaps keep state, reject duplicates, respect cooldown and replace knoc
 
 test('artwork is served intact from the release image',async t=>{
  const {origin}=await fixture(t);
- for(const f of ['kooltos.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','quiapo.webp','plaza.webp']){
   const response=await fetch(origin+'/'+f);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('content-type'),'image/webp');
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),read(path.join(__dirname,'..',f)))
  }
+});
+function duel(reverse=false,distance=1.3){
+ const sim=new Combat();
+ sim.reset([FIGHTERS[0],FIGHTERS[4]],[[0,0],[distance*(reverse?-1:1),0]]);return sim
+}
+const tick=(sim,user={},other={})=>sim.step(1/60,[user,other]);
+test('2D jump is edge-triggered, crosses sides, lands, then crouches',()=>{
+ const sim=duel(),[a,b]=sim.actors;
+ for(let frame=0;frame<70;frame++){
+  tick(sim,{x:1,z:-1});
+  if(frame===19){assert(a.y>1.1);assert(a.x>0)}
+  assert.equal(a.z,0)
+ }
+ assert.equal(a.y,0);assert(a.x>b.x);assert.equal(a.face,-1);
+ const x=a.x;tick(sim,{x:1,z:1});assert(a.crouch);assert.equal(a.x,x);
+ tick(sim,{});assert(!a.crouch);tick(sim,{path:[8,5]});assert(a.y>0)
+});
+test('crouch avoids jabs, low guard reduces sweep damage and jumping clears sweeps',()=>{
+ const damage=(cmd,defender)=>{
+  const sim=duel(),b=sim.actors[1];
+  for(let i=0;i<19;i++)tick(sim,i?{}:cmd,defender);
+  return b.data.hp-b.hp
+ };
+ const low={z:1,attack:'kick'};
+ assert.equal(damage({attack:'jab'},{z:1}),0);
+ assert(damage({attack:'heavy'},{z:1})>10);
+ assert(damage(low,{block:true})>10);
+ assert(damage(low,{block:true,z:1})<4);
+ assert.equal(damage(low,{z:-1}),0);
+ assert(damage({attack:'kick',z:-1},{block:true,z:1})>10)
+});
+test('directional motions work facing either side, expire, and cannot be requested by move ID',()=>{
+ for(const reverse of [false,true]){
+  for(const [attack,path,move] of [['jab',[2,3,6],'burst'],['heavy',[6,2,3],'rising'],['kick',[2,1,4],'spin']]){
+   const sim=duel(reverse),a=sim.actors[0],b=sim.actors[1];
+   tick(sim,{attack,path:reverse?path.map(n=>({2:2,3:1,6:4,1:3,4:6})[n]):path});
+   assert.equal(a.move,move);assert(a.labelTime>0);
+   for(let j=0;j<30;j++)tick(sim);
+   assert(b.hp<b.data.hp);
+   if(move==='rising')assert(b.y>0);
+  }
+ }
+ const sim=duel();tick(sim,{attack:'burst'});assert.equal(sim.actors[0].move,null);
+ tick(sim,{path:[2,3,6]});for(let j=0;j<40;j++)tick(sim);
+ tick(sim,{attack:'jab'});assert.equal(sim.actors[0].move,'jab')
+});
+test('a timed jab, jab, kick chains three distinct contacts',()=>{
+ for(const reverse of [false,true]){
+  const sim=duel(reverse),hits=[];
+  for(let j=0;j<48;j++){
+   tick(sim,{attack:({0:'jab',11:'jab',22:'kick'})[j]||''});
+   hits.push(...sim.events.map(e=>e.move))
+  }
+  assert.deepEqual(hits,['jab','jab','ender']);assert.equal(sim.actors[0].combo,3)
+ }
+});
+test('Kidlat travels, can be jumped, and never scores more than one hit',()=>{
+ for(const jump of [false,true]){
+  const sim=duel(false,4.6);let hits=0;
+  for(let frame=0;frame<98;frame++){
+   tick(sim,frame?{}:{path:[2,3,6],attack:'jab'},jump&&frame===24?{z:-1}:{});
+   if(frame===20)assert.equal(sim.bolts.length,1);
+   hits+=sim.events.length
+  }
+  assert.equal(hits,jump?0:1);assert.equal(sim.bolts.length,0)
+ }
+});
+test('tag cannot cancel a jump and reserves enter grounded',()=>{
+ const sim=new TagCombat();sim.reset(FIGHTERS.slice(0,2),[[-2,0],[2,0]],FIGHTERS.slice(2,4));
+ tick(sim,{z:-1});tick(sim,{tag:true});assert.equal(sim.actors[0].data.id,0);
+ for(let i=0;i<55;i++)tick(sim);
+ tick(sim,{tag:true});assert.equal(sim.actors[0].data.id,2);assert.equal(sim.actors[0].y,0)
+});
+test('private duel broadcasts controller motions and rejects invalid paths',{timeout:7500},async t=>{
+ const {connect}=await fixture(t);
+ const a=await connect({type:'host'}),{code}=await receive(a);
+ const b=await connect({type:'join',code,fighter:13});await receive(b);
+ const cmd={type:'input',seq:1,x:1,z:0,block:false,path:[2,3,6],attack:'jab'};
+ a.send(JSON.stringify(cmd));
+ let frame;do{frame=await receive(b)}while(!frame.bolts.length&&frame.tick<75);
+ assert.equal(frame.bolts[0].owner,0);
+ a.send(JSON.stringify({...cmd,seq:2,path:[0,18]}));assert.equal((await once(a,'close'))[0],1008)
 });

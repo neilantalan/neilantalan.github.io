@@ -1,8 +1,8 @@
-# Bardagulan Royale · 0.7.0
+# Bardagulan Royale · 0.8.0
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
-Choose from **38 parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
+Choose from **38 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
 
 ## Play modes
 
@@ -11,13 +11,39 @@ Choose from **38 parody fighters in seven crews**. Use **All crews → Playable 
 - **Ladder** takes you through five different rivals, rotating the arena each time. Retry a defeat or finish all five to earn Champion.
 - **Practice** gives you an unlimited clock, a full Viral meter and a training partner who resets after a knockout. Pause to return to fighter selection. Practice never affects your record.
 
-The Filipino arenas include two illustrated stages, Quiapo Nights and Plaza Fiesta, and two modeled environments, Barangay Court and Takipsilim Camp. The articulated 3D fighters run in the browser using WebGL with a Canvas fallback. A live 32-player battle royale is still planned. The local tag mode gives one player control over a two-fighter team against the CPU.
+The Filipino arenas include two illustrated stages, Quiapo Nights and Plaza Fiesta, and two modeled environments, Barangay Court and Takipsilim Camp. All matches use side-view 2D characters drawn on Canvas. The 360° viewer remains available in fighter selection. A live 32-player battle royale is still planned. The local tag mode gives one player control over a two-fighter team against the CPU.
+
+## 2D combat and controller
+
+Slide from the center of the pad or press the arrows or WASD. Up jumps. Down crouches. Up with a horizontal direction jumps that way. Hold Down + Guard against low sweeps, stand and guard to stop air kicks, or duck under a standing jab. At close range jump over a rival to swap sides.
+
+For a character on the left facing right, roll through the following directions within about half a second and press the final attack. Mirror the horizontal directions when facing left. Tap **Moves** in a local fight to pause and see the list. Practice shows recent inputs and names the special move when the command registers.
+
+| Move | Facing right | Facing left |
+| --- | --- | --- |
+| Kidlat · energy bolt | ↓ ↘ → + Jab | ↓ ↙ ← + Jab |
+| Siklab · rising uppercut | → ↓ ↘ + Heavy | ← ↓ ↙ + Heavy |
+| Ipoipo · spinning advance | ↓ ↙ ← + Kick | ↓ ↘ → + Kick |
+| Tatlong Tama · three hits | Jab, Jab, Kick | Jab, Jab, Kick |
+| Low sweep | ↓ + Kick | ↓ + Kick |
+| Air kick | Jump, then Kick | Jump, then Kick |
+
+Start the three-hit chain close to the rival. Tap each next button as the previous punch lands. Motion moves do not spend Viral meter. The yellow meter powers your fighter's separate signature move.
+
+| Control | Keyboard | Standard browser gamepad |
+| --- | --- | --- |
+| Movement | Arrows or WASD | Left stick or D-pad |
+| Jab / Heavy / Kick | J / H / K | X / B / A |
+| Viral / Guard | I / L | Y / RB or RT |
+| Tag / Trash Talk | U / T | LB / LT |
+
+Connect a compatible gamepad and press a button to activate it in the browser. Gamepad controls apply during combat. Use touch or the mouse to choose fighters.
 
 ## Android and desktop
 
 - Open the arcade in Chrome. Once Settings shows **Ready for offline play**, reopen it without a connection or use **Add to Home screen**. Browser storage can be cleared by the device.
 - Choose Adaptive, Battery saver or High. Battery saver caps rendering near 30 FPS. The match still uses fixed 60 Hz simulation steps. Frame stats show render rate and p99 frame interval over at most 120 frames, measured on the device.
-- Slide over the pad to steer, including diagonals, or use WASD. Use J to jab, H for a heavy strike, K to kick, U to tag, L to hold guard and I for a full-meter Viral move. Tap **Trash Talk** or press **T** within 4.8 arena units. A successful taunt fills up to 20 points of your Viral meter and drains up to 10 from your rival. Hold Guard, interrupt the 0.44-second windup with a hit or move away to counter it. The skill has a 10-second cooldown even if interrupted and deals no damage. Each fighter has a different original line. Tap pause or press P. Switching tabs pauses local fights.
+- Tap **Trash Talk** or press **T** within 4.8 arena units. A successful taunt fills up to 20 points of your Viral meter and drains up to 10 from your rival. Hold Guard, interrupt the 0.44-second windup with a hit or move away to counter it. The skill has a 10-second cooldown even if interrupted and deals no damage. Each fighter has a different original line. Tap pause or press P. Switching tabs pauses local fights.
 - Wins and settings stay in this browser. The rolling summary covers the latest 50 solo rounds. The first release keys for wins and the selected fighter remain readable.
 
 ## Running a private duel
@@ -37,8 +63,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.7.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.7.0
+docker build -t bardagulan:0.8.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.8.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
@@ -49,7 +75,7 @@ For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Cadd
 
 Run the server tests and syntax checks before release. The game-specific Actions recipe verifies the engine, release assets, rooms, Docker build and container probes. Pages publishing is independent of that check. To require a passing check before release, merge through a protected pull request.
 
-For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches eight allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
+For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches eleven allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
 
 ## Operational boundaries
 

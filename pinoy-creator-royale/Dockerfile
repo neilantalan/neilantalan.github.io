@@ -3,7 +3,7 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY server/rooms.cjs server/test.cjs ./
-COPY index.html combat.js manifest.webmanifest icon-192.png icon-512.png sw.js quiapo.webp plaza.webp kooltos.webp /app/
+COPY index.html combat.js manifest.webmanifest icon-192.png icon-512.png sw.js quiapo.webp plaza.webp kooltos.webp studio.webp adventure.webp stars.webp /app/
 ENV HOST=0.0.0.0 PORT=8080 NODE_ENV=production
 USER node
 RUN npm test

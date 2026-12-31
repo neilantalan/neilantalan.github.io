@@ -5,7 +5,7 @@ const {randomBytes,randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const {WebSocketServer}=require('ws');
 const {FIGHTERS,Combat}=require('../combat.js');
-const BUILD='0.7.0', route='/api/v1/arena';
+const BUILD='0.8.0', route='/api/v1/arena';
 const order=['jab','kick','heavy','special','trash'];
 const waitLimit=90_000;
 function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}={}){
@@ -16,7 +16,7 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
  const report=(event,room)=>log(JSON.stringify({ts:new Date().toISOString(),event,trace:room?.trace,rooms:rooms.size}));
  const ws=new WebSocketServer({noServer:true,maxPayload:512,perMessageDeflate:false,clientTracking:true});
  const staticFiles=new Map();
- for(const [file,type] of Object.entries({'quiapo.webp':'image/webp','plaza.webp':'image/webp','kooltos.webp':'image/webp','index.html':'text/html; charset=utf-8','combat.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png','manifest.webmanifest':'application/manifest+json'})){
+ for(const [file,type] of Object.entries({'quiapo.webp':'image/webp','plaza.webp':'image/webp','kooltos.webp':'image/webp','adventure.webp':'image/webp','stars.webp':'image/webp','studio.webp':'image/webp','index.html':'text/html; charset=utf-8','combat.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png','manifest.webmanifest':'application/manifest+json'})){
   let body=fs.readFileSync(path.join(root,file));
   if(file==='index.html')body=Buffer.from(body.toString().replace('data-rooms="off"','data-rooms="on"'));
   staticFiles.set('/'+file,{body,type});
@@ -71,7 +71,7 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
  }
  function output(room){
   const sim=room.sim, actors=sim.actors.map(({data,...a})=>({...a,fighter:data.id}));
-  const msg={type:'frame',tick:room.tick,arena:room.arena,actors,time:sim.time,events:room.events,done:sim.done,winner:sim.done?sim.winner():null};
+  const msg={type:'frame',tick:room.tick,arena:room.arena,actors,bolts:sim.bolts,time:sim.time,events:room.events,done:sim.done,winner:sim.done?sim.winner():null};
   for(const [side,p] of room.players.entries())send(p,{...msg,side});
   room.events.length=0;
  }
@@ -79,7 +79,7 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
   const now=performance.now();
   const inputs=room.players.map(p=>{
    const cmd=now-p.at>250?{}:{...p.cmd};
-   p.cmd.attack='';return cmd
+   p.cmd.attack='';p.cmd.path=[];return cmd
   });
   room.sim.step(1/60,inputs);room.tick++;room.events.push(...room.sim.events);
   if(room.tick%3===0||room.sim.done)output(room);
@@ -115,8 +115,9 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
    if(!p.room?.sim||m.type!=='input'||!Number.isSafeInteger(m.seq)||m.seq<0)return fail('invalid input');
    if(m.seq<=p.seq){metrics.duplicates++;return}
    if(![-1,0,1].includes(m.x)||![-1,0,1].includes(m.z)||typeof m.block!=='boolean'||(m.attack!==''&&!order.includes(m.attack)))return fail('invalid input');
+   if(m.path!==undefined&&(!Array.isArray(m.path)||m.path.length>8||!m.path.every(n=>Number.isInteger(n)&&n>=1&&n<=9)))return fail('invalid direction');
    p.seq=m.seq;p.at=performance.now();
-   p.cmd={x:m.x,z:m.z,block:m.block,attack:m.attack||p.cmd.attack};
+   p.cmd={x:m.x,z:m.z,block:m.block,attack:m.attack||p.cmd.attack,path:[...(p.cmd.path||[]),...(m.path||[])].slice(-8)};
   })
  });
  let previous=performance.now(),acc=0;
