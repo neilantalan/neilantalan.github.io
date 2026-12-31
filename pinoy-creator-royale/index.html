@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><title>Bardagulan Royale</title><meta name="application-name" content="Bardagulan Royale"><meta property="og:title" content="Bardagulan Royale"><meta name="description" content="Choose from 24 original Filipino creator fighters, preview their moves and face a CPU rival in a 3D arcade match.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><title>Bardagulan Royale</title><meta name="application-name" content="Bardagulan Royale"><meta property="og:title" content="Bardagulan Royale"><meta name="description" content="Choose from 32 original Filipino creator fighters, preview their moves and face a CPU rival in a 3D arcade match.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101320;color:#fff6df;font-family:system-ui,Arial,sans-serif;user-select:none}
 button,select{color:inherit;cursor:pointer;font:inherit;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #64ecff;outline-offset:-3px}
@@ -31,7 +31,39 @@ h1{font-size:clamp(20px,min(4.16vw,7.1vh),66px);transform:skewX(-8deg);text-tran
 .bolt{width:clamp(19px,3.4vh,32px);aspect-ratio:.77;background:#ffce47;clip-path:polygon(50% 0,98% 0,62% 37%,100% 37%,15% 100%,38% 54%,0 54%)}
 .selector{flex:1.15;min-width:0;display:flex;flex-direction:column;gap:clamp(9px,1.9vh,22px)}
 .pick{justify-content:space-between}.pick h2{font-size:clamp(20px,min(3.1vw,4vh),37px);letter-spacing:-.055em;line-height:1.12;margin:0;color:#fff8e4}
-#count{color:#a8b1cf;font-size:clamp(11px,1.6vh,15px);font-weight:650}
+#guideBtn{display:flex;align-items:center;gap:.58em;position:relative;align-self:stretch;padding:0 2px 0 10px;color:#ffce47;background:none;font-size:clamp(12px,1.85vh,17px);font-weight:750}
+#guideBtn:after{content:'';position:absolute;inset:-5px 0}
+#guideBtn i{width:.37em;height:.37em;background:currentColor;box-shadow:.5em 0,0 .5em,.5em .5em;margin:0 .5em .5em 0}
+#guideBtn:hover{color:white}
+#crewGuide{color:#fff8e4;background:#131729;border:1px solid #46516a;width:min(610px,95vw);padding:clamp(12px,2.35vw,22px);border-radius:14px;max-height:94vh;overscroll-behavior:contain}
+#crewGuide::backdrop{background:#06091ad9}
+.guide-head{display:flex;align-items:center;justify-content:space-between}
+.guide-head h2{font-size:clamp(20px,4vh,30px);letter-spacing:-.05em;margin:0}
+#guideClose{border-radius:50%;font-size:22px;width:36px;height:36px;background:#2c334d}
+#guideInfo,.guideNote{font-size:clamp(11px,1.63vh,14px);color:#b8bfd5;margin:2px 0 12px}
+#crewGrid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#crewGrid button{position:relative;text-align:left;display:flex;justify-content:center;flex-direction:column;gap:3px;min-height:62px;padding:10px 30px 10px 12px;border-radius:6px;border-left:4px solid var(--swatch);background:linear-gradient(115deg,color-mix(in srgb,var(--swatch) 18%,#1f263c),#242a41);background-color:#242a41}
+#crewGrid button:first-child{grid-column:1/-1;--swatch:#ffce47!important;background:linear-gradient(115deg,#614024,#382134 55%,#323650)}
+#crewGrid strong{font-size:clamp(14px,2.15vh,18px);letter-spacing:-.03em}
+#crewGrid small{text-wrap:balance;color:#cdd4ed;font-size:clamp(11px,1.67vh,14px)}
+#crewGrid span{color:var(--swatch);position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:900;color:color-mix(in srgb,var(--swatch) 50%,white)}
+#crewGrid button[aria-pressed=true],#crewGrid button:hover{outline:2px solid #ffce47;outline-offset:-2px}
+.guideNote{margin:12px 0 0}
+@media(max-height:510px) and (min-width:540px){
+ #crewGuide{width:min(780px,94vw);padding:10px 16px}
+ #crewGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #crewGrid button:first-child{grid-column:span 2}
+ #crewGrid button{padding:8px 21px 8px 9px;min-height:62px}
+ #crewGrid span{font-size:14px;right:6px}
+ .guideNote{margin-top:9px}
+ #guideInfo{margin:0 0 8px}
+}
+@media(max-width:400px){
+ #crewGrid button{padding:9px 19px 9px 7px}
+ #crewGrid span{right:6px;font-size:14px}
+ #crewGrid strong{font-size:13px}
+}
+
 .crewbar{gap:6px;height:clamp(39px,6.65vh,64px)}.crewbar button,.crewselect{height:100%;background:#252b42;border-radius:4px}
 .crewbar button{width:clamp(44px,7vh,70px);font-size:clamp(28px,4vh,45px);font-family:Arial;line-height:.75;padding:0 0 .1em}.crewbar button:hover,.settings select:hover,.crewselect:hover{background:#343b56}
 .crewselect{flex:1;position:relative}.crewselect select{font-size:clamp(15px,2.5vh,24px);appearance:none;width:100%;height:100%;color:#ffce47;background:transparent;text-align:center;letter-spacing:-.03em;outline-offset:-2px}
@@ -77,7 +109,7 @@ option,optgroup{background:#222a43;color:white}
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.3</small></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.4</small></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -92,7 +124,7 @@ option,optgroup{background:#222a43;color:white}
     </div>
    </div>
    <div class="selector">
-    <div class="pick"><h2>Pick your fighter</h2><span id="count"></span></div>
+    <div class="pick"><h2>Pick your fighter</h2><button id="guideBtn" aria-haspopup="dialog" aria-controls="crewGuide"><i aria-hidden="true"></i>All crews</button></div>
     <div class="crewbar">
      <button id="prev" aria-label="Previous crew">‹</button>
      <div class="crewselect"><select id="crew" aria-label="Choose crew"></select></div>
@@ -109,6 +141,12 @@ option,optgroup{background:#222a43;color:white}
   </div>
  </div>
 </section>
+<dialog id="crewGuide" aria-labelledby="guideTitle">
+ <div class="guide-head"><h2 id="guideTitle">Choose a crew</h2><button id="guideClose" aria-label="Close crew guide" autofocus>×</button></div>
+ <p id="guideInfo"></p>
+ <div id="crewGrid"></div>
+ <p class="guideNote">All fighters are fictional. Creator names describe inspirations only. No endorsement implied.</p>
+</dialog>
 
 <div id="hud"><div class="side"><div id="pname" class="name"></div><div id="pcrew" class="crew"></div><div class="bar"><div id="php"></div></div><div class="meter"><div id="pm"></div></div></div><div class="timer"><span id="time">60</span><small>ROUND 1</small></div><div class="side cpu"><div id="cname" class="name"></div><div id="ccrew" class="crew"></div><div class="bar"><div id="chp"></div></div><div class="meter"><div id="cm"></div></div></div><div class="stageName" id="stageName"></div><div class="callout" id="callout">LABAN!</div></div>
 <div id="controls"><div class="pad"><button class="control up" data-act="up" aria-label="Sidestep back">▲</button><button class="control left" data-act="left" aria-label="Move left">◀︎</button><span class="center">MOVE</span><button class="control right" data-act="right" aria-label="Move right">▶︎</button><button class="control downarrow" data-act="down" aria-label="Sidestep forward">▼</button></div><div class="actions"><button class="control jab" data-act="jab">JAB<small>J</small></button><button class="control kick" data-act="kick">KICK<small>K</small></button><button class="control guard" data-act="block">GUARD<small>L · HOLD</small></button><button class="control viral" data-act="special">VIRAL<small>I · METER</small></button></div><button class="menuBtn" id="back">FIGHTER SELECT</button><div class="keyHint">WASD / ARROWS · J K L I</div></div>
@@ -118,7 +156,7 @@ option,optgroup{background:#222a43;color:white}
 const $=s=>document.getElementById(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), hypot=Math.hypot, rnd=(a,b)=>a+Math.random()*(b-a);
 // The roster uses permanent keys so the last pick survives later additions.
 // Crew, role, clothes and special technique belong to each individual fighter.
-const CREWS=['Hustle House','Comedy Circle','Sketch Crew','Camp Crew','Chaos Squad','Solo Stars'];
+const CREWS=['Hustle House','Mic Check','Sketch Lab','Camp Crew','Chaos Squad','Solo Stars','Bonus Stars'];
 const TECH={
  rush:['Rush','Closes the gap',.25,2.26,25,.35,.63,.55],
  drive:['Power','Heavy knockback',.36,2.08,32,.41,1.02,.08],
@@ -153,18 +191,43 @@ const records=[
  ['tobi','Tobi Trip',4,'Prank editor','f7b02b',103,1.02,4.25,'Double Take','counter','cap','track',2,1.02,1.03,'scarf'],
  ['iron','Iron Coach',5,'Fitness coach','ec405d',120,1.2,3.25,'Final Rep','drive','fade','sport',3,1.22,1.09,'band'],
  ['chef','Chef Sizzle',5,'Food vlogger','ec9132',108,1.05,3.8,'Sizzle Strike','lift','toque','apron',2,1.12,.97,'moustache'],
- ['pixel','Pixel Pilot',5,'Game streamer','4578ec',92,.93,5,'Lag Breaker','rush','rows','tech',1,.89,1.04,'visor']
+ ['pixel','Pixel Pilot',5,'Game streamer','4578ec',92,.93,5,'Lag Breaker','rush','rows','tech',1,.89,1.04,'visor'],
+ ['tanso','Don Tanso',6,'Rare coin dealer','0ba994',103,1.01,4.35,'Huling Tawad','counter','topper','dealer',6,1.01,1.0,'monocle'],
+ ['vera','Vera Bakal',6,'Powerlifter','3878ea',117,1.12,3.52,'Buhat Bagyo','lift','hawk','power',7,1.18,1.06,'wraps'],
+ ['diva','Diva Nova',6,'Pop performer','bb46db',94,.98,4.76,'Birit Boom','burst','comet','stage',8,.94,1.02,'halo'],
+ ['alab','Chef Alab',6,'Grill master','eb4a29',100,1.03,4.15,'Sili Spin','sweep','flame','grill',9,1.03,1.03,'knot'],
+ ['riff','Riff',1,'Musical comic','2770cf',99,.98,4.59,'Sound Check','rush','hawk','jacket',5,.98,1.04,'cans'],
+ ['pia','Pia Palit',2,'Costume artist','e04991',95,.98,4.7,'Wig Flip','sweep','comet','vest',4,.93,1,'bow'],
+ ['cue','Milo Cue',2,'Stage manager','169578',103,1.01,4.1,'Cut to Black','burst','cap','track',3,1.06,1.04,'cans'],
+ ['gulo','Riko Gulo',4,'Stunt comic','ef6951',110,1.09,3.68,'Fake Out','drive','bucket','varsity',1,1.09,.99,'goggles']
 ];
 const palettes=[
  ['#d78c57','#261e2c','#273353','#ffdc6a'],['#bd744a','#171d2a','#34485a','#fff5d9'],
  ['#efac73','#562e2a','#3b3651','#ffeaad'],['#a65f41','#181b26','#27344a','#ffd78c'],
- ['#eaa070','#4a2454','#332947','#fff2c6'],['#c77c58','#322535','#293550','#7cebdc']
+ ['#eaa070','#4a2454','#332947','#fff2c6'],['#c77c58','#322535','#293550','#7cebdc'],
+ ['#b36c42','#252139','#2b2456','#ffce4a'],['#985337','#fa517d','#152645','#5ce8ff'],
+ ['#d68c5b','#3cecd6','#302363','#ffe15a'],['#edaa70','#58221f','#332738','#ffc340']
 ];
 const FIGHTERS=records.map(([key,name,group,role,col,hp,power,speed,special,tech],id)=>{
  const [style,tip,impact,reach,damage,stun,push,dash]=TECH[tech];
  return {id,key,name,group,crew:CREWS[group],role,color:'#'+col,hp,power,speed,special,tech,style,tip,
    finisher:{duration:impact+.43,impact,reach,damage,stun,push,dash,gain:0}};
 });
+// Each spotlight technique changes timing, reach or displacement as well as the pose.
+const variations={
+ tanso:{impact:.145,reach:2.12,damage:23,stun:.37,push:.25,dash:.16},
+ vera:{impact:.36,reach:2.09,damage:29,stun:.59,push:.53,dash:.07},
+ diva:{impact:.32,reach:2.88,damage:25,stun:.37,push:.88,dash:0},
+ alab:{impact:.285,reach:2.65,damage:25,stun:.40,push:.61,dash:.14},
+ riff:{impact:.22,reach:2.16,damage:24,stun:.34,push:.46,dash:.73},
+ pia:{impact:.29,reach:2.73,damage:24,stun:.4,push:.49,dash:.09},
+ cue:{impact:.30,reach:2.50,damage:27,stun:.43,push:.64,dash:.13},
+ gulo:{impact:.33,reach:2.02,damage:30,stun:.39,push:.96,dash:.10}
+};
+for(const f of FIGHTERS){
+ const v=variations[f.key];
+ if(v)Object.assign(f.finisher,v,{duration:v.impact+.43});
+}
 const STYLES=records.map(row=>{
  const [hairdo,fit,palette,build,tall,gear]=row.slice(10);
  const [skin,hair,pants,accent]=palettes[palette];
@@ -295,6 +358,9 @@ function pose(a,t){
    if(a.data.tech==='lift'){twist=.34*hit;lean=.15*hit;rise+=.09*hit-.12*wind}
    if(a.data.tech==='drive'){lean=.23*hit-.17*wind;rise-=.12*hit}
    if(a.data.tech==='rush'){twist=.36*hit;lean=.20*hit}
+   if(a.data.key==='vera'){twist=.04*hit;rise+=.036*hit-.072*wind}
+   if(a.data.key==='alab'){twist+=2*Math.PI*ease(clamp(u/.54,0,1))}
+   if(a.data.key==='diva'){twist=.02*hit;lean=.08*hit-.14*wind;rise+=.06*hit}
  }
  if(a.hp<=0){fall=clamp(a.fall||0,0,1);lean=-1.42*ease(fall);rise=.20*ease(fall);twist=.2*fall}
  return {u,hit,wind,rise,lean,twist,phase,fall}
@@ -398,6 +464,126 @@ function fighter(r,a,t=0){
  if(gear==='beard'||gear==='moustache'){for(const side of [-1,1])body(side*.059,1.988,.244,.152,.07,.08,hair)}
  if(gear==='mic'){body(.173,1.729,.231,.111,.111,.127,ink);box(.173,1.657,.242,.069,.086,.073,ink)}
  if(gear==='scarf'){body(0,1.818,.044,.484,.163,.431,accent);limb([-.12,1.823,.201],[-.181,1.508,.25],.103,.054,accent)}
+ // Spotlight costumes use the same local coordinates in thumbnails, previews and fights.
+ if(doStyle==='topper'){
+  body(0,2.30,0,.79,.088,.70,ink,true);
+  body(0,2.43,-.02,.55,.379,.51,ink,true);
+  box(0,2.48,-.03,.441,.20,.431,ink);
+  body(0,2.382,-.01,.584,.097,.556,accent);
+  body(0,2.544,-.02,.59,.116,.54,ink);
+  box(.03,2.39,.268,.083,.101,.04,c);
+ }
+ if(gear==='monocle'){
+  body(-.11,2.09,.25,.22,.219,.09,accent,true);
+  body(-.11,2.09,.28,.167,.165,.061,'#15576d',true);
+  box(-.13,2.12,.314,.07,.017,.014,trim);
+  limb([-.196,2.047,.259],[-.251,1.921,.193],.018,.018,accent);
+  for(const side of [-1,1]){
+   limb([side*.244,1.78,.20],[side*.042,1.32,.25],.12,.08,ink);
+   limb([side*.188,1.76,.235],[0,1.486,.286],.028,.036,accent);
+  }
+  body(0,1.47,.29,.187,.187,.063,accent,true);
+  body(0,1.47,.32,.121,.12,.034,'#de7913');box(0,1.47,.35,.033,.09,.02,accent);
+ }
+ if(doStyle==='hawk'){
+  for(let i=-2;i<=2;i++)body(0,2.436-.028*i*i,i*.104,.195,.377-.029*i*i,.183,hair);
+  for(const side of [-1,1]){
+   body(side*.204,2.24,-.014,.169,.175,.41,ink);
+   box(side*.282,2.244,.053,.016,.031,.138,accent)
+  }
+ }
+ if(gear==='wraps'){
+  for(const side of [-1,1]){
+   limb([side*.223,1.77,.18],[side*.135,1.25,.224],.106,.098,ink);
+   box(side*.112,1.539,.292,.056,.151,.053,accent);
+   box(side*.164,1.539,.292,.043,.096,.053,accent);
+   body(side*.29,2.064,.047,.088,.152,.095,accent);
+  }
+  box(0,1.54,.293,.288,.034,.035,accent);
+  box(0,1.17,0,.643,.189,.435,ink);
+  box(0,1.17,.231,.262,.158,.05,'#ffce4b');box(0,1.17,.263,.147,.082,.02,ink);
+  box(0,2.26,.227,.522,.073,.084,c);
+ }
+ if(doStyle==='comet'){
+  for(const side of [-1,1]){
+   body(side*.241,2.161,-.09,.17,.49,.34,hair,true);
+   body(side*.305,2.338,-.115,.287,.26,.289,accent,true);
+   body(side*.372,2.257,-.229,.284,.386,.365,hair);
+   body(side*.42,2.02,-.27,.265,.435,.35,hair);
+   body(side*.48,1.864,-.246,.224,.258,.269,hair);
+  }
+  body(-.128,2.301,.157,.298,.217,.24,hair,true);
+ }
+ if(gear==='halo'){
+  for(const side of [-1,1]){
+   body(side*.3,2.102,.07,.145,.222,.225,'#52338c');
+   body(side*.355,2.102,.07,.087,.161,.147,accent);
+   limb([side*.18,2.37,.164],[side*.219,2.543,.157],.101,.078,accent);
+   body(side*.372,1.711,.016,.345,.242,.415,accent);
+   limb([side*.248,1.714,.232],[0,1.485,.271],.067,.069,hair);
+  }
+  box(0,2.391,.161,.435,.086,.112,accent);
+  limb([0,2.413,.164],[0,2.603,.145],.155,.109,accent);
+  body(0,2.438,.216,.095,.107,.07,c);
+  limb([.318,2.057,.09],[.151,1.957,.284],.033,.032,ink);
+  body(.101,1.952,.302,.144,.068,.071,ink);
+  body(0,1.495,.289,.153,.181,.07,accent);
+ }
+ if(doStyle==='flame'){
+  for(let i=-2;i<=2;i++){
+   const x=i*.094,y=2.566-.05*Math.abs(i);
+   limb([x,2.246,.062],[x+.078,y,-.018],.19,.29,'#c33418');
+   limb([x,2.279,.181],[x+.065,y-.081,.144],.115,.094,accent)
+  }
+ }
+ if(gear==='knot'){
+  body(0,2.235,0,.591,.135,.567,ink,true);
+  box(0,2.233,.288,.208,.083,.023,trim);box(0,2.233,.304,.109,.05,.022,c);
+  body(-.273,2.216,-.065,.165,.146,.184,ink);
+  for(const s of [-1,1]){
+   limb([-.27,2.22,-.07],[-.506,2.136+s*.14,-.19],.105,.071,ink);
+   limb([s*.236,1.781,.187],[s*.165,1.52,.245],.075,.064,ink);
+  }
+  box(0,1.292,.247,.503,.534,.062,ink);box(0,1.212,.29,.401,.077,.023,accent);
+  body(0,1.413,.281,.179,.182,.038,c);
+  for(const side of [-1,1])limb([-side*.093,1.366,.318],[side*.093,1.521,.318],.026,.029,trim)
+ }
+ // Transient 3D trails identify specials without hiding the fighters.
+ if(a.move==='special' && po.hit>.19){
+  const w=po.hit,trail=po.u;
+  if(gear==='monocle'){
+   for(let i=0;i<7;i++){
+    const q=i*.898+trail*5;
+    body(-.14+Math.cos(q)*.39*w,1.72+Math.sin(q)*.4*w,.52+.64*w,.109*w,.127*w,.045,accent)
+   }
+  }
+  if(gear==='wraps'){
+   for(const side of [-1,1])for(let i=0;i<4;i++){
+    const x=side*(.26+.06*i), y=.95+w*(1.33-i*.13);
+    limb([x,y-.28*w,.82],[x,y,.78],.048*w,.05,i%2?trim:accent)
+   }
+  }
+  if(gear==='halo'){
+   for(let i=0;i<14;i++){
+    const q=2*Math.PI*i/14+trail*3,rad=.76*w,px=Math.cos(q),py=Math.sin(q);
+    limb([rad*px,1.57+rad*py,.71+w*.63],[(rad+.13*w)*px,1.57+(rad+.13*w)*py,.71+w*.63],.058,.047,i%2?hair:accent);
+   }
+  }
+  if(gear==='knot'){
+   for(let i=0;i<9;i++){
+    const q=(i-4)*.25+(w-.85)*1.4;
+    body(Math.sin(q)*1.34*w,.65+.13*Math.cos(q),Math.cos(q)*1.34*w,.16*w,.29*w,.16*w,i%2?accent:c);
+   }
+  }
+  if(d.group===1 || d.group===2){
+   for(const side of [-1,1])for(let i=0;i<4;i++){
+    const v=.56+i*.16,amp=(d.group===1?.3+.22*Math.sin(i*2+trail*11):.47)*w;
+    const y=d.tech==='sweep'?.68:1.56;
+    if(d.group===1)box(side*v*w,y,1.02*w,.064,amp,.068,i%2?c:accent);
+    else limb([side*v*w,y-.14,1.00*w],[side*(v+.128)*w,y+amp*.37,1.00*w],.079*w,.065*w,i%2?trim:c)
+   }
+  }
+ }
 
  // Feet and bent knees. Each joint is interpolated toward a timed action keypose.
  for(const side of [-1,1]){
@@ -413,9 +599,11 @@ function fighter(r,a,t=0){
    if(a.move==='jab'&&side===1){elbow=mix(elbow,[.36,1.60,.52],po.hit);hand=mix(hand,[.19,1.67,.99],po.hit);hand[2]-=.20*po.wind}
    if(a.move==='special'){
     const type=d.tech,drive=type==='drive',lift=type==='lift',burst=type==='burst';
-    if(type!=='sweep'&&(side===(type==='counter'?-1:1)||drive||burst)){
+    if(type!=='sweep'&&(side===(type==='counter'?-1:1)||drive||burst||d.key==='vera')){
      elbow=mix(elbow,[side*.30,lift?1.62:drive?1.80:1.61,burst?.64:.51],po.hit);
      hand=mix(hand,[side*(burst?.42:.14),lift?2.22:drive?1.40:1.71,lift?.76:1.06],po.hit);
+     if(d.key==='vera')hand[0]=side*(.31-.08*po.hit);
+     if(d.key==='diva')hand[0]=side*(.20+.39*po.hit);
      hand[2]-=.27*po.wind; hand[1]+=(drive?.49:lift?-.37:.10)*po.wind
     }else{hand[2]-=.29*po.hit;elbow[2]-=.18*po.hit}
    }
@@ -457,7 +645,8 @@ let rival=-1,heroFrame=-100,heroStart=0,lastPick=[];
 function preference(name,value){
  try{if(value===undefined)return localStorage.getItem('pcr-'+name);localStorage.setItem('pcr-'+name,value)}catch{}
 }
-const picked=FIGHTERS.find(d=>d.key===preference('fighter'));
+const fromLink=()=>FIGHTERS.find(d=>location.hash==='#'+d.key);
+const picked=fromLink()||FIGHTERS.find(d=>d.key===preference('fighter'));
 if(picked)selected=picked.id;
 for(const [i,c] of CREWS.entries()){
  $('crew').add(new Option(c,i));lastPick.push(FIGHTERS.find(d=>d.group===i).id);
@@ -468,6 +657,35 @@ for(const [i,c] of CREWS.entries()){
  for(const d of FIGHTERS.filter(d=>d.group===i))group.append(new Option(d.name,d.id));
  enemy.append(group)
 }
+// The guide credits broad creative themes separately from the original cast.
+const themes=[
+ 'Team Payaman', 'The KoolPals', 'Pencilbox Comedy', 'Capinpin Family',
+ 'Malupiton & Kolokoys TV', 'Fitness, food & gaming',
+ 'Boss Toyo, Rendon, Kween Yasmin & Ninong Ry'
+];
+lastPick[FIGHTERS[selected].group]=selected;
+const guide=$('crewGuide');
+$('guideInfo').textContent=FIGHTERS.length+' fictional fighters  /  '+CREWS.length+' crews';
+for(const i of [6,1,2,0,3,4,5]){
+ const crew=document.createElement('button'), title=document.createElement('strong'),
+ note=document.createElement('small'), count=document.createElement('span');
+ crew.dataset.crew=i;
+ const group=FIGHTERS.filter(f=>f.group===i);
+ crew.style.setProperty('--swatch',group[0].color);
+ title.textContent=CREWS[i];note.textContent=themes[i].replace(/Boss Toyo|Kween Yasmin|Ninong Ry/g,name=>name.replace(' ','\u00a0'));count.textContent=group.length;
+ crew.append(title,note,count);crew.onclick=()=>{guide.close();pick(lastPick[i])};
+ $('crewGrid').append(crew);
+}
+$('guideBtn').onclick=()=>{
+ for(const b of $('crewGrid').children)b.setAttribute('aria-pressed',+b.dataset.crew===FIGHTERS[selected].group);
+ guide.showModal();guide.scrollTop=0
+};
+$('guideClose').onclick=()=>guide.close();
+guide.addEventListener('click',e=>{
+ if(e.target===guide){const r=guide.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()}
+});
+
 function makePortrait(d,button){
  const rect=button.getBoundingClientRect(),aspect=rect.width/Math.max(rect.height,1);
  const cacheKey=d.key+'-'+Math.round(aspect*100);
@@ -499,7 +717,7 @@ function drawHero(now){
 }
 function drawChoices(){
  const d=FIGHTERS[selected],members=FIGHTERS.filter(c=>c.group===d.group);
- $('crew').value=String(d.group);$('count').textContent=members.length+' members';
+ $('crew').value=String(d.group);$('guideBtn').setAttribute('aria-label','All crews, '+members.length+' members in '+d.crew);
  $('poster').style.setProperty('--paint',d.color);
  $('alias').textContent=d.name;$('job').textContent=d.role;
  $('signature').textContent=d.special;$('trait').textContent=d.style+' · '+d.tip;
@@ -509,7 +727,7 @@ function drawChoices(){
  for(const opt of enemy.options)opt.disabled=Number(opt.value)===selected;
  if(rival===selected)rival=-1;
  enemy.value=String(rival);lastPick[d.group]=selected;
- roster.replaceChildren();roster.style.gridTemplateRows=members.length<=3?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))';
+ roster.replaceChildren();roster.style.gridTemplateColumns=members.length===4?'repeat(2,minmax(0,1fr))':'';roster.style.gridTemplateRows=members.length<=3?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))';
  for(const f of members){
   const b=document.createElement('button'),name=document.createElement('strong'),flag=document.createElement('span');
   name.textContent=f.name;flag.className='flag';flag.setAttribute('aria-hidden','true');b.dataset.id=f.id;
@@ -521,7 +739,16 @@ function drawChoices(){
  }
  demoAt=-9999;heroStart=performance.now();heroFrame=-100;drawHero(heroStart)
 }
-function pick(id){selected=id;preference('fighter',FIGHTERS[id].key);drawChoices()}
+function pick(id){
+ selected=id;
+ if(location.hash && fromLink() && fromLink().id!==id){
+  try{history.replaceState(null,'','#'+FIGHTERS[id].key)}catch{}
+ }
+ preference('fighter',FIGHTERS[id].key);drawChoices()}
+addEventListener('hashchange',()=>{
+ const target=fromLink();
+ if(target&&mode==='menu'){if(guide.open)guide.close();pick(target.id)}
+});
 function menu(){
  mode='menu';cinema=hitstop=cameraZoom=flashFx=0;cinemaOwner=-1;$('cinema').classList.remove('active');
  $('menu').style.display='block';$('hud').style.display=$('controls').style.display=$('result').style.display='none';
