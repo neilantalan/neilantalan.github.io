@@ -27,6 +27,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  const batch=await Promise.all(files.map(name=>retry(new URL(name,root).href)));
  const cache=await caches.open(cacheName);
  await Promise.all(batch.map((res,i)=>cache.put(new URL(files[i],root).href,res)));
+ // Rounds are self-contained once loaded. Make this version available at the
+ // next navigation even if other tabs are still playing the previous build.
+ await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);
