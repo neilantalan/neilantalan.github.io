@@ -1,4 +1,4 @@
-# Bardagulan Royale · 0.11.0
+# Bardagulan Royale · 0.12.0
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
@@ -6,17 +6,19 @@ Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban
 
 ### 3D roster
 
-[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=3d#punch)
+[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=3d#punch)
 
-Tap **3D · 360°** on a fighter card, then drag to turn the model. Switch between **Portrait** and **Full body**. Tap the **Viral** move to watch a full-body attack. The arrows browse all 44 fighters. **Use Fighter** returns to selection with that character ready to play.
+Tap **3D · 360°** on a fighter card, then drag to turn the model. Switch between **Portrait** and **Full body**. Tap the **Viral** move to watch a full-body attack. Tap **Trash Talk** to preview the gesture and read the line. The arrows browse all 44 fighters. **Use Fighter** returns to selection with that character ready to play.
 
-The 44 fictional characters share the original Kong TKO body generated in Tripo Studio H2.5. The mobile GLB has a 17-joint skeleton and 20 animation clips. The renderer replaces its head at runtime with a new mesh for each roster key. Two original face texture sheets supply 44 mapped faces. The kit includes different builds, hairstyles, eyewear, headsets, hats, earrings, collars, layered clothing patterns and six fighting stances. These are original character designs. This noncommercial prototype uses the free Tripo output. Check the [Tripo Studio plan guide](https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits) before distributing the asset or monetizing the game.
+Each fighter has three outfits. **Signature** keeps the original crew colours. **Street** adds a dark hoodie with contrasting cords and stripes. **Pamana** pairs a cream barong-inspired shirt with diamond embroidery and a gold sun pin. Change the outfit in the viewer. The game saves the choice for that fighter on this device and uses it during fights and tag swaps. Clothing is cosmetic and never changes a hit box, attack time or stat.
 
-Combat stays on the side-view plane. WebGL 2 and the software renderer use the same 3D geometry and animation clips. Software mode uses lower-resolution frames and simplified lighting and materials. A small frame cache covers common poses and the game keeps up to six heads ready for quick swaps. While loading or if the shared assets fail, the game can use the original 2D fighters and Kong's earlier sprite sheet.
+The 44 fictional characters share the original Kong TKO body generated in Tripo Studio H2.5. The mobile GLB has a 17-joint skeleton and 20 animation clips. Each fighter has a sculpted head, a fitted collar attached to the chest, and two gloves with individual curled fingers, thumbs and wrist straps. The face blinks and reacts to hits, attacks and taunts. Idle breathing and guard height change at low health. Reduced motion pauses automatic idle motion in the viewer. Two original face texture sheets supply 44 mapped faces. The kit includes different builds, hairstyles, eyewear, headsets, hats, earrings, collars, layered clothing patterns and six fighting stances. These are original character designs. This noncommercial prototype uses the free Tripo output. Check the [Tripo Studio plan guide](https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits) before distributing the asset or monetizing the game.
+
+Combat stays on the side-view plane. WebGL 2 and the software renderer use the same 3D geometry and animation clips. Software mode uses lower-resolution frames and simplified lighting and materials. A small frame cache covers common poses and the game keeps up to six costume sets ready for quick swaps. While loading or if the shared assets fail, the game can use the original 2D fighters and Kong's earlier sprite sheet.
 
 The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Custom preview files do not replace the bundled skin.
 
-To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. Head construction and fabric shaders are in tools/cast.js, and tools/software.js draws the same poses without a GPU. To rebuild from this directory, install three@0.188.0 and esbuild, run `node tools/check-cast.mjs` to verify the 44 meshes and their texture coordinates, then run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
+To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. Head construction and fabric shaders are in tools/cast.js, and tools/software.js draws the same poses without a GPU. To rebuild from this directory, install three@0.188.0 and esbuild, run `node tools/check-cast.mjs` to verify all 132 outfit combinations, facial motions and texture coordinates, then run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
 
 Choose from **44 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
 
@@ -79,8 +81,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.11.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.11.0
+docker build -t bardagulan:0.12.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.12.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.

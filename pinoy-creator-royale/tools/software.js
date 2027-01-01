@@ -14,10 +14,11 @@ export function softwareStage(canvas,skin,outfits){
  }
  const sd=v=>min(255,Math.sqrt(max(0,v))*267);
  function colors(geo){
-  if(attributes.has(geo))return attributes.get(geo);
-  const c=geo.attributes.color.array,a=new Float32Array(c.length);
+  const old=attributes.get(geo);
+  if(old?.version===geo.attributes.color.version)return old;
+  const c=geo.attributes.color.array,a=old||new Float32Array(c.length);
   for(let i=0;i<a.length;i++)a[i]=i%4===3?c[i]:sd(c[i]);
-  attributes.set(geo,a);return a
+  a.version=geo.attributes.color.version;attributes.set(geo,a);return a
  }
  function project(mesh,camera,head){
   const attr=mesh.geometry.attributes,p=attr.position.array;
@@ -25,14 +26,19 @@ export function softwareStage(canvas,skin,outfits){
   const X=canvas.width/(camera.right-camera.left),Y=canvas.height/(camera.top-camera.bottom);
   const mat=head?mesh.matrixWorld.elements:mesh.skeleton.boneMatrices;
   const bones=attr.skinIndex?.array,weights=attr.skinWeight?.array;
-  const wide=outfits.uniforms.shape.value.x-1,woman=outfits.uniforms.shape.value.y;
+  const wide=outfits.uniforms.shape.value.x-1,woman=outfits.uniforms.shape.value.y,mass=outfits.uniforms.shape.value.z;
   for(let i=0,j=0;i<p.length;i+=3,j+=4){
    let x=p[i],y=p[i+1],z=p[i+2],px=0,py=0,pz=0;
    if(!head){
     const arm=min(1,max(0,(abs(x)-.108)*12))*min(1,max(0,(y-.66)*15));
     const torso=min(1,max(0,(y-.4)*7)),waist=max(0,1-abs(y-.55)*7);
-    const size=wide+torso*((.065+.36*waist)*wide-woman*(.025+.116*waist));
-    x+=(1-arm)*size*x+arm*wide*min(.124,max(-.124,x));
+    const upper=arm*min(1,max(0,(.365-abs(x))/.125));
+    const girth=(.03+.15*mass)*upper;
+    const thigh=min(1,max(0,(y-.08)/.13))*min(1,max(0,(.48-y)/.14));
+    const shoulder=min(1,max(0,(y-.64)/.115))*(1-arm);
+    const size=wide+.05*mass*shoulder+.095*mass*waist+torso*((.065+.36*waist)*wide-woman*(.025+.116*waist));
+    x+=(1-arm)*size*x+arm*wide*min(.115,max(-.115,x))*min(1,max(0,(.39-abs(x))/.155));
+    x+=thigh*(x-Math.sign(x)*(.129-.138*y))*(.075+.15*mass);z+=((.06+.19*mass)*thigh+girth)*(z+.027);y+=girth*(y-.753);
     y+=arm*(y-.753)*wide;z+=(z+.021)*(size*(1-arm)+arm*wide)
    }
    for(let k=j;k<(head?j+1:j+4);k++){
@@ -70,7 +76,7 @@ export function softwareStage(canvas,skin,outfits){
    const nx=(bz*du+cz*dv)*h/(camera.top-camera.bottom);
    const ny=(cz*dx-bz*ex)*inv*h/(camera.top-camera.bottom);
    const diff=(.83-.29*nx+.45*ny)/Math.sqrt(1+nx*nx+ny*ny);
-   const light=head?.84+.22*diff:.83+.27*diff;
+   const light=head?.80+.28*diff:.82+.27*diff;
    for(let y=y0;y<=y1;y++){
     let u=(x0-ax)*du-(y-ay)*ex*inv,v=(x0-ax)*dv+(y-ay)*dx*inv;
     for(let x=x0;x<=x1;x++,u+=du,v+=dv){
@@ -91,12 +97,22 @@ export function softwareStage(canvas,skin,outfits){
       let main=r>g*1.26&&r>blue*1.32,accent=false,dark=false,shade=.33+r/313;
       if(ry>.443&&rx<.38){
        accent=g-blue>52&&ry>.635&&rx<.12;
-       if(style>0&&r+g+blue>165){
+       if(style>0&&(style>=7||r+g+blue>165)){
         main=true;
         if(style===1||style===6)accent||=abs(ry-.62-rx*.73)<.01||abs(rx-.23)<.013;
         if(style===2){dark=rx>.16;accent||=abs(rx-.052)<.004}
         if(style===3){accent||=abs(rx-.05-.38*(ry-.68))<.007;if(rx<.043)main=false}
         if(style===4)accent||=abs(rx-.044)<.004||abs(ry-.53)<.011;
+        if(style===7){
+         const diag=abs(ry-.517-rx*.84);
+         accent||=rx<.145?diag<.021||abs(diag-.038)<.004:abs(rx-.224)<.013||abs(rx-.32)<.019
+        }
+        if(style===8){
+         const motif=abs(rx*31%1-.5)+abs(ry*31%1-.5);
+         const panel=rx>.145?abs(rx-.19)<.033||abs(rx-.341)<.045:rx<.048||abs(ry-.492)<.024;
+         accent||=panel&&abs(motif-.35)<.086||abs(rx-.051)<.002;
+         shade=.46+r/399;
+        }
         if(style===5){dark=rx<.09&&ry<.735;accent||=abs(ry-.716)<.005&&rx<.09}
        }
       }else if(ry>.112&&ry<.432){
@@ -120,7 +136,7 @@ export function softwareStage(canvas,skin,outfits){
    stage.updateMatrixWorld(true);skin.skeleton.update();
    zBuffer.fill(-Infinity);output.data.fill(0);
    project(skin,camera,false);raster(skin,camera,false);
-   project(outfits.active,camera,true);raster(outfits.active,camera,true);
+   for(const part of outfits.parts){project(part,camera,true);raster(part,camera,true)}
    ctx.putImageData(output,0,0)
   },
   dispose(){canvas.width=canvas.height=1;zBuffer=output=projected=null}

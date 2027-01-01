@@ -193,7 +193,7 @@ option,optgroup{background:#222a43;color:white}
 .signatureRow{display:grid;grid-template-columns:92px auto;align-items:center;border-top:1px solid #f7fbff35;padding:10px 0;gap:4px;font-size:15px}
 .signatureRow small{font-weight:800;letter-spacing:.06em;font-size:11px;color:#aeb8d6}
 #studioMove{font:inherit;font-weight:800;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;min-height:30px;color:#ffdd80;background:none;padding:0 4px 0 0}
-#studioMove:enabled:after{content:'▶︎';font-size:10px;display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid #ffcf45;border-radius:50%}
+#studioMove:enabled:after{content:'';background:center/9px 11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1 0L9 5.5 1 11Z' fill='%23fff7dd'/%3E%3C/svg%3E");font-size:10px;display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid #ffcf45;border-radius:50%}
 #studioMove:disabled{color:inherit;opacity:1}
 #profile #studioMove:enabled:hover{background:#ffffff0f}
 .signatureRow q{font-weight:700;font-style:italic;color:#67f1d2}
@@ -462,13 +462,61 @@ option,optgroup{background:#222a43;color:white}
 
 #customModel{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:2}#tripoButton{position:absolute;z-index:4;right:10px;top:10px;font-weight:800;background:#131732e0;color:#8ef5ff;border-radius:6px;border:1px solid #8ef5ff55;padding:8px;font-size:11px}#tripoStatus{position:absolute;left:4%;right:4%;top:34%;background:#12152ef5;z-index:5;padding:15px;color:white}
 .threeDBadge{position:absolute;right:0;top:0;z-index:3;background:#13132dee;color:#70f6f9;border-radius:0 0 0 7px;font-size:clamp(10px,1.25vw,14px);font-weight:950;letter-spacing:.03em;padding:4px 7px}
-</style></head><body data-build="0.11.0" data-rooms="off">
+/* Roster dressing room. Patterns are built in CSS, leaving the canvas for the rig. */
+#profile{border:1px solid #b3c1ef4a;border-radius:16px;background:#0d1123}
+.turntable{
+ --glow:color-mix(in srgb,var(--suit) 70%,#ffdda2);
+ background:radial-gradient(ellipse at 49% 46%,var(--glow),color-mix(in srgb,var(--suit) 77%,#142447) 41%,#0d142c 108%)
+}
+.turntable:before{background:repeating-conic-gradient(from -4deg at 50% 43%,#ffe5a025 0 1deg,transparent 1deg 3deg,#ffe5a019 3deg 6deg,transparent 6deg 45deg),
+ radial-gradient(#13132568 1px,transparent 1.1px) 0 0/5px 5px;mask-image:linear-gradient(43deg,#000,transparent 51%,#000)}
+.turntable:after{bottom:9.5%;left:15%;width:70%;height:7%;background:#0b0c246e;border:1px solid #fff6;box-shadow:0 2px 16px #0005,0 0 0 5px #fff1}
+.turntable .orbit{position:absolute;pointer-events:none;left:50%;top:43%;width:82%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffeec84a;border-radius:50%;box-shadow:0 0 0 7px #fff1,inset 0 0 26px #ffeec826}
+.orbit:after{content:'';position:absolute;inset:7px;border:1px dashed #fff4;border-radius:50%}
+#studio{filter:drop-shadow(3px 6px 4px #13052d66)}
+#profile .fileInfo{gap:12px;background:linear-gradient(143deg,#222c49,#10152c 61%,#111426)}
+#studioRole{color:#c1cbea;font-weight:650}
+#looks{display:flex;gap:6px;padding:4px;background:#070c1f99;border:1px solid #aabbef33;border-radius:10px;margin:13px 0}
+#looks button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;color:#c6d1ee;font-size:13px;font-weight:800;border-radius:7px;background:none;min-height:40px}
+#looks button[aria-pressed=true]{color:#ffedbf;box-shadow:inset 0 0 0 1px #ffcd57;background:#ffcd5718}
+#looks button:disabled{opacity:.52}
+#looks i{width:12px;height:15px;transform:skewX(-11deg);border-radius:2px;background:linear-gradient(125deg,var(--suit) 52%,#f8df97 53% 63%,#e7ddbe 64%);box-shadow:inset 0 0 0 1px #fff3}
+#looks [data-look="1"] i{background:linear-gradient(140deg,#326788 31%,#88f9f2 32% 48%,#191524 49%)}
+#looks [data-look="2"] i{background:repeating-linear-gradient(45deg,#ffe8b4 0 3px,#a6591f 3px 5px)}
+#studioTaunt{background:none;display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-align:left;padding:0 4px 0 0;min-height:30px;font:inherit}
+#studioTaunt:enabled:after{content:'';background:center/9px 11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1 0L9 5.5 1 11Z' fill='%23fff7dd'/%3E%3C/svg%3E");font-size:10px;color:#65efd6;display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid #65efd6;border-radius:50%}
+#studioTaunt:disabled{opacity:1}
+@media(max-aspect-ratio:1/1){
+ .turntable{height:clamp(204px,42dvh,460px)}
+ #profile .fileInfo{gap:7px}
+ #looks{margin:10px 0}
+ #looks button{font-size:12px;gap:5px;min-height:37px}
+ .signatureRow{padding:6px 0}
+}
+@media(max-height:530px),(max-height:755px) and (orientation:portrait){
+ #profile .fileInfo{gap:5px;padding:7px 13px 11px}
+ #looks{margin:6px 0;padding:3px;gap:3px}
+ #looks button{min-height:30px;font-size:12px;gap:4px}
+ .signatureRow{padding:3px 0}
+ #profile #story{margin:5px 0 7px;font-size:12px}
+ #studioTitle{font-size:clamp(20px,5.5vh,28px);margin-bottom:1px}
+ #studioRole{font-size:12px}
+}
+@media(max-height:370px) and (orientation:landscape){
+ #profile #story{display:none}
+ #profile .fileInfo{min-height:0}
+}
+@media(max-width:365px){
+ #looks i{display:none}
+ .signatureRow{grid-template-columns:72px auto}
+}
+</style></head><body data-build="0.12.0" data-rooms="off">
 <canvas id="world"></canvas>
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.11</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.12</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -526,7 +574,7 @@ option,optgroup{background:#222a43;color:white}
 </dialog>
 
 <dialog id="profile" aria-labelledby="studioTitle">
- <div class="turntable">
+ <div class="turntable"><div class="orbit" aria-hidden="true"></div>
   <canvas id="studio" tabindex="0" aria-label="Rotate your fighter by dragging or pressing the left and right arrows"></canvas>
   <button id="zoom" aria-pressed="false">Portrait</button>
   <input id="tripoInput" type="file" accept=".glb" hidden><button id="tripoButton">Load Tripo GLB</button><span id="tripoStatus" hidden role="status"></span><span class="dragHint">↔ &nbsp; DRAG TO ROTATE</span>
@@ -536,8 +584,13 @@ option,optgroup{background:#222a43;color:white}
   <div class="fileBio" aria-live="polite">
    <h2 id="studioTitle"></h2><b id="studioRole"></b>
    <p id="story"></p>
+   <div id="looks" role="group" aria-label="Outfit for this fighter">
+    <button data-look="0" disabled><i aria-hidden="true"></i>Signature</button>
+    <button data-look="1" disabled><i aria-hidden="true"></i>Street</button>
+    <button data-look="2" disabled><i aria-hidden="true"></i>Pamana</button>
+   </div>
    <div class="signatureRow"><small>VIRAL</small><button id="studioMove" disabled></button></div>
-   <div class="signatureRow"><small>TRASH TALK</small><q id="studioQuote" lang="fil"></q></div>
+   <div class="signatureRow"><small>TRASH TALK</small><button id="studioTaunt" aria-label="Preview Trash Talk in 3D" disabled><q id="studioQuote" lang="fil"></q></button></div>
   </div>
   <div class="fileNav"><button id="prevFile" aria-label="Previous fighter">‹</button><button id="recruit">USE FIGHTER</button><button id="nextFile" aria-label="Next fighter">›</button></div>
  </section>
@@ -596,7 +649,7 @@ option,optgroup{background:#222a43;color:white}
  <button id="roomsBtn" class="play" hidden>PRIVATE DUEL</button>
  <button id="resume" class="play">DONE</button>
  <button id="exitMatch" class="plain" hidden>Fighter select</button>
- <footer>v0.11.0 · Last 50 solo rounds on this device</footer>
+ <footer>v0.12.0 · Last 50 solo rounds on this device</footer>
 </dialog>
 <dialog id="lobby" aria-labelledby="roomTitle">
  <div class="guide-head"><h2 id="roomTitle">Private duel</h2><button id="closeRoom" aria-label="Leave room">×</button></div>
@@ -1878,9 +1931,26 @@ function loadLiteKong(){
  })
 }
 
-let kong=null,kongLoading=null;
+let kong=null,kongLoading=null,taunting=false;
+const outfitKey='br-outfits-1',savedLooks=readLocal(outfitKey,{});
+const wardrobe=Object.fromEntries(FIGHTERS.map(f=>[f.key,[1,2].includes(savedLooks?.[f.key])?savedLooks[f.key]:0]));
+function showWardrobe(f){
+ const disabled=!kong?.cast||!!localModel;
+ $('studioMove').disabled=$('studioTaunt').disabled=disabled;
+ for(const button of $('looks').children){
+  button.disabled=disabled;
+  button.setAttribute('aria-pressed',String(wardrobe[f.key]===Number(button.dataset.look)))
+ }
+}
+for(const button of $('looks').children)button.onclick=()=>{
+ if(!kong?.cast||localModel)return;
+ const f=FIGHTERS[fileID],look=Number(button.dataset.look);
+ wardrobe[f.key]=look;saveLocal(outfitKey,wardrobe);kong.change(f.id,look);
+ showWardrobe(f);demoStart=-Infinity;fileFrame=-100;drawStudio(performance.now())
+};
 function attachKong(model){
  kong=model;fileFrame=-100;
+ if(model.cast)for(const f of FIGHTERS)model.change(f.id,wardrobe[f.key]);
  $('inspect').lastChild.textContent=selected===0||model.cast?'3D · 360°':'360°';
  if(profile.open)showRole(FIGHTERS[fileID])
 }
@@ -1919,7 +1989,7 @@ async function displayGLB(file){
   if(ticket!==loadGeneration)return;
   const model=await tool.loadGLB(file,canvas);
   if(ticket!==loadGeneration){model.dispose();return}
-  localModel=model;$('studioMove').disabled=true;studio.parentElement.append(canvas);studio.style.visibility='visible';
+  localModel=model;showWardrobe(FIGHTERS[fileID]);studio.parentElement.append(canvas);studio.style.visibility='visible';
   studio.style.opacity=0;status.hidden=true;
   imports.clear();imports.set(key,file);
   $('tripoButton').textContent='Remove GLB';drawStudio(performance.now())
@@ -1937,7 +2007,7 @@ $('tripoInput').onchange=e=>{if(e.target.files[0])displayGLB(e.target.files[0])}
 profile.addEventListener('close',releaseGLB);
 
 function showRole(f){
- $('studioMove').disabled=!kong?.cast||!!localModel;
+ showWardrobe(f);
  $('studioRole').textContent=(kong?.cast||f.id===0&&kong?'3D · ':'')+f.role+'  ·  '+f.hp+' HP'
 }
 function showFile(i){
@@ -1960,7 +2030,11 @@ $('inspect').onclick=()=>{zoomFile(false);showFile(selected);profile.showModal()
 $('zoom').onclick=()=>zoomFile(!closeup);
 $('studioMove').onclick=()=>{
  if(!kong?.cast||localModel)return;
- zoomFile(false);demoStart=performance.now();drawStudio(demoStart)
+ taunting=false;zoomFile(false);demoStart=performance.now();drawStudio(demoStart)
+};
+$('studioTaunt').onclick=()=>{
+ if(!kong?.cast||localModel)return;
+ taunting=true;zoomFile(true);demoStart=performance.now();drawStudio(demoStart)
 };
 $('closeStudio').onclick=()=>profile.close();
 $('prevFile').onclick=()=>showFile(fileID-1);
@@ -1971,7 +2045,7 @@ profile.addEventListener('keydown',e=>{
  if(['ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();yaw+=(e.code==='ArrowRight'?1:-1)*Math.PI/12;fileFrame=-100}
 });
 studio.onpointerdown=e=>{
- if(drag)return;studio.setPointerCapture(e.pointerId);
+ if(drag)return;demoStart=-Infinity;studio.setPointerCapture(e.pointerId);
  drag={pointer:e.pointerId,x:e.clientX,start:yaw}
 };
 studio.onpointermove=e=>{
@@ -1986,7 +2060,7 @@ function drawStudio(now){
  fileFrame=now;if(localModel){localModel.draw(w,h,yaw,closeup);return}
  if(studio.width!==w||studio.height!==h){studio.width=w;studio.height=h}
  const phase=(now-demoStart)/1740;
- if(kong?.cast&&phase<1&&drawKong('demo',lens,w,h,yaw,fileID,phase))return;
+ if(kong?.cast&&phase<1&&drawKong('demo',lens,w,h,yaw,fileID,phase,taunting))return;
  if((kong?.cast||fileID===0)&&drawKong('portrait',lens,w,h,yaw,closeup,prefs.soft?0:clock,fileID))return;
  const d=FIGHTERS[fileID],st=STYLES[fileID],y=(closeup?2.045:1.26)*st.tall;
  const r=new Render(lens,w,h,[0,y,5],[0,y,0]);

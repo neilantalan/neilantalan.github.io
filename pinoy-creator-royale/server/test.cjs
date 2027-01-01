@@ -294,3 +294,14 @@ test('both 3D face sheets provide square tiles and load with the offline viewer'
   assert(file('glb-viewer.js').includes(name))
  }
 });
+
+test('viewer exposes all three outfits and both preview actions in the offline release',()=>{
+ const html=file('index.html');
+ assert.deepEqual([...html.matchAll(/<button data-look="(\d)"[^>]*><i[^>]*><\/i>([^<]+)<\/button>/g)]
+  .map(m=>m.slice(1)),[['0','Signature'],['1','Street'],['2','Pamana']]);
+ assert(html.includes('id="studioTaunt"'));
+ assert(html.includes('id="studioMove"'));
+ assert(html.includes('saveLocal(outfitKey,wardrobe)'));
+ assert(html.includes('model.change(f.id,wardrobe[f.key])'));
+ assert(file('sw.js').includes('glb-viewer.js'))
+});

@@ -55,11 +55,7 @@ const tint=(color,amount)=>new Color(color).multiplyScalar(amount);
 const gold=0xffbe44,night=0x171526,steel=0x536181;
 const gauss=(x,s)=>exp(-(x*x)/(s*s));
 
-// The head is one indexed mesh including hair, facial features, ornaments and neck.
-// Paint only the front of the curved skin with the atlas, feathering into the ears.
-export function makeHead(f,style,material){
- const [tile,middle,radius,eye,nose,mouth,jaw,tan]=faces[f.key];
- const {hairdo:cut,gear,build}=style,female=f.gender==='woman';
+function parts(){
  const pos=[],uv=[],color=[],idx=[];
  function rings(n,steps,fn){
   let j=pos.length/3;
@@ -97,9 +93,159 @@ export function makeHead(f,style,material){
   for(let i=0;i<=28;i++){let a=i*tau/28,xx=w*sq(sin(a));p.push([x+xx,y+h*sq(cos(a)),z+tilt*xx])}
   tube(p,thickness,c)
  }
+
+ function finish(material,name){
+ const geo=new BufferGeometry();
+ geo.setAttribute('position',new Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new Float32BufferAttribute(color,4));
+ geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
+ geo.setIndex(idx);geo.computeVertexNormals();
+ const head=new Mesh(geo,material);head.scale.setScalar(.001);head.frustumCulled=false;
+
+  head.name=name;return head
+ }
+ return {pos,rings,oval,tube,loop,finish}
+}
+// The outfit is local to a roster key. It never changes combat data.
+export function costumeFor(f,s,look=0){
+ const primary=new Color(f.color),trim=new Color(s.accent);
+ const base={look,primary,trim,cloth:primary.clone(),pants:new Color(s.pants),pattern:costume[s.fit]??0};
+ if(look===1){
+  base.cloth=new Color(0x141d36).lerp(primary,.064);
+  base.trim=primary.clone().lerp(new Color(0xffffff),.11);
+  base.pants=new Color(0x171829);base.pattern=7
+ }else if(look===2){
+  base.cloth=new Color(f.gender==='woman'?0xffe9cd:0xf4e0b6);
+  base.trim=new Color(0xb87426);base.pants=new Color(0x231a31).lerp(primary,.067);
+  base.pattern=8
+ }
+ return base
+}
+
+// Authored in millimetres in each wrist's local coordinates. Four fingers
+// curling from the metacarpals, a separate tucked thumb and laced wrist guard.
+export function makeGlove(f,s,material,look,side){
+ const {rings,oval,tube,finish}=parts();
+ const kit=costumeFor(f,s,look),ink=0x111320,leather=0x262937;
+ const pad=look===2?0x783520:kit.primary,thread=look===2?gold:kit.trim;
+ function cuff(x,width,ry,rz,tone){
+  rings(16,5,(a,t,i)=>{
+   const radius=[.02,.89,1,1,.89,.02][i];
+   return [side*(x+width*[0,0,.13,.87,1,1][i]),radius*ry*sin(a),radius*rz*cos(a),tint(tone,i===1||i===4?.53:1)]
+  })
+ }
+ cuff(-25,31,26,30,ink);
+ cuff(-23,4,26.5,30.5,thread);
+ cuff(-16,15,27,31,pad);
+ cuff(-4,4,27.4,31.5,thread);
+ oval(side*21,0,0,33,23,32,leather,16,9);
+ oval(side*23,13,-1,28,13,32,pad,16,8);
+ for(let k=0;k<4;k++){
+  const z=-23.5+k*15.2,x=45+[0,4,7,5][k],skew=(k-1.5)*.5;
+  const joint=tint(leather,1.28+k*.12);
+  oval(side*x,4,z,13,17,8.4,joint,12,7);
+  oval(side*(x-2),14,z,13,10,8.2,pad,12,7);
+  oval(side*(x-1),-10,z,12,13,8,joint,10,6,-.48*side);
+  oval(side*(x-14),-18,z,13,8,7.5,tint(leather,.82),10,6,.19*side);
+  // Piping between the palm and the finger pads is visible from the guard.
+  tube([[side*(x+7),-17,z-5.5],[side*(x+9),-16,z],[side*(x+7),-17,z+5.5]],1,tint(thread,.79),1,5);
+  tube([[side*(x+9),13,z-5],[side*(x+10),12,z+skew],[side*(x+9),13,z+5]],.83,thread,1,5);
+  tube([[side*10,24,z*.69],[side*23,26,z*.75],[side*(x-10),22,z]],1.3,ink,1,6)
+ }
+ // Right and left hands mirror across the body's sagittal plane.
+ oval(side*18,-10,25,21,13,14,pad,13,8,-.57*side);
+ oval(side*35,-22,18,16,10,11,leather,12,7,-.2*side);
+ tube([[side*6,-8,36],[side*18,-12,38],[side*27,-21,29]],1.1,thread);
+ oval(side*24,25,1,10,2,10,ink,12,5);
+ oval(side*24,27,1,5,1,5,thread,10,4);
+ const glove=finish(material,f.key+'-glove');
+ const scale=.001*(f.gender==='woman'?.90:.97)*(.77+.23*s.build);
+ glove.scale.setScalar(scale);glove.position.x=side*(s.build-1.05)*.015;
+ return glove
+}
+
+// A collar and woven trim rest on the chest. All lengths are relative to the
+// Chest joint, allowing the fighter to look around without turning the jacket.
+export function makeJacket(f,s,material,look){
+ const {rings,oval,tube,finish}=parts(),kit=costumeFor(f,s,look);
+ const cloth=kit.cloth,ink=new Color(0x19192c),thread=kit.trim;
+ const heritage=look===2,street=look===1;
+ const wide=s.build/(f.gender==='woman'?1.025:1.055);
+ const ceremonial=heritage||s.fit==='barong'&&!street;
+ const dark=ink.clone().lerp(cloth,ceremonial?.42:.12);
+ const lining=ceremonial?new Color(0xffeed5):street?ink:cloth;
+ const collar=ceremonial?47:street?74:57;
+ // Standing fold, coloured facing, inner lining and a split at the throat.
+ rings(48,8,(a,t,i)=>{
+  const face=cos(a),seam=gauss(sin(a),.31)*Math.max(0,face);
+  const r=[34,collar+9,collar+6,collar+4,collar,collar-3,collar-7,35,26][i];
+  const y=[198,212,235,241,257,262,264,251,223][i];
+  const edge=i===3;
+  return [sin(a)*r*(.72+.28*wide),y-(ceremonial?10:street?49:33)*seam+(street?17:6)*(1-face),
+   4+face*r*(ceremonial?1.37:1.13),edge?tint(thread,.56):i<4?dark:i>6?ink:lining]
+ });
+ if(street){
+  // Folded hood behind the head, contrast piping and metal-tipped cords.
+  for(let j=0;j<2;j++){
+   const points=[];
+   for(let i=0;i<=22;i++){
+    const a=-2.1+4.2*i/22;
+    points.push([84*sin(a),242+21*cos(a)-j*12,-66*cos(a)])
+   }
+   tube(points,j?17:21,j?dark:cloth,.85,10)
+  }
+  for(const k of [-1,1]){
+   const x=k*37;
+   tube([[x,240,82],[x,225,95],[x*1.17,185,95],[x*1.06,151+k*8,95]],2.7,thread);
+   tube([[x*1.06,151+k*8,95],[x*1.05,138+k*8,95]],3.3,0xdbdfed)
+  }
+ }else if(ceremonial){
+  // Barong-inspired placket with twin embroidered diamond panels and sun pin.
+  for(const k of [-1,1]){
+   for(const offset of [12,30])tube([[k*offset,234,69],[k*offset,208,77],[k*offset,163,83],[k*offset,98,87],[k*offset,49,90]],1.3,thread);
+   for(let i=0;i<7;i++){
+    const y=197-20*i,z=81+i*1.6;
+    tube([[k*21,y+9,z-1],[k*28,y,z],[k*21,y-9,z+1],[k*14,y,z],[k*21,y+9,z-1]],1.45,thread,.82,5);
+    oval(k*21,y,z,2.7,3,1.9,kit.primary,7,4)
+   }
+  }
+  for(let i=0;i<5;i++)oval(0,192-26*i,82+i*1.55,3.5,3.5,2.5,thread,8,5);
+  const x=53,y=170,z=79;
+  oval(x,y,z,12,12,4,0xd69732);
+  for(let k=0;k<8;k++){
+   const a=k*PI/4;
+   tube([[x+cos(a)*12,y+sin(a)*12,z],[x+cos(a)*22,y+sin(a)*22,z]],[3,.2],gold)
+  }
+ }else{
+  // Crew colour piping follows both sides of the zipper.
+  for(const k of [-1,1])tube([[k*45,243,52],[k*33,230,68],[k*12,205,76],[k*9,175,79],[k*9,122,83]],2.4,thread);
+  tube([[0,204,77],[0,186,81]],3.3,0xe3e6ef);
+  if(['tanso','diva','barya','luz','ben','meme','punch','laj','jas','kev'].includes(f.key)){
+   const chain=[];
+   for(let i=-12;i<=12;i++)chain.push([i*4,139+85*Math.pow(Math.abs(i/12),1.48),91-27*(i/12)**2]);
+   tube(chain,2.45,gold);
+   oval(0,128,92,12,14,4,gold);
+   oval(0,128,96,7,9,3,kit.primary)
+  }
+ }
+ const jacket=finish(material,f.key+'-jacket');
+ jacket.scale.set(.001*(.65+.35*wide),.001,.001*(wide+(f.gender==='woman'?.026:0)));
+ return jacket
+}
+
+// The head is one indexed mesh including hair, facial features, ornaments and neck.
+// Paint only the front of the curved skin with the atlas, feathering into the ears.
+export function makeHead(f,style,material){
+ const [tile,middle,radius,eye,nose,mouth,jaw,tan]=faces[f.key];
+ const {hairdo:cut,gear,build}=style,female=f.gender==='woman';
+ const {rings,oval,tube,loop,finish}=parts();
  const croppedHair=cut==='shave'||cut==='bald';
  const full=build>1.10||['laj','luz','beth','alab'].includes(f.key);
- const w=(female?.948:1)*(.973+(build-1)*.46+(full?.046:0)),j=(female?.96:1)+(full?.092:0);
+ // Per-fighter profile parameters in addition to the measured atlas landmarks.
+ const arch=(radius-75)/14,depth=(eye/Math.max(1,mouth)-.62)*1.4;
+ const w=(female?.955:1)*(.974+(build-1)*.45+(full?.054:0)+arch*.022);
+ const j=(female?.92:1)+(full?.098:0)+.039*arch;
+ const bridge=(female?.79:.97)+depth*.64,tip=(nose-eye)/44;
  const chin=19+(female?3:0);
  const chinTone=[1,7,13,21,43].includes(tile)?0x2c1f21:tan;
  // y, temple radius, forward depth, back depth and atlas scanline.
@@ -108,32 +254,38 @@ export function makeHead(f,style,material){
   [38,38*j,51,24,mix(jaw,mouth,.64)],[46,42*j,55,38,mouth+4],
   [49,44*j,55,41,mouth],[54,46*j,54,48,mouth-6],[60,47*j,52,51,mix(nose,mouth,.38)],
   [66,49,52,54,nose],[69,50,52,56,nose-4],[73,51,52,57,nose-10],
-  [78,52,51,59,mix(nose,eye,.42)],[86,53,49,60,mix(nose,eye,.72)],
-  [93,53,48,62,eye],[99,52,50,63,eye-8],[106,53,53,64,eye-17],
+  [78,52,51,59,mix(nose,eye,.42)],[83,52.7,50.4,60,mix(nose,eye,.62)],
+  [86,53,49,60,mix(nose,eye,.72)],[89,53,48.4,61,eye+7],
+  [91,53,48.1,61.5,eye+3],[92,53,48,61.7,eye+1.5],
+  [93,53,48,62,eye],[95,52.8,48.5,62.4,eye-2.8],[97,52.4,49,62.7,eye-5],
+  [99,52,50,63,eye-8],[102,52.4,52,63.7,eye-12],[106,53,53,64,eye-17],
   [112,54,53,64,eye-25],[120,54,51,63,eye-36],[128,53,48,60,eye-48],
   [136,51,44,57,eye-61],[145,47,38,51,eye-75],[154,39,30,43,eye-88],
   [162,27,19,30,9],[166,15,10,18,7],[168,.2,-3,4,4]
  ];
- rings(64,rows.length-1,(a,t,i)=>{
+ const columns=88;
+ rings(columns,rows.length-1,(a,t,i)=>{
   const [y,rx,front,back,scan]=rows[i],q=cos(a),sn=sin(a);
   const x=rx*w*sn,ax=abs(x);
   const center=mix(30,-5,smooth((y-chin+2)/36));
   let z=q>0?pow(q,.77)*(front-center)+center:q*(Math.max(2,back+center))+center;
   // Profile: nasal bridge, tip, nostrils, orbital recess, cheek and upper lip.
-  const form=gauss(x,8.9)*gauss(y-79,19)*12+gauss(x,10)*gauss(y-70,6)*9
+  const form=gauss(x,8.1+arch)*gauss(y-79,19)*11*bridge+gauss(x,9.5)*gauss(y-70,6)*8.1*tip
    +gauss(ax-10,5)*gauss(y-68,4)*6-4.4*gauss(ax-22,11)*gauss(y-94,8)
-   +3.1*gauss(ax-29,13)*gauss(y-79,9)+2*gauss(x,19)*gauss(y-51,5);
+   +(3.1+arch)*gauss(ax-29,13)*gauss(y-79,9)+2.2*gauss(x,19)*gauss(y-51,4)
+   +1.8*gauss(ax-19,12)*gauss(y-105,4)+1.2*gauss(x,15)*gauss(y-45,3)
+   +1.8*gauss(ax-21,10)*gauss(y-93,4.8);
   z+=form*smooth(q*2)*(female?.83:1);
   const u=middle+radius*(x/(53*w))*(.965+.045*q);
-  const feather=smooth((q-.21)/.49)*smooth((y-chin+2)/10)*smooth(((croppedHair?124:144)-y)/23);
+  const feather=smooth((q-.21)/.49)*smooth((y-chin+2)/10)*smooth(((croppedHair?130:144)-y)/20);
   const base=new Color(chinTone).lerp(new Color(tan),smooth((y-36)/33));
   return [x,y,z,tint(base,.76+.22*clamp((y-35)/50)),(tile%4*256+u)/1024,(Math.floor(tile%24/4)*256+scan)/1536,feather]
  });
- oval(0,21,-6,34*w,42,35,tint(tan,.72),24,10);
- // A ribbed stand collar covers the join with the skinned jacket.
- rings(32,5,(a,t,i)=>{
-  const r=[31,71,63,61,56,32][i];
-  return [r*sin(a),[-47,-30,-10,-6,1,-2][i]-6*cos(a),r*1.06*cos(a)-10,i===3?tint(style.accent,.65):i===2?tint(f.color,.26):night]
+ // Taper the neck from the jaw into the collar.
+ rings(28,5,(a,t,i)=>{
+  const r=[44,40,35,31,31,35][i]*(female?.93:1);
+  return [r*w*sin(a),[-58,-38,-16,8,32,51][i],r*cos(a)-9,
+   tint(tan,[.35,.54,.67,.52,.42,.45][i]*(.89+.15*cos(a+.22)+.17*cos(3*a+.45)))]
  });
  const hair=new Color(style.hair).lerp(new Color(0x16111a),cut==='bun'?.25:cut==='comet'?.37:.68);
  const dye=f.key==='diva'?0x27dccc:cut==='flame'?0xff632d:cut==='comet'?0xfa5baf:hair;
@@ -148,6 +300,20 @@ export function makeHead(f,style,material){
  const thick=['swoop','quiff','waves','comet','fringe','curls','flame','part'].includes(cut);
  if(!croppedHair){
   const height=thick?10:cut==='fade'?4:8;
+  // Fine swept ridges break up highlights on the temples and crown.
+  if(!['bucket','beret','toque','cap','flatcap','topper'].includes(cut)){
+   for(const s of [-1,1])for(let i=0;i<8;i++){
+    const a=(.72+.135*i)*s,q=cos(a);
+    const y0=46+65*smooth((q+.67)/1.25)+smooth((q-.38)*2.7)*(25+5*sin(a*3+.6));
+    let strand=[];
+    for(let n=0;n<7;n++){
+     const t=n/6,b=a+s*t*(cut==='tail'||cut==='bun'?.99:.35);
+     const y=mix(y0+2,159,t),r=sqrt(Math.max(0,1-pow((y-108)/(60+height),2)));
+     strand.push([sin(b)*(58.7*w+height*.18)*r,y,-6+(cos(b)<0?67.6:66.6)*r*cos(b)])
+    }
+    tube(strand,[.1,.58,.9,1.2,1,.64,.08],tint(hair,1.6+(.53*cos(i*5))),.86,5)
+   }
+  }
   rings(42,12,(a,t)=>{
    const q=cos(a),temple=smooth((q-.38)*2.7);
    const y0=46+65*smooth((q+.67)/1.25)+temple*(25+5*sin(a*3+.6)-(cut==='widow'?13*gauss(sin(a),.22):0));
@@ -200,8 +366,12 @@ export function makeHead(f,style,material){
  }else{
   // A rounded crown covers the hairline in the diffuse scan for close shaves.
   rings(40,15,(a,t)=>{
-   const y=mix(78+49*cos(a),172,t),r=sqrt(Math.max(0,1-((y-108)/64)**2));
-   return [60*w*r*sin(a),y,-5+(cos(a)>0?65:67)*r*cos(a),cut==='bald'?tint(tan,.86):new Color(tan).lerp(new Color(0x271d22),.92)]
+   const q=cos(a),y=mix(77+51*q,171,t);
+   const r=sqrt(Math.max(0,1-((y-108)/63)**2));
+   const fade=smooth((t-.03)/.54);
+   const shadow=cut==='bald'?.085:mix(.14,.7+.055*sin(a*7)*sin(t*27),fade);
+   const color=tint(tan,.87+.08*q).lerp(new Color(0x251b1d),shadow);
+   return [(57.8+1.5*fade)*w*r*sin(a),y,-5+(q>0?63.5:66)*r*q,color]
   })
  }
  // Distinct silhouettes: cloth hats, cook's toque, stage tiara and headsets.
@@ -275,13 +445,55 @@ export function makeHead(f,style,material){
  }
  if(gear==='cam')for(const s of [-1,1])tube([[s*37,82,38],[s*47,87,24]],3,0xffe2c3);
  if(gear==='hoops'&&cut==='buns')for(const s of [-1,1])oval(s*31,79,46,3,3,2,gold);
- const geo=new BufferGeometry();
- geo.setAttribute('position',new Float32BufferAttribute(pos,3));
- geo.setAttribute('color',new Float32BufferAttribute(color,4));
- geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
- geo.setIndex(idx);geo.computeVertexNormals();
- const head=new Mesh(geo,material);head.scale.setScalar(.001);head.frustumCulled=false;
- head.name=f.key+'-head';return head
+ // Sideburns and tapered bristles follow the contours of the painted beard.
+ if([1,4,5,7,8,13,21,22,38,41,43].includes(tile)){
+  const beard=new Color(0x231820);
+  const long=[1,7,13,21,43].includes(tile);
+  for(let i=-10;i<=10;i++){
+   const a=i/10,dx=a*(long?32:17),k=abs(a);
+   const top=29+k*k*(long?7:2),z=50-k*k*(long?9:4);
+   tube([[dx,top,z-2],[dx*.92,top-6,z-1],[dx*.81,top-(long?15:10)+2*cos(i*7),z-6]],
+    [1.6,1.75,.05],tint(beard,.74+cos(i*9)*.3),.64,5)
+  }
+ }
+ const head=finish(material,f.key+'-head');head.position.y=-.004;
+ installExpressions(head,columns*rows.length,w,tan);
+ return head
+}
+
+// Weights are evaluated once in the rest pose. Only the inner facial surface
+// moves. The animation never drags glasses, hair, earrings or headwear.
+function installExpressions(head,count,w,tan){
+ const {position,color}=head.geometry.attributes;
+ const controllable=[];
+ for(let i=0;i<count;i++){
+  const x=position.getX(i),ax=abs(x),y=position.getY(i),z=position.getZ(i);
+  if(z<17||y<16||y>122)continue;
+  const socket=gauss(ax/w-21.5,13.6),line=92+(ax/w-21)*.11;
+  const blink=smooth((16-abs(ax/w-21.5))/5)*smooth((8.3-abs(y-line))/3.4);
+  const brow=gauss(y-106,6)*socket,cheek=gauss(y-74,10)*gauss(ax-25,15);
+  const jaw=smooth((58-y)/17)*smooth((z-18)/20);
+  const lid=new Color(tan).multiplyScalar(.91-.68*gauss(y-line,1.6));
+  controllable.push({i,x,y,z,brow,cheek,jaw,blink,line,alpha:color.getW(i),lid})
+ }
+ let prior='';
+ head.userData.pose=(clip,t,closed)=>{
+  const hit=clip==='hit',taunt=clip==='trash';
+  const effort=hit?1:taunt?Math.sin(t*PI):['idle','walk','guard','lowguard','crouch','jump'].includes(clip)?0:gauss(t-.47,.19);
+  const lids=hit?1:closed;
+  const token=[lids,effort,+taunt,+hit].join('/');
+  if(prior===token)return;
+  prior=token;
+  for(const p of controllable){
+   const {i,x,y,z,brow,cheek,jaw,blink,line,alpha,lid}=p;
+   const shut=blink*lids;
+   const drop=effort*jaw*(taunt?6.2:hit?4:1.9);
+   const lift=effort*(taunt?3.3:-2.8)*brow;
+   position.setXYZ(i,x*(1+.017*cheek*effort),y+lift-drop+cheek*effort*1.8+(line-y)*.19*shut,z+shut*1.5+effort*(cheek*1.6+brow*.8)-drop*.39);
+   if(blink)color.setXYZW(i,lid.r,lid.g,lid.b,alpha*(1-shut))
+  }
+  position.needsUpdate=true;color.needsUpdate=true
+ }
 }
 
 const uniformsGLSL=`
@@ -296,7 +508,18 @@ const proportions=`
  float torso=smoothstep(.39,.55,v.y);
  float broad=shape.x-1.;
  float diff=broad+torso*((.065+.36*waist)*broad-female*(.025+.116*waist));
- float extent=clamp(v.x,-.124,.124);
+ float shoulder=smoothstep(.64,.755,v.y)*(1.-arm);
+ float mass=shape.z;
+ // Local volume follows the limbs, preserving the original foot and wrist anchors.
+ float thigh=smoothstep(.08,.21,v.y)*(1.-smoothstep(.34,.48,v.y));
+ float upper=arm*(1.-smoothstep(.24,.365,abs(v.x)));
+ float girth=(.03+.15*mass)*upper;
+ transformed.y+=girth*(v.y-.753);
+ transformed.z+=girth*(v.z+.027);
+ transformed.z+=thigh*(v.z+.027)*(.06+.19*mass);
+ transformed.x+=thigh*(v.x-sign(v.x)*(.129-.138*v.y))*(.075+.15*mass);
+ diff+=.05*mass*shoulder+.095*mass*waist;
+ float extent=clamp(v.x,-.115,.115)*(1.-smoothstep(.235,.39,abs(v.x)));
  transformed.x+=(1.-arm)*diff*v.x+arm*broad*extent;
  transformed.z+=(v.z+.021)*(diff+.12*torso*waist*max(broad,0.)+female*.088*smoothstep(.6,.695,v.y))*(1.-arm);
  transformed.y+=arm*(v.y-.753)*broad;
@@ -323,7 +546,7 @@ vec3 tape=trim*min(1.14,fabric);
 vec3 top=mix(rgb,jacket,red);
 if (y>.44 && y<.836 && x<.385) {
  if(pattern>.5){
-  float mainPanel=smoothstep(.012,.056,luma);
+  float mainPanel=pattern>6.5?1.:smoothstep(.012,.056,luma);
   vec3 sleeve=mix(jacket,denim*fabric*1.7,step(.28,x));
   vec3 fabricCol=mix(jacket,sleeve,arm);
   float detail=0.;
@@ -349,13 +572,31 @@ if (y>.44 && y<.836 && x<.385) {
   }else if(pattern<5.5){ // apron
    if(arm<.5&&y<.757&&x<.105-max(0.,y-.635)*.39)fabricCol=denim*fabric*1.4;
    detail=step(abs(y-.723),.006)*step(x,.072)+piping*step(.72,y);
-  }else{ // cut sleeve
+  }else if(pattern<6.5){ // cut sleeve
    if(x>.202&&x<.36)fabricCol=skinTone*(.71+.4*fabric);
    detail=band+step(abs(x-.18),.01);
    if(arm<.5&&y<.64)fabricCol*=.78;
+  }else if(pattern<7.5){
+   float slash=abs(y-.517-x*.84);
+   detail=max(step(slash,.021),step(abs(slash-.038),.004));
+   if(arm>.5)detail=max(band,step(abs(x-.32),.019));
+   fabricCol*=.8+smoothstep(.51,.74,y)*.36;
+  }else{
+   float diamond=abs(fract(31.*rest.x)-.5)+abs(fract(31.*y)-.5);
+   float embroider=step(abs(diamond-.35),.086);
+   float panel=max(step(x,.048),step(abs(y-.492),.024));
+   if(arm>.5)panel=max(step(abs(x-.19),.033),step(abs(x-.341),.045));
+   detail=max(panel*embroider,step(abs(x-.051),.002));
+   fabricCol=coat*fabric*vec3(1.,.98,.95);
+   if(arm>.5&&x>.36)fabricCol=denim;
   }
   top=mix(rgb,fabricCol,mainPanel);
   top=mix(top,tape,clamp(detail,0.,1.));
+ }
+ if(pattern>6.5){
+  // Fine dobby weave on the formal shirt and a dark rib knit on the hoodie.
+  float weave=.03*sin(y*860.)*sin(rest.x*750.);
+  top*=1.+weave;
  }
  top=mix(top,tape,crest);
  if(y<.477&&pattern>.5)top*=.62;
@@ -372,7 +613,7 @@ const costume={varsity:0,track:1,sport:1,neon:1,tech:1,hood:1,jacket:1,
  utility:2,camp:2,vest:2,denim:2,rock:2,comic:3,stage:3,dealer:3,polo:3,
  barong:4,apron:5,grill:5,bib:5,power:6,tee:6};
 export async function wardrobe(scene,skin,contour,fighters,styles){
- const headBone=scene.getObjectByName('Head');
+
  const loader=new TextureLoader();
  const mats=await Promise.all(['faces-a.webp','faces-b.webp'].map(async name=>{
   const texture=await loader.loadAsync('./'+name);
@@ -380,17 +621,18 @@ export async function wardrobe(scene,skin,contour,fighters,styles){
   const m=new MeshLambertMaterial({map:texture,side:DoubleSide,vertexColors:true});
   m.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-    vec3 tone=texture2D(map,vMapUv).rgb;
-    diffuseColor.rgb=mix(vColor.rgb,tone*1.08,vColor.a);
+    vec3 tone=texture2D(map,vMapUv,-.68).rgb;
+    diffuseColor.rgb=mix(vColor.rgb,tone*1.16,vColor.a);
    `).replace('#include <color_fragment>','')
   };
   return m
  }));
- // Remove the original integrated head triangles once. The sewn collar stays.
+ // Replace the original head and hands once, preserving sleeve seams.
  const geo=skin.geometry,index=geo.index.array,verts=geo.attributes.position,lower=[];
  for(let i=0;i<index.length;i+=3){
   const a=index[i],b=index[i+1],c=index[i+2];
-  if((verts.getY(a)+verts.getY(b)+verts.getY(c))/3<.827)lower.push(a,b,c)
+  const hand=abs(verts.getX(a)+verts.getX(b)+verts.getX(c))/3>.395;
+  if(!hand&&(verts.getY(a)+verts.getY(b)+verts.getY(c))/3<.827)lower.push(a,b,c)
  }
  // Draw the original neckline inwards under the new collar. This avoids
  // remnants of the old headset clipping through when fighters turn to guard.
@@ -412,34 +654,45 @@ export async function wardrobe(scene,skin,contour,fighters,styles){
    if(material===skin.material)shader.fragmentShader=uniformsGLSL+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+clothGLSL)
   }
  }
- let active;
- const models=new Map();
+ const looks=new Uint8Array(fighters.length),models=new Map();
+ const sockets=['Head','Chest','HandL','HandR'].map(name=>scene.getObjectByName(name));
+ let current;
+ function remove(model){
+  for(const part of model.parts){part.removeFromParent();part.geometry.dispose()}
+ }
  return {
-  uniforms, get active(){return active},
+  uniforms,get parts(){return current.parts},
+  look(id){return looks[id]},
+  change(id,value){
+   if(fighters[id]&&Number.isInteger(value)&&value>=0&&value<=2)looks[id]=value
+  },
   select(id){
-   const f=fighters[id],s=styles[id];
-   if(active?.userData.id===id)return;
-   if(active)headBone.remove(active);
-   active=models.get(id);
-   if(!active){
+   const f=fighters[id],s=styles[id],look=looks[id],key=id*3+look;
+   if(current?.key===key)return;
+   if(current)for(const part of current.parts)part.removeFromParent();
+   current=models.get(key);
+   if(!current){
     if(models.size>=6){
      const oldest=models.keys().next().value;
-     models.get(oldest).geometry.dispose();models.delete(oldest)
+     remove(models.get(oldest));models.delete(oldest)
     }
-    active=makeHead(f,s,mats[faces[f.key][0]>=24?1:0]);active.userData.id=id
+    const m=mats[faces[f.key][0]>=24?1:0];
+    current={key,kit:costumeFor(f,s,look),parts:[makeHead(f,s,m),makeJacket(f,s,m,look),makeGlove(f,s,m,look,1),makeGlove(f,s,m,look,-1)]}
    }
-   models.delete(id);models.set(id,active);headBone.add(active);
-   const female=f.gender==='woman';
-   uniforms.shape.value.set(s.build/(female?1.025:1.055),+female,0);
-   uniforms.cloth.value.set(costume[s.fit]??0,0,0);
-   uniforms.coat.value.set(f.color);uniforms.trim.value.set(s.accent);
-   uniforms.denim.value.set(s.pants).multiplyScalar(f.key==='iron'?.66:1);
+   models.delete(key);models.set(key,current);
+   current.parts.forEach((mesh,i)=>sockets[i].add(mesh));
+   const female=f.gender==='woman',kit=current.kit;
+   const mass=f.key==='vera'||f.key==='iron'?1:clamp((s.build-.99)*3.5);
+   uniforms.shape.value.set(s.build/(female?1.025:1.055),+female,mass);
+   uniforms.cloth.value.set(kit.pattern,look,0);
+   uniforms.coat.value.copy(kit.cloth);uniforms.trim.value.copy(kit.trim);
+   uniforms.denim.value.copy(kit.pants).multiplyScalar(f.key==='iron'?.66:1);
    uniforms.skinTone.value.set(faces[f.key][7]);
-   scene.scale.y=.997+(s.tall-1)*.59;
+   scene.scale.y=1+(s.tall-1)*.80;
   },
+  animate(name,t,blink){current.parts[0].userData.pose(name,t,blink)},
   dispose(){
-   active?.removeFromParent();
-   for(const m of models.values())m.geometry.dispose();
+   for(const m of models.values())remove(m);
    models.clear();for(const m of mats){m.map.dispose();m.dispose()}
   }
  }
