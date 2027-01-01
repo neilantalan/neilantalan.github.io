@@ -260,7 +260,8 @@ test('Kong skin contains every combat clip and loads with the offline game', asy
  for(const clip of ['idle','walk','crouch','jump','hit','guard','lowguard',...Object.keys(require('../combat.js').MOVES)]){
   assert(anims.has(clip),clip)
  }
- assert(file('sw.js').includes(name)&&file('Dockerfile').includes(name));
+ assert(file('sw.js').includes(name));
+ assert.deepEqual(b,read(path.join(__dirname,'..',name)));
  assert(g.accessors[g.meshes[0].primitives[0].indices].count<=90000)
 });
 
