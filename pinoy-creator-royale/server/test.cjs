@@ -126,7 +126,7 @@ test('parody names preserve fighter keys and existing duel slots',()=>{
  const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev velo buro dudut rich issa beth'.split(' ');
  assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
  assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
- for(const f of ['kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['faces-a.webp','faces-b.webp','kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   assert.ok(file('sw.js').includes(f));
   assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
  }
@@ -147,7 +147,7 @@ test('tag swaps keep state, reject duplicates, respect cooldown and replace knoc
 
 test('artwork is served intact from the release image',async t=>{
  const {origin}=await fixture(t);
- for(const f of ['kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['faces-a.webp','faces-b.webp','kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   const response=await fetch(origin+'/'+f);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('content-type'),'image/webp');
@@ -279,4 +279,18 @@ test('the low graphics atlas fits every sequence and turntable angle',()=>{
  assert.equal(offset,142);
  assert(rows*columns>=offset+16);
  assert(file('sw.js').includes('kong-poses.webp'));
+});
+
+test('both 3D face sheets provide square tiles and load with the offline viewer',()=>{
+ const html=file('index.html'),sw=file('sw.js');
+ assert(html.includes('m.loadKong(FIGHTERS,STYLES'));
+ assert(html.includes("drawKong('demo'"));
+ for(const name of ['faces-a.webp','faces-b.webp']){
+  const data=read(path.join(__dirname,'..',name));
+  assert.equal(data.toString('ascii',12,16),'VP8 ');
+  assert.equal(data.readUInt16LE(26)&16383,1024);
+  assert.equal(data.readUInt16LE(28)&16383,1536);
+  assert.equal(sw.split("'"+name+"'").length,2);
+  assert(file('glb-viewer.js').includes(name))
+ }
 });

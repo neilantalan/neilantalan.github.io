@@ -37,14 +37,16 @@ export async function loadGLB(file,canvas){
     }
    });
    for(const item of items){item.image?.close?.();item.dispose()}
-   renderer.dispose();renderer.forceContextLoss()
+   renderer.dispose();renderer.forceContextLoss?.()
   }
  }
 }
 
 // One fixed-side stage camera. The game keeps its 2D attack ranges and hit boxes.
-import {OrthographicCamera, AnimationMixer, LoopOnce, SkinnedMesh, MeshBasicMaterial, BackSide} from 'three';
-export async function loadKong(){
+import {Quaternion,OrthographicCamera, AnimationMixer, LoopOnce, SkinnedMesh, MeshBasicMaterial, BackSide} from 'three';
+import {softwareStage} from './software.js';
+import {wardrobe} from './cast.js';
+export async function loadKong(fighters,styles,software=false){
  const response=await fetch('./kong-tko.glb');
  if(!response.ok)throw Error('Kong asset unavailable');
  const file=await response.blob();
@@ -63,10 +65,11 @@ export async function loadKong(){
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\ntransformed += normalize(normal) * 0.0055;')
  };
+ const outfits=await wardrobe(scene,skin,contour,fighters,styles);
  const edge=new SkinnedMesh(skin.geometry,contour);
  edge.bind(skin.skeleton,skin.bindMatrix);edge.frustumCulled=false;
  skin.parent.add(edge);
- const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+ const renderer=software?softwareStage(canvas,skin,outfits):new WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
  const stage=new Scene(),camera=new OrthographicCamera(-1,1,1,0,.05,10);
  const mixer=new AnimationMixer(scene),actions=new Map();
  for(const clip of animations){
@@ -81,11 +84,26 @@ export async function loadKong(){
  sun(0xffece0,2.57,1.8,3,2);sun(0xffbd70,2.55,2,1,-2);sun(0x86dfff,2.12,-2,2,-1);
  camera.position.z=3;
  let last='',prior,disposed=false;
- const render=(name,t,angle,width,height,cx,cy,span)=>{
-  if(disposed||renderer.getContext().isContextLost())return false;
-  const id=[name,t,angle,width,height,cx,cy].join(':');
+ // Both sides share the same GPU context. Keep a bounded cache of common
+ // poses so a second actor cannot evict the first actor's idle frame every tick.
+ const frames=new Map();
+ let pixels=0;
+ const signatures={rush:'special',drive:'heavy',sweep:'spin',burst:'burst',lift:'rising',counter:'jab'};
+ // Small offsets are applied in parent space and restored after drawing.
+ // A full-body pose can never leak into the next fighter or animation.
+ const poseBones=['ArmL','ArmR','Head'].map(name=>scene.getObjectByName(name));
+ const saved=poseBones.map(()=>new Quaternion()),delta=new Quaternion();
+ const pitch=new Vector3(1,0,0),roll=new Vector3(0,0,1);
+ const stances={
+  drive:[.39,.22,-.065],lift:[.11,-.17,.075],rush:[-.06,.19,-.046],
+  sweep:[.57,.02,.09],counter:[-.09,.46,.08],burst:[.28,.29,-.088]
+ };
+ const render=(fighter,name,t,angle,width,height,cx,cy,span)=>{
+  if(disposed||(!software&&renderer.getContext().isContextLost()))return false;
+  const id=[fighter,name,t,angle,width,height,cx,cy,span].join(':');
   if(last===id)return true;
-  if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
+  if(!last||canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
+  outfits.select(fighter);
   const action=actions.get(name)||actions.get('idle');
   if(prior!==action){prior?.stop();action.reset().play();prior=action}
   action.paused=true;action.time=Math.min(.99999,t)*action.getClip().duration;
@@ -93,18 +111,38 @@ export async function loadKong(){
   scene.rotation.y=angle;
   const x=span*.5*width/height;
   camera.left=cx-x;camera.right=cx+x;camera.top=cy+span*.5;camera.bottom=cy-span*.5;
-  camera.updateProjectionMatrix();renderer.render(stage,camera);last=id;return true
+  camera.updateProjectionMatrix();
+  const stance=name==='idle'&&stances[fighters[fighter].tech];
+  if(stance)for(let i=0;i<3;i++){
+   const q=poseBones[i].quaternion;
+   saved[i].copy(q);
+   const adjust=i===2||span!==1.32?1:.38;
+   q.premultiply(delta.setFromAxisAngle(i===2?roll:pitch,stance[i]*adjust))
+  }
+  renderer.render(stage,camera);
+  if(stance)for(let i=0;i<3;i++)poseBones[i].quaternion.copy(saved[i]);
+  last=id;return true
  };
  return {
-  portrait(ctx,w,h,angle,zoom,t){
+  cast:true,software,
+  portrait(ctx,w,h,angle,zoom,t,fighter=0){
    edge.visible=!zoom;
-   const factor=Math.min(1,880/Math.max(w,h));
-   const span=zoom?Math.max(.35,.34*h/w):Math.max(1.19,.73*h/w);
-   if(!render('idle',Math.floor(t*24)%40/40,angle,Math.round(w*factor),Math.round(h*factor),0,zoom?.808:.425,span))return false;
+   const factor=Math.min(1,(software?512:880)/Math.max(w,h));
+   const span=zoom?Math.max(.354,.331*h/w):Math.max(1.19,.73*h/w);
+   if(!render(fighter,'idle',Math.floor(t*16)%28/28,angle,Math.round(w*factor),Math.round(h*factor),0,zoom?.826+(styles[fighter].tall-1)*.48:.441,span))return false;
+   ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);return true
+  },
+  demo(ctx,w,h,angle,fighter,t){
+   edge.visible=true;
+   const factor=Math.min(1,(software?480:720)/Math.max(w,h));
+   const name=signatures[fighters[fighter].tech],sweep=Math.sin(Math.PI*t)**2;
+   const facing=angle+Math.atan2(Math.sin(1.15-angle),Math.cos(1.15-angle))*sweep;
+   const time=Math.min(1,Math.max(0,(t-.07)/.86));
+   if(!render(fighter,name,time,facing,Math.round(w*factor),Math.round(h*factor),.085*sweep,.45,Math.max(1.24,1.14*h/w)))return false;
    ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);return true
   },
   fight(ctx,a,X,Y,scale,t,spec,low){
-   edge.visible=true;
+   low=low||software;edge.visible=true;
    const name=a.move||(a.stun>0&&!a.block||a.fall?'hit':a.y>0?'jump':a.crouch?(a.block?'lowguard':'crouch'):a.block?'guard':a.walk?'walk':'idle');
    let time=0;
    if(a.move&&spec){
@@ -112,26 +150,44 @@ export async function loadKong(){
     time=dt<0?.45*a.elapsed/impact:dt<.04?.45+dt*1.25:.5+.5*(dt-.04)/(duration-impact-.04)
    }else if(name==='walk')time=(t/.56%1)*(a.walk<0?-1:1)+1;
    else if(name==='idle')time=t/1.63%1;
-   const quantize=a.move?25:low?10:20;
+   const quantize=a.move?(low?12:24):name==='idle'?(low?6:10):low?9:18;
    time=Math.round((name==='walk'?time%1:time)*quantize)/quantize;
-   const height=low?256:Math.min(640,Math.max(320,Math.ceil(scale*3.6/64)*64));
-   if(!render(name,time,1.24,height*1.25,height,.03,.50,1.32))return false;
+   const height=low?256:Math.min(512,Math.max(320,Math.ceil(scale*3.4/64)*64));
+   const clip=name==='special'?signatures[a.data.tech]:name;
+   const cacheKey=[a.data.id,clip,time,height].join('/');
+   let draw=frames.get(cacheKey);
+   if(!draw){
+    if(!render(a.data.id,clip,time,1.03,height*1.25,height,.03,.50,1.32))return false;
+    draw=canvas;
+    if(!a.move){
+     const area=canvas.width*canvas.height,limit=low?1600000:4800000;
+     let recycled;
+     while(pixels+area>limit&&frames.size){
+      const first=frames.keys().next().value;
+      recycled=frames.get(first);frames.delete(first);pixels-=recycled.width*recycled.height
+     }
+     draw=recycled||document.createElement('canvas');
+     draw.width=canvas.width;draw.height=canvas.height;
+     draw.getContext('2d').drawImage(canvas,0,0);
+     frames.set(cacheKey,draw);pixels+=area
+    }
+   }else{frames.delete(cacheKey);frames.set(cacheKey,draw)}
    const unit=scale*2.35;
    ctx.save();ctx.translate(X,Y);ctx.scale(a.face,1);
    if(a.fall){ctx.translate(0,-unit*.112*a.fall);ctx.rotate(-1.49*a.fall)}
    if(a.entry>0)ctx.translate(-a.entry*a.entry*scale*1.92,0);
-   ctx.drawImage(canvas,-.795*unit,-1.16*unit,1.65*unit,1.32*unit);
+   ctx.drawImage(draw,-.795*unit,-1.16*unit,1.65*unit,1.32*unit);
    ctx.restore();return true
   },
   dispose(){
    if(disposed)return;
-   disposed=true;mixer.stopAllAction();mixer.uncacheRoot(scene);
-   edge.removeFromParent();contour.dispose();
+   disposed=true;frames.clear();mixer.stopAllAction();mixer.uncacheRoot(scene);
+   outfits.dispose();edge.removeFromParent();contour.dispose();
    scene.traverse(o=>{
     o.skeleton?.dispose();o.geometry?.dispose();
     if(o.material){for(const tex of Object.values(o.material))if(tex?.isTexture){tex.image?.close?.();tex.dispose()}o.material.dispose()}
    });
-   renderer.dispose();renderer.forceContextLoss()
+   renderer.dispose();renderer.forceContextLoss?.()
   }
  }
 }

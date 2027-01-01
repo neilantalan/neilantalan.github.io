@@ -1,17 +1,22 @@
-# Bardagulan Royale · 0.10.0
+# Bardagulan Royale · 0.11.0
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
 Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban. Filter by crew or newcomers, swap sides or shuffle. All six arrivals are also available for practice, ladder and tag battles.
 
-### Tripo 3D
-[Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.10.0#kiko) has a native 3D skin in this noncommercial prototype. His original mesh and textures were generated with Tripo Studio H2.5. The mobile version has 26,500 triangles, a 17-joint skeleton and 20 animation clips. See the [Tripo Studio plan guide](https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits) before distributing the asset or monetizing the game. This release treats the free output as noncommercial.
+### 3D roster
 
-Tap **360°** to rotate him, or tap **Take Two** for the move preview. Combat stays on the same side-view plane. Low quality on load and devices without WebGL 2 use 142 matching animation frames and 16 turntable angles rendered from the same skeleton. The 2D rig remains available during loading or if an asset fails. The other 43 fighters use the 2D rigs.
+[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.11.0&view=3d#punch)
+
+Tap **3D · 360°** on a fighter card, then drag to turn the model. Switch between **Portrait** and **Full body**. Tap the **Viral** move to watch a full-body attack. The arrows browse all 44 fighters. **Use Fighter** returns to selection with that character ready to play.
+
+The 44 fictional characters share the original Kong TKO body generated in Tripo Studio H2.5. The mobile GLB has a 17-joint skeleton and 20 animation clips. The renderer replaces its head at runtime with a new mesh for each roster key. Two original face texture sheets supply 44 mapped faces. The kit includes different builds, hairstyles, eyewear, headsets, hats, earrings, collars, layered clothing patterns and six fighting stances. These are original character designs. This noncommercial prototype uses the free Tripo output. Check the [Tripo Studio plan guide](https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits) before distributing the asset or monetizing the game.
+
+Combat stays on the side-view plane. WebGL 2 and the software renderer use the same 3D geometry and animation clips. Software mode uses lower-resolution frames and simplified lighting and materials. A small frame cache covers common poses and the game keeps up to six heads ready for quick swaps. While loading or if the shared assets fail, the game can use the original 2D fighters and Kong's earlier sprite sheet.
 
 The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Custom preview files do not replace the bundled skin.
 
-To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. To rebuild, install three@0.188.0 and esbuild and run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
+To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. Head construction and fabric shaders are in tools/cast.js, and tools/software.js draws the same poses without a GPU. To rebuild from this directory, install three@0.188.0 and esbuild, run `node tools/check-cast.mjs` to verify the 44 meshes and their texture coordinates, then run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
 
 Choose from **44 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
 
@@ -22,7 +27,7 @@ Choose from **44 illustrated parody fighters in seven crews**. Use **All crews �
 - **Ladder** takes you through five different rivals, rotating the arena each time. Retry a defeat or finish all five to earn Champion.
 - **Practice** gives you an unlimited clock, a full Viral meter and a training partner who resets after a knockout. Pause to return to fighter selection. Practice never affects your record.
 
-The Filipino arenas include two illustrated stages, Quiapo Nights and Plaza Fiesta, and two modeled environments, Barangay Court and Takipsilim Camp. All matches use side-view 2D characters drawn on Canvas. The 360° viewer remains available in fighter selection. A live 32-player battle royale is still planned. The local tag mode gives one player control over a two-fighter team against the CPU.
+The Filipino arenas include two illustrated stages, Quiapo Nights and Plaza Fiesta, and two modeled environments, Barangay Court and Takipsilim Camp. Matches combine animated 3D fighters with 2D hit detection and touch controls. The 360° viewer remains available in fighter selection. A live 32-player battle royale is still planned. The local tag mode gives one player control over a two-fighter team against the CPU.
 
 ## 2D combat and controller
 
@@ -74,8 +79,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.10.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.10.0
+docker build -t bardagulan:0.11.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.11.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
@@ -86,7 +91,7 @@ For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Cadd
 
 Run the server tests and syntax checks before release. The game-specific Actions recipe verifies the engine, release assets, rooms, Docker build and container probes. Pages publishing is independent of that check. To require a passing check before release, merge through a protected pull request.
 
-For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches fifteen allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
+For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches seventeen allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
 
 ## Operational boundaries
 

@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: rooms
-          image: bardagulan:0.10.0
+          image: bardagulan:0.11.0
           imagePullPolicy: IfNotPresent
           ports:
             - { containerPort: 8080, name: http }

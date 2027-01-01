@@ -1,4 +1,4 @@
-// Bardagulan Royale engine 0.10.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.11.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
