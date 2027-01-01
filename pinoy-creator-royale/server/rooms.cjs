@@ -5,7 +5,7 @@ const {randomBytes,randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const {WebSocketServer}=require('ws');
 const {FIGHTERS,Combat}=require('../combat.js');
-const BUILD='0.9.0', route='/api/v1/arena';
+const BUILD='0.10.0', route='/api/v1/arena';
 const order=['jab','kick','heavy','special','trash'];
 const waitLimit=90_000;
 function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}={}){
@@ -16,7 +16,7 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
  const report=(event,room)=>log(JSON.stringify({ts:new Date().toISOString(),event,trace:room?.trace,rooms:rooms.size}));
  const ws=new WebSocketServer({noServer:true,maxPayload:512,perMessageDeflate:false,clientTracking:true});
  const staticFiles=new Map();
- for(const [file,type] of Object.entries({'quiapo.webp':'image/webp','plaza.webp':'image/webp','kooltos.webp':'image/webp','adventure.webp':'image/webp','guests.webp':'image/webp','glb-viewer.js':'text/javascript','stars.webp':'image/webp','studio.webp':'image/webp','index.html':'text/html; charset=utf-8','combat.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png','manifest.webmanifest':'application/manifest+json'})){
+ for(const [file,type] of Object.entries({'quiapo.webp':'image/webp','plaza.webp':'image/webp','kooltos.webp':'image/webp','adventure.webp':'image/webp','guests.webp':'image/webp','kong-poses.webp':'image/webp','kong-tko.glb':'model/gltf-binary','glb-viewer.js':'text/javascript','stars.webp':'image/webp','studio.webp':'image/webp','index.html':'text/html; charset=utf-8','combat.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png','manifest.webmanifest':'application/manifest+json'})){
   let body=fs.readFileSync(path.join(root,file));
   if(file==='index.html')body=Buffer.from(body.toString().replace('data-rooms="off"','data-rooms="on"'));
   staticFiles.set('/'+file,{body,type});

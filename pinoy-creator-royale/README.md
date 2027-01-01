@@ -1,11 +1,15 @@
-# Bardagulan Royale · 0.9.0
+# Bardagulan Royale · 0.10.0
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
 Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban. Filter by crew or newcomers, swap sides or shuffle. All six arrivals are also available for practice, ladder and tag battles.
 
 ### Tripo 3D
-The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Matches use animated 2D rigs. No generated Tripo models are bundled.
+[Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.10.0#kiko) has a native 3D skin in this noncommercial prototype. His original mesh and textures were generated with Tripo Studio H2.5. The mobile version has 26,500 triangles, a 17-joint skeleton and 20 animation clips. See the [Tripo Studio plan guide](https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits) before distributing the asset or monetizing the game. This release treats the free output as noncommercial.
+
+Tap **360°** to rotate him, or tap **Take Two** for the move preview. Combat stays on the same side-view plane. Low quality on load and devices without WebGL 2 use 142 matching animation frames and 16 turntable angles rendered from the same skeleton. The 2D rig remains available during loading or if an asset fails. The other 43 fighters use the 2D rigs.
+
+The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Custom preview files do not replace the bundled skin.
 
 To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. To rebuild, install three@0.188.0 and esbuild and run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
 
@@ -13,7 +17,7 @@ Choose from **44 illustrated parody fighters in seven crews**. Use **All crews �
 
 ## Play modes
 
-- **Versus** pits you against a CPU rival. Choose a rival or leave it on Random.
+- **Single 1v1** pits you against a CPU rival. Choose a rival or leave it on Random.
 - **Tag Team** opens a four-fighter lineup. Tap the names to change any slot. Shuffle keeps your lead. Tap **Laban!** to start a 99-second fight. Tag while free to move, then wait six seconds before tagging again. Each fighter keeps their own health and Viral meter. A knockout brings in a surviving partner automatically. Defeat both rivals or finish with the higher percentage of combined team health.
 - **Ladder** takes you through five different rivals, rotating the arena each time. Retry a defeat or finish all five to earn Champion.
 - **Practice** gives you an unlimited clock, a full Viral meter and a training partner who resets after a knockout. Pause to return to fighter selection. Practice never affects your record.
@@ -70,8 +74,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.9.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.9.0
+docker build -t bardagulan:0.10.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.10.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
@@ -82,7 +86,7 @@ For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Cadd
 
 Run the server tests and syntax checks before release. The game-specific Actions recipe verifies the engine, release assets, rooms, Docker build and container probes. Pages publishing is independent of that check. To require a passing check before release, merge through a protected pull request.
 
-For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches thirteen allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
+For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches fifteen allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
 
 ## Operational boundaries
 

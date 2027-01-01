@@ -126,7 +126,7 @@ test('parody names preserve fighter keys and existing duel slots',()=>{
  const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev velo buro dudut rich issa beth'.split(' ');
  assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
  assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
- for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   assert.ok(file('sw.js').includes(f));
   assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
  }
@@ -147,7 +147,7 @@ test('tag swaps keep state, reject duplicates, respect cooldown and replace knoc
 
 test('artwork is served intact from the release image',async t=>{
  const {origin}=await fixture(t);
- for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kong-poses.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   const response=await fetch(origin+'/'+f);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('content-type'),'image/webp');
@@ -240,4 +240,42 @@ test('private duel broadcasts controller motions and rejects invalid paths',{tim
 test('single roster and corrected fighter profiles',()=>{
  assert.deepEqual(FIGHTERS.filter(f=>f.newcomer).map(f=>f.key),['velo','buro','dudut','rich','issa','beth']);
  for(const key of ['lino','mina','tala','vera'])assert.equal(FIGHTERS.find(f=>f.key===key).gender,key==='lino'?'woman':'man');
+});
+
+test('Kong skin contains every combat clip and loads with the offline game', async t=>{
+ const {origin}=await fixture(t);
+ const name='kong-tko.glb';
+ const res=await fetch(origin+'/'+name);
+ assert.equal(res.status,200);
+ assert.equal(res.headers.get('content-type'),'model/gltf-binary');
+ const b=Buffer.from(await res.arrayBuffer());
+ assert.equal(b.readUInt32LE(0),0x46546c67);
+ assert.equal(b.readUInt32LE(8),b.length);
+ assert.equal(b.readUInt32LE(4),2);
+ const g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());
+ assert.equal(g.scenes[0].extras.bardagulan,FIGHTERS[0].key);
+ assert.equal(g.skins[0].joints.length,17);
+ assert(g.images.every(i=>i.uri===undefined&&g.bufferViews[i.bufferView]));
+ const anims=new Set(g.animations.map(a=>a.name));
+ for(const clip of ['idle','walk','crouch','jump','hit','guard','lowguard',...Object.keys(require('../combat.js').MOVES)]){
+  assert(anims.has(clip),clip)
+ }
+ assert(file('sw.js').includes(name)&&file('Dockerfile').includes(name));
+ assert(g.accessors[g.meshes[0].primitives[0].indices].count<=90000)
+});
+
+test('the low graphics atlas fits every sequence and turntable angle',()=>{
+ const img=read(path.join(__dirname,'..','kong-poses.webp'));
+ assert.equal(img.toString('ascii',12,16),'VP8X');
+ const columns=(img.readUIntLE(24,3)+1)/320;
+ const rows=(img.readUIntLE(27,3)+1)/256;
+ const poses=JSON.parse(file('index.html').match(/const poseMap=(\{.*?\});/)[1]);
+ let offset=0;
+ for(const [first,length] of Object.values(poses)){
+  assert.equal(first,offset);offset+=length
+ }
+ assert.equal(columns,10);
+ assert.equal(offset,142);
+ assert(rows*columns>=offset+16);
+ assert(file('sw.js').includes('kong-poses.webp'));
 });

@@ -455,13 +455,14 @@ option,optgroup{background:#222a43;color:white}
 }
 
 #customModel{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:2}#tripoButton{position:absolute;z-index:4;right:10px;top:10px;font-weight:800;background:#131732e0;color:#8ef5ff;border-radius:6px;border:1px solid #8ef5ff55;padding:8px;font-size:11px}#tripoStatus{position:absolute;left:4%;right:4%;top:34%;background:#12152ef5;z-index:5;padding:15px;color:white}
-</style></head><body data-build="0.9.0" data-rooms="off">
+.threeDBadge{position:absolute;right:0;top:0;z-index:3;background:#13132dee;color:#70f6f9;border-radius:0 0 0 7px;font-size:clamp(10px,1.25vw,14px);font-weight:950;letter-spacing:.03em;padding:4px 7px}
+</style></head><body data-build="0.10.0" data-rooms="off">
 <canvas id="world"></canvas>
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.9</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.10</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -589,7 +590,7 @@ option,optgroup{background:#222a43;color:white}
  <button id="roomsBtn" class="play" hidden>PRIVATE DUEL</button>
  <button id="resume" class="play">DONE</button>
  <button id="exitMatch" class="plain" hidden>Fighter select</button>
- <footer>v0.9.0 · Last 50 solo rounds on this device</footer>
+ <footer>v0.10.0 · Last 50 solo rounds on this device</footer>
 </dialog>
 <dialog id="lobby" aria-labelledby="roomTitle">
  <div class="guide-head"><h2 id="roomTitle">Private duel</h2><button id="closeRoom" aria-label="Leave room">×</button></div>
@@ -1346,6 +1347,10 @@ function tone(c,k){
  return toneCache.get(id)
 }
 function drawSprite(g,a,X,Y,scale,t){
+ if(a.data.key==='kiko'){
+  getKong();
+  if(drawKong('fight',g,a,X,Y,scale,t,a.move==='special'?a.data.finisher:MOVES[a.move],prefs.quality==='low'))return
+ }
  const d=a.data,s=STYLES[d.id],ink='#101024',accent=s.accent,cloth=d.color,skin=s.skin,hair=s.hair,hat=s.hairdo,gear=s.gear,fit=s.fit;
  const light=tone(cloth,.35),deep=tone(cloth,-.5),skinShade=tone(skin,-.32),pale=tone(skin,.37);
  const compact=d.gender==='woman',phase=t*(10.7+d.speed*.58),swing=a.walk?Math.sin(phase)*a.walk:0;
@@ -1828,6 +1833,63 @@ guide.addEventListener('click',e=>{
 
 const profile=$('profile'),studio=$('studio'),lens=studio.getContext('2d');
 let fileID=0,yaw=.32,drag=null,closeup=false,fileFrame=-100;
+// Lazy-load the one native 3D fighter. Art and input remain available during load.
+// Sprite frames rendered from the exact same skeleton. No GPU context required.
+const poseMap={"idle":[0,10],"walk":[10,10],"guard":[20,1],"lowguard":[21,1],"hit":[22,1],"crouch":[23,1],"jump":[24,1],"jab":[25,9],"kick":[34,9],"heavy":[43,9],"lowjab":[52,9],"sweep":[61,9],"airjab":[70,9],"airkick":[79,9],"burst":[88,9],"rising":[97,9],"spin":[106,9],"ender":[115,9],"trash":[124,9],"special":[133,9]};
+function loadLiteKong(){
+ const img=new Image();
+ img.src='./kong-poses.webp';
+ return img.decode().then(()=>{
+  if(img.naturalWidth!==3200||img.naturalHeight!==4096)throw Error('Missing frames');
+  const paint=(ctx,n,x,y,w,h)=>ctx.drawImage(img,n%10*320,Math.floor(n/10)*256,320,256,x,y,w,h);
+  return {
+   portrait(ctx,w,h,angle,zoom){
+    const n=142+(Math.round((angle-.32)*8/Math.PI)%16+16)%16;
+    const unit=Math.min(h,w*1.45)*(zoom?2.7:1);
+    ctx.clearRect(0,0,w,h);
+    paint(ctx,n,w*.5-unit*.625,h*.5-unit*(zoom?.185:.5),unit*1.25,unit);
+    return true
+   },
+   fight(ctx,a,X,Y,scale,t,spec){
+    const key=a.move||(a.stun>0&&!a.block||a.fall?'hit':a.y>0?'jump':a.crouch?(a.block?'lowguard':'crouch'):a.block?'guard':a.walk?'walk':'idle');
+    const [start,count]=poseMap[key]||poseMap.idle;
+    let index=0;
+    if(a.move&&spec){
+     const dt=a.elapsed-spec.impact;
+     index=dt<=0?Math.round(4*a.elapsed/spec.impact):4+Math.round(4*Math.max(0,dt-.045)/(spec.duration-spec.impact-.045));
+    }else if(count>1){
+     index=Math.floor((t/(a.walk?.56:1.63)%1)*count);
+     if(a.walk<0)index=count-1-index
+    }
+    const unit=scale*2.35;
+    ctx.save();ctx.translate(X,Y);ctx.scale(a.face,1);
+    if(a.fall){ctx.translate(0,-unit*.112*a.fall);ctx.rotate(-1.49*a.fall)}
+    if(a.entry>0)ctx.translate(-a.entry*a.entry*scale*1.92,0);
+    paint(ctx,start+clamp(index,0,count-1),-.795*unit,-1.16*unit,1.65*unit,1.32*unit);
+    ctx.restore();return true
+   },
+   dispose(){img.removeAttribute('src')}
+  }
+ })
+}
+
+let kong=null,kongLoading=null;
+function attachKong(model){
+ kong=model;fileFrame=-100;
+ if(selected===0)$('inspect').lastChild.textContent='3D · 360°';
+ if(fileID===0&&profile.open)$('studioRole').textContent='Tripo 3D · Vlog captain · 105 HP'
+}
+function getKong(){
+ if(kongLoading)return;
+ const load=screen3D&&prefs.quality!=='low'?
+  import('./glb-viewer.js').then(m=>m.loadKong()).catch(loadLiteKong):loadLiteKong();
+ kongLoading=load.then(attachKong).catch(()=>{kong=null})
+}
+function drawKong(method,...args){
+ if(!kong)return false;
+ try{if(kong[method](...args))return true}catch{}
+ kong.dispose();kong=null;kongLoading=loadLiteKong().then(attachKong).catch(()=>{});return false
+}
 // Local Tripo previews. Files never leave this tab.
 let localModel=null,loadGeneration=0;
 const imports=new Map();
@@ -1867,10 +1929,11 @@ profile.addEventListener('close',releaseGLB);
 
 function showFile(i){
  fileID=(i+FIGHTERS.length)%FIGHTERS.length;yaw=.32;drag=null;fileFrame=-100;
+ if(fileID===0)getKong();
  const f=FIGHTERS[fileID];displayGLB(imports.get(f.key));
  profile.style.setProperty('--suit',f.color);
  $('studioIndex').textContent=String(fileID+1).padStart(2,'0')+' / '+FIGHTERS.length+'   ·   '+f.crew;
- $('studioTitle').textContent=f.name;$('studioRole').textContent=f.role+'  ·  '+f.hp+' HP';
+ $('studioTitle').textContent=f.name;$('studioRole').textContent=(fileID===0&&kong?'Tripo 3D · ':'')+f.role+'  ·  '+f.hp+' HP';
  $('story').textContent=art[fileID].story;$('studioMove').textContent=f.special+' · '+f.style;
  $('studioQuote').textContent=f.banat;
  profile.scrollTop=0
@@ -1904,6 +1967,7 @@ function drawStudio(now){
  if(!w||!h)return;
  fileFrame=now;if(localModel){localModel.draw(w,h,yaw,closeup);return}
  if(studio.width!==w||studio.height!==h){studio.width=w;studio.height=h}
+ if(fileID===0&&drawKong('portrait',lens,w,h,yaw,closeup,prefs.soft?0:clock))return;
  const d=FIGHTERS[fileID],st=STYLES[fileID],y=(closeup?2.045:1.26)*st.tall;
  const r=new Render(lens,w,h,[0,y,5],[0,y,0]);
  r.focal=closeup?Math.min(h*3.55/st.tall,w*3.48):Math.min(h*1.49/st.tall,w*3.07);
@@ -2046,7 +2110,7 @@ function drawSoloGrid(){
   b.append(name);singleGrid.append(b);
   b.onclick=()=>{
    if(matchup[1-slot]===f.id)matchup.reverse();else matchup[slot]=f.id;
-   if(slot===0)slot=1;
+   if(f.id===0)getKong();if(slot===0)slot=1;
    drawDuel()
   }
  }
@@ -2084,6 +2148,7 @@ function setupRound(rematch){
  const tag=playType==='tag',practice=playType==='practice';
  const cpu=tag?teamIDs[2]:playType==='ladder'?ladder[leg]:rematch?sim.actors[1].data.id:rival>=0&&(remote||rival!==selected)?rival:randomExcept([selected]);
  sim=tag?new TagCombat():new Combat();
+ if(cpu===0||selected===0||tag&&teamIDs.includes(0))getKong();
  sim.reset([FIGHTERS[selected],FIGHTERS[cpu]],[[-2,0],[2,0]],tag?[FIGHTERS[teamIDs[1]],FIGHTERS[teamIDs[3]]]:undefined);
  if(practice)sim.actors[0].meter=100;
  if(playType==='ladder')currentMap=(arena+leg)%ARENAS.length;
@@ -2160,6 +2225,8 @@ function drawHero(now){
  drawSprite(heroCtx,{data:d,id:d.id,x:0,y:0,face:1,walk:0,hp:d.hp,move:active?'special':null,elapsed:phase*d.finisher.duration},mobile?w*.21:w*.43,mobile?h*.94:h*.69,unit,clock)
 }
 function drawChoices(){
+ if(selected===0)getKong();
+ $('inspect').lastChild.textContent=selected===0&&kong?'3D · 360°':'360°';
  const d=FIGHTERS[selected],all=FIGHTERS.filter(c=>c.group===d.group),sheet=Math.floor(all.indexOf(d)/6);
  const members=all.slice(6*sheet,6*sheet+6);
  $('flip').hidden=all.length<=6;$('flip').textContent=(sheet+1)+' / 2  ›';
@@ -2186,7 +2253,11 @@ function drawChoices(){
   b.setAttribute('aria-pressed',String(f.id===selected));b.className='card'+(f.id===selected?' active':'');
   b.setAttribute('aria-label',f.name+', '+f.role);b.style.setProperty('--coat',f.color);
   if(f.id===selected)flag.textContent='P1';
-  roster.append(b);b.append(makePortrait(f,b),name,flag);b.onclick=e=>{if(selected===f.id)return;pick(f.id);if(!e.detail)roster.querySelector('.active').focus()};
+  roster.append(b);b.append(makePortrait(f,b),name,flag);
+  if(f.key==='kiko'){
+   const label=document.createElement('small');label.className='threeDBadge';label.textContent='3D';b.append(label)
+  }
+  b.onclick=e=>{if(selected===f.id)return;pick(f.id);if(!e.detail)roster.querySelector('.active').focus()};
 
  }
  for(const el of roster.querySelectorAll('strong')){
