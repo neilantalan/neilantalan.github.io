@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><title>Bardagulan Royale</title><meta name="application-name" content="Bardagulan Royale"><meta property="og:title" content="Bardagulan Royale"><meta name="description" content="Play 2D arcade fights with 38 illustrated parody fighters including The Kooltos. Team up in 2v2, climb a five-match ladder or face a CPU rival in four Filipino arenas.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#111a25"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><title>Bardagulan Royale</title><meta name="application-name" content="Bardagulan Royale"><meta property="og:title" content="Bardagulan Royale"><meta name="description" content="Play 2D arcade fights with 44 illustrated parody fighters including The Kooltos. Team up in 2v2, climb a five-match ladder or face a CPU rival in four Filipino arenas.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101320;color:#fff6df;font-family:system-ui,Arial,sans-serif;user-select:none}
 button,select{color:inherit;cursor:pointer;font:inherit;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #64ecff;outline-offset:-3px}
@@ -395,13 +395,73 @@ option,optgroup{background:#222a43;color:white}
  #settingsPanel.paused label{order:-2}
  #settingsPanel.paused .runStats{margin-top:4px}
 }
-</style></head><body data-build="0.8.0" data-rooms="off">
+#single{width:min(98vw,1050px);height:min(98dvh,890px);max-height:99dvh;max-width:99vw;padding:clamp(10px,2vw,22px);border:1px solid #505475;border-radius:14px;background:linear-gradient(140deg,#252640,#0c1022 55%,#1b182e);color:#fff9ee;margin:auto;overflow:hidden}
+#single[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:clamp(6px,1.3vh,14px)}
+#single::backdrop{background:#06071af2}
+#single header,#single footer,.soloOptions,#duelStrip{display:flex;align-items:center;gap:10px}
+#single h2{margin:0;font:italic 1000 clamp(18px,3vh,30px) system-ui;color:#ffcf42;letter-spacing:-.05em;white-space:nowrap}
+#single h2 em{font-size:.7em;color:#0a162b;background:#57edf8;display:inline-block;padding:2px 7px;transform:skew(-8deg)}
+#soloArena{font-size:clamp(10px,1.6vh,15px);color:#dddced;text-align:right;margin-left:auto}
+#soloClose{width:34px;height:34px;flex:none;border-radius:50%;background:#373854;font-size:23px}
+#duelStrip{position:relative;gap:4%;--d:clamp(65px,13vh,137px)}
+#duelStrip button{padding:0;background:#182240;text-align:left;border:2px solid #ffffff30;border-radius:8px;display:flex;align-items:center;gap:10px;overflow:hidden;min-width:0;flex:1;--side:#49edff}
+#duelStrip #chooseRival{--side:#ff657d;flex-direction:row-reverse;text-align:right;background:#311b32}
+#duelStrip button[aria-pressed=true]{border-color:var(--side);box-shadow:inset 0 0 20px #ffffff13}
+.duelFace canvas{height:var(--d);display:block;aspect-ratio:1}
+#duelStrip button>span:last-child{min-width:0;padding-right:10px}
+#duelStrip #chooseRival>span:last-child{padding:0 0 0 10px}
+#duelStrip b,#duelStrip small,#duelStrip i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#duelStrip b{font-size:clamp(14px,2.7vh,28px);font-style:italic;letter-spacing:-.04em;text-transform:uppercase;font-weight:1000}
+#duelStrip i{font-size:clamp(11px,1.6vh,15px);color:#dddbea;font-style:normal}
+#duelStrip small,#pickPrompt{color:var(--side,#59edff);font-weight:900;letter-spacing:.03em;font-size:clamp(11px,1.8vh,16px)}
+#duelStrip strong{position:absolute;top:50%;left:50%;transform:translate(-54%,-50%) skew(-8deg) rotate(-8deg);font-size:clamp(22px,5vh,54px);color:#ffcd34;text-shadow:2px 3px #dc344b;font-weight:1000;pointer-events:none;paint-order:stroke fill;-webkit-text-stroke:5px #10122a}
+.soloOptions button,.soloOptions select,#soloSwap{background:#2f3754;color:white;font-weight:750;border:1px solid #54597a;border-radius:5px;padding:7px 10px;font-size:clamp(12px,1.7vh,15px);height:clamp(34px,5vh,46px)}
+#soloCrew{margin-left:auto;min-width:0;max-width:42%}
+#soloGrid{display:grid;grid-auto-rows:clamp(94px,12vw,130px);grid-template-columns:repeat(auto-fill,minmax(clamp(94px,10.3vw,123px),1fr));align-content:start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;gap:7px;padding:3px 5px 7px 2px;scrollbar-color:#566383 #13162a}
+#soloGrid button{position:relative;overflow:hidden;width:100%;height:100%;border-radius:6px;padding:0;border:2px solid #ffffff32;background:var(--paint);touch-action:pan-y;min-width:0}
+#soloGrid button[data-pick="P1"]{border-color:#4bf0ff}
+#soloGrid button[data-pick="CPU"]{border-color:#ff617d}
+#soloGrid canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#soloGrid b{position:absolute;bottom:0;left:0;right:0;padding:15% 1px 4px;background:linear-gradient(transparent,#08091cc9 48%,#070a1cf7);font-size:clamp(10px,1.4vw,13px);letter-spacing:-.025em;line-height:1.06;text-shadow:0 1px 2px black}
+#soloGrid button[data-pick]:after{content:attr(data-pick);position:absolute;left:0;top:0;border-bottom-right-radius:4px;background:#47edff;color:#131027;padding:3px 5px;font-size:10px;font-weight:950}
+#soloGrid button[data-pick="CPU"]:after{background:#ff667d}
+#soloGrid button[data-pick="NEW"]:after{background:#ffcd35}
+#soloSwap,#soloStart{margin:0 0 4px;flex:1;height:clamp(38px,6vh,56px);padding:4px;font-size:clamp(14px,2.5vh,20px)}
+#soloStart{flex:2.3}
+@media(max-height:535px) and (orientation:landscape){
+ #single[open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;grid-template-columns:33% minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 13px;padding:8px 12px;border:0;border-radius:0}
+ #single header{grid-area:1/1;gap:4px}
+ #single h2{font-size:16px}#single h2 em{display:none}#soloClose{height:29px;width:29px}
+ #duelStrip{grid-area:2/1;flex-direction:column;gap:9px;min-height:0}
+ #duelStrip button{width:100%;gap:6px}#duelStrip b{font-size:clamp(11px,1.8vw,18px)}
+ #duelStrip small{font-size:10px}#duelStrip i{font-size:10px}
+ .duelFace{width:42%;height:100%;flex:none}.duelFace canvas{width:100%;height:100%;object-fit:cover}
+ .soloOptions{grid-area:1/2}
+ #soloGrid{grid-area:2/2/4/3;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #single footer{grid-area:3/1;gap:6px}
+ #soloSwap{font-size:11px}#soloStart{flex:1.55}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #duelStrip{gap:6%}
+ #duelStrip button,#duelStrip #chooseRival{display:block;text-align:center}
+ #duelStrip button>span:last-child,#duelStrip #chooseRival>span:last-child{padding:3px 1px 5px;display:block}
+ .duelFace canvas{width:100%;object-fit:cover;object-position:50% 35%;height:min(16vh,36vw)}
+ #duelStrip b{font-size:3.4vw}#duelStrip i{font-size:2.9vw}#duelStrip small{font-size:10px}#duelStrip strong{font-size:7vw;top:36%}
+ .soloOptions{gap:5px}#pickPrompt{font-size:11px;letter-spacing:-.025em}#soloCrew{width:36%;padding:4px}
+ #soloShuffle{font-size:11px;padding:4px}
+ #soloGrid{grid-auto-rows:28vw;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #soloGrid b{font-size:clamp(10px,2.9vw,13px)}
+ #soloArena{max-width:36vw}
+}
+
+#customModel{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:2}#tripoButton{position:absolute;z-index:4;right:10px;top:10px;font-weight:800;background:#131732e0;color:#8ef5ff;border-radius:6px;border:1px solid #8ef5ff55;padding:8px;font-size:11px}#tripoStatus{position:absolute;left:4%;right:4%;top:34%;background:#12152ef5;z-index:5;padding:15px;color:white}
+</style></head><body data-build="0.9.0" data-rooms="off">
 <canvas id="world"></canvas>
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.8</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.9</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -426,16 +486,31 @@ option,optgroup{background:#222a43;color:white}
     </div>
     <div id="roster" role="group" aria-label="Crew members"></div>
     <div class="settings">
-     <label>Mode<select id="format"><option value="solo">Versus</option><option value="ladder">Ladder</option><option value="practice">Practice</option></select></label>
+     <label>Mode<select id="format"><option value="solo">Single</option><option value="ladder">Ladder</option><option value="practice">Practice</option></select></label>
      <label>Rival<select id="enemy"></select></label>
      <label>Arena<select id="arenaBtn"><option>Barangay Court</option><option>Takipsilim Camp</option><option selected>Quiapo Nights</option><option>Plaza Fiesta</option></select></label>
      <label>CPU<select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option></select></label>
     </div>
-    <div class="goRow"><button id="teamBtn">TAG TEAM <span>2v2</span></button><button class="play" id="fight">FIGHT NOW <b>»</b></button></div>
+    <div class="goRow"><button id="teamBtn">TAG TEAM <span>2v2</span></button><button class="play" id="fight">SINGLE 1v1 <b>»</b></button></div>
    </div>
   </div>
  </div>
 </section>
+<dialog id="single" aria-labelledby="singleTitle">
+ <header><h2 id="singleTitle">SINGLE <em>1 v 1</em></h2><span id="soloArena"></span><button id="soloClose" aria-label="Close single mode">×</button></header>
+ <div id="duelStrip">
+  <button id="chooseYou"><span class="duelFace"></span><span><small>YOU</small><b></b><i></i></span></button>
+  <strong>VS</strong>
+  <button id="chooseRival"><span class="duelFace"></span><span><small>CPU</small><b></b><i></i></span></button>
+ </div>
+ <div class="soloOptions">
+  <strong id="pickPrompt">Pick your fighter</strong>
+  <select id="soloCrew" aria-label="Filter fighters by crew"><option value="all">All 44 fighters</option><option value="new">New arrivals</option></select>
+  <button id="soloShuffle">Random</button>
+ </div>
+ <div id="soloGrid" role="group" aria-label="All solo fighters"></div>
+ <footer><button id="soloSwap">⇄ SWAP</button><button class="play" id="soloStart">LABAN! »</button></footer>
+</dialog>
 <dialog id="pairs" aria-labelledby="pairTitle">
  <header><span>2 V 2</span><h2 id="pairTitle">TAG TEAM</h2><button id="closePairs" aria-label="Cancel team selection">×</button></header>
  <div class="showdown"><div class="squad" id="blue"></div><strong>VS</strong><div class="squad" id="red"></div></div>
@@ -447,7 +522,7 @@ option,optgroup{background:#222a43;color:white}
  <div class="turntable">
   <canvas id="studio" tabindex="0" aria-label="Rotate your fighter by dragging or pressing the left and right arrows"></canvas>
   <button id="zoom" aria-pressed="false">Portrait</button>
-  <span class="dragHint">↔ &nbsp; DRAG TO ROTATE</span>
+  <input id="tripoInput" type="file" accept=".glb" hidden><button id="tripoButton">Load Tripo GLB</button><span id="tripoStatus" hidden role="status"></span><span class="dragHint">↔ &nbsp; DRAG TO ROTATE</span>
  </div>
  <section class="fileInfo">
   <div class="fileHead"><b id="studioIndex"></b><button id="closeStudio" aria-label="Close fighter profile" autofocus>×</button></div>
@@ -514,7 +589,7 @@ option,optgroup{background:#222a43;color:white}
  <button id="roomsBtn" class="play" hidden>PRIVATE DUEL</button>
  <button id="resume" class="play">DONE</button>
  <button id="exitMatch" class="plain" hidden>Fighter select</button>
- <footer>v0.8.0 · Last 50 solo rounds on this device</footer>
+ <footer>v0.9.0 · Last 50 solo rounds on this device</footer>
 </dialog>
 <dialog id="lobby" aria-labelledby="roomTitle">
  <div class="guide-head"><h2 id="roomTitle">Private duel</h2><button id="closeRoom" aria-label="Leave room">×</button></div>
@@ -651,6 +726,12 @@ function pose(a,t){
 }
 // All facial proportions, clothing and performer biographies describe the fictional cast.
 const designSheets={
+ velo:[.96,.71,.04,'smirk','stud','She grew up hosting street dance contests. Every beat of silence is a chance to strike.'],
+ buro:[1.12,.95,.06,'grin','notch','He learned to steady a loaded tray on a moving jeepney. Try knocking him off balance.'],
+ dudut:[1,.81,.04,'smirk','notch','He samples the sound of trains and turns the rhythm into a three-hit rush.'],
+ rich:[1.01,.82,.04,'flat','notch','He directs every sketch in one take. A missed punch is his cue to counter.'],
+ issa:[.97,.7,.03,'grin','freckle','She hid a sweeping kick inside a folk dance routine. The crowd still claps along.'],
+ beth:[1.03,.79,.04,'smirk','stud','She sews her own embroidered jackets. Her sons still ask her to teach them the family throw.'],
  jay:[1.08,.99,.046,'flat','plain','The club closes at midnight. He has one more set in him, and it starts with a shoulder check.'],
  jas:[1.01,.84,.048,'flat','plain','The red gumamela inspired the sleeve on his punching arm. His opening rush always draws a crowd.'],
  laj:[1.08,.91,.018,'grin','plain','He learned timing from a perya juggling act. He waits for the laugh before the final pop.'],
@@ -671,18 +752,18 @@ const designSheets={
  sketch: [.95,.77,.035,'flat','pin','He sketches entire scenes in the margins of his scripts. The final panel is always a surprise.'],
  bea:    [.97,.62,.028,'grin','stars','A thrift-store wardrobe gives her dozens of roles. She can change character before the next bell.'],
  ding:   [1.05,.93,.052,'flat','tape','Every broken prop in the studio ends up on his workbench. He tests the repairs himself.'],
- lino:   [.96,.74,.042,'smirk','notch','A writer who plans the ending first. He spots the set-up for an uppercut three beats early.'],
+ lino:   [.96,.74,.042,'smirk','notch','A writer who plans the ending first. She spots the set-up for an uppercut three beats early.'],
  scout:  [1,.73,.035,'flat','stripe','He marks mountain trails with pieces of his old scarf. His footwork comes from crossing wet rocks.'],
- mina:   [.94,.66,.035,'grin','freckle','She built a climbing wall behind the neighborhood store. Her first students were the local delivery riders.'],
+ mina:   [1.01,.82,.035,'grin','freckle','He built a climbing wall behind the neighborhood store. His first students were the local delivery riders.'],
  nico:   [1.06,.88,.019,'flat','tape','His river rescue tutorials started with one borrowed camera. A steady stance keeps him on his feet.'],
  meme:   [.97,.73,.028,'grin','bolt','He makes reaction clips on the last train home. A single raised eyebrow is enough to start a trend.'],
- tala:   [.96,.67,.025,'grin','stars','Her rule for every challenge is to try it herself first. She has the scuffed shoes to prove it.'],
+ tala:   [1.02,.84,.025,'grin','stars','His rule for every challenge is to try it himself first. He has the scuffed shoes to prove it.'],
  tobi:   [.97,.75,.019,'smirk','freckle','A prank editor who puts the real joke after the credits. Never turn away too soon.'],
  iron:   [1.05,.96,.051,'flat','stripe','He teaches lifting at a neighborhood gym built from spare parts. He counts every rep in Tagalog.'],
  chef:   [1.04,.87,.018,'grin','pin','The night market is his test kitchen. He practices flipping a wok with either hand.'],
  pixel:  [.94,.69,.043,'smirk','bolt','A speedrunner who learned to play on a borrowed phone. She turns a tiny opening into a sprint.'],
  tanso:  [1.01,.84,.036,'smirk','pin','A weekend coin dealer who trades stories with every sale. His brass monocle doubles as a magnifier.'],
- vera:   [1.04,.86,.059,'flat','tape','She runs a sunrise lifting club on the waterfront. Her cyan wraps were a gift from her first trainee.'],
+ vera:   [1.1,.96,.059,'flat','tape','He runs a sunrise lifting club on the waterfront. His cyan wraps were a gift from his first trainee.'],
  diva:   [.96,.65,.019,'grin','stars','She turned a neighborhood karaoke night into a traveling show. Her headset lights up on the big finish.'],
  alab:   [1.03,.88,.045,'smirk','notch','He runs a charcoal grill beside a basketball court. His signature spin started as a trick for turning skewers.'],
  riff:   [.98,.76,.043,'flat','plain','A musical comic who times his jokes to a metronome. He learned his fastest steps dodging microphone cables.'],
@@ -803,6 +884,7 @@ function fighter(r,a,t=0){
   }
   if(varsity){body(.17,1.6,.229,.156,.15,.057,accent);box(.17,1.6,.26,.055,.08,.018,ink)}
  }
+ if(doStyle==='bun')body(0,2.36,-.234,.35,.31,.34,hair,true);
  if(doStyle==='swoop'){
   for(let i=0;i<5;i++)body(-.19+i*.085,2.35+.072*Math.sin(.4+i*.65),.09+(i*.013),.18,.24-i*.009,.29,hair);
   body(-.18,2.27,.18,.17,.185,.164,hair);
@@ -1266,8 +1348,9 @@ function tone(c,k){
 function drawSprite(g,a,X,Y,scale,t){
  const d=a.data,s=STYLES[d.id],ink='#101024',accent=s.accent,cloth=d.color,skin=s.skin,hair=s.hair,hat=s.hairdo,gear=s.gear,fit=s.fit;
  const light=tone(cloth,.35),deep=tone(cloth,-.5),skinShade=tone(skin,-.32),pale=tone(skin,.37);
- const compact=['aya','nina','bea','pia','mina','tala','pixel','vera','diva'].includes(d.key);
- const swing=a.walk?Math.sin(t*13):0,breathe=Math.sin(5*t+d.id)*2;
+ const compact=d.gender==='woman',phase=t*(10.7+d.speed*.58),swing=a.walk?Math.sin(phase)*a.walk:0;
+ const breathe=Math.sin((3.25+.16*(d.id%4))*t+d.id)*1.65;
+ const weight=Math.sin(t*3.45+d.id)*1.95;
  const move=a.move,superMove=move==='special',style=superMove?d.tech:move;
  const spec=superMove?d.finisher:MOVES[move];
  const pulse=spec?clamp(a.elapsed<spec.impact?a.elapsed/spec.impact:1-(a.elapsed-spec.impact-.045)/(spec.duration-spec.impact-.045),0,1):0;
@@ -1276,9 +1359,12 @@ function drawSprite(g,a,X,Y,scale,t){
  const punch=kick||talk?0:f,hard=['drive','heavy','rush','rising','lift','counter'].includes(style);
  const crouch=!!a.crouch,air=a.y>0,stun=a.stun>0&&!a.block,hit=stun?Math.min(1,a.stun*7):0;
  const sway=a.block?-7:hit?-14*hit:talk?-8*f:hard?22*punch:11*punch-17*kick;
- const pelvisY=-93+Number(crouch)*46+breathe+Math.abs(swing)*4+hit*7+(air?4:0);
- const pelvisX=5*punch-9*kick+(crouch?-5:0);
- const shX=pelvisX+5+sway+(crouch?11:0),shY=pelvisY-64+Number(crouch)*13+6*hit+kick*4-8*punch*Number(upper);
+ const tuck=air?clamp(.4+Math.abs(a.vy)*.085,0,1):0, stride=Math.abs(swing);
+ const wind=spec&&a.elapsed<spec.impact?Math.sin(Math.PI*a.elapsed/spec.impact):0;
+ const pelvisY=-101+Number(crouch)*50+breathe*.55+stride*4+hit*6+4*tuck+wind*3;
+ const pelvisX=8*punch-4*kick+(crouch?-8:0)+weight-.9*wind;
+ const shX=pelvisX+7+sway+(crouch?14:0)-wind*8+weight;
+ const shY=pelvisY-62+Number(crouch)*14+6*hit+kick*3-7*punch*Number(upper)+breathe;
  const u=scale/94;
  g.save();g.translate(X,Y);g.scale(u*a.face*s.build,u*s.tall);g.lineCap='round';g.lineJoin='round';
  if(a.fall){g.translate(0,-19*a.fall);g.rotate(-1.5*a.fall);g.scale(1,1-.24*a.fall)}
@@ -1294,12 +1380,18 @@ function drawSprite(g,a,X,Y,scale,t){
   const x=B[0]-A[0],y=B[1]-A[1],len=Math.max(.1,hypot(x,y)),n=side*Math.sqrt(Math.max(0,L*L-len*len/4))/len;
   return [(A[0]+B[0])/2+y*n,(A[1]+B[1])/2-x*n]
  }
+ // Curved musculature around the articulated elbow and knee joints.
  function tube(A,B,r,q,col,shade,edge){
   const dx=B[0]-A[0],dy=B[1]-A[1],L=hypot(dx,dy);
   place(...A,Math.atan2(dy,dx),()=>{
-   poly(col,[-r*.46,-r*.73,r*.24,-r,L*.71,-q*1.12,L+2,-q,L+q*.46,0,L+1,q,L*.39,r*1.05,0,r*.86,-r*.62,1],2.35);
-   poly(shade,[-r*.42,0,L*.48,r*.33,L+1,0,L,q*.89,L*.37,r*.94,0,r*.78],0);
-   line(edge,1.9,r*.38,-r*.83,L*.61,-q*.89)
+   const textile=g.createLinearGradient(0,-r,0,r);
+   textile.addColorStop(0,edge);textile.addColorStop(.18,col);textile.addColorStop(.6,col);textile.addColorStop(.9,shade);textile.addColorStop(1,ink);
+   g.beginPath();g.moveTo(-r*.54,0);g.quadraticCurveTo(-r*.38,-r*1.1,L*.23,-r);
+   g.bezierCurveTo(L*.56,-r*1.03,L*.8,-q*.73,L,-q);
+   g.quadraticCurveTo(L+q*.86,0,L,q);g.bezierCurveTo(L*.77,q*.8,L*.48,r*1.3,L*.15,r*.95);g.quadraticCurveTo(-r*.55,r*.87,-r*.54,0);
+   g.closePath();g.fillStyle=textile;g.fill();g.lineWidth=1.65;g.strokeStyle=ink;g.stroke();
+   poly(shade,[L*.08,r*.64,L*.43,r*.3,L*.82,q*.72,L*.33,r*.94],0);
+   line(edge,1.3,L*.05,-r*.7,L*.31,-r*.81,L*.57,-r*.6);
   })
  }
  function sun(x,y,r,color){
@@ -1308,41 +1400,50 @@ function drawSprite(g,a,X,Y,scale,t){
  }
  function leg(front){
   const side=front?1:-1,A=[pelvisX+side*10,pelvisY];
-  let B=[side*(43+8*swing),-10-Math.max(0,side*Math.cos(t*13))*Math.abs(a.walk||0)*12];
-  if(air)B=front?[25,-50]:[-48,-21];
+  let B=[side*(39+16*swing)+4,-9-Math.max(0,side*Math.cos(phase))*Math.abs(a.walk||0)*13];
+  if(air)B=front?[19+14*tuck,-33-24*tuck]:[-46+5*tuck,-18-6*tuck];
   if(crouch)B=front?[34,-10]:[-54,-10];
   if(front&&kick){
    const high=style==='sweep'?-14:style==='airkick'?-42:style==='spin'?-140:-121;
-   B=[B[0]+(114-B[0])*kick,B[1]+(high-B[1])*kick]
+   B=[B[0]+(109-B[0])*kick-18*wind,B[1]+(high-B[1])*kick-31*wind]
   }
-  const M=bend(A,B,50,front?1:.65),pants=front?s.pants:tone(s.pants,-.32),fold=tone(s.pants,-.59);
-  tube(A,M,17,13,pants,fold,tone(s.pants,.28));tube(M,B,13,8,pants,fold,tone(s.pants,.33));
-  line(front?accent:deep,2.7,A[0]-7,A[1]+1,M[0]-6,M[1],B[0]-4,B[1]);
+  const M=bend(A,B,53,front?1:.68),pants=front?s.pants:tone(s.pants,-.32),fold=tone(s.pants,-.59);
+  tube(A,M,compact?14:16,10,pants,fold,tone(s.pants,.3));tube(M,B,11,6.7,pants,fold,tone(s.pants,.36));
+  oval(pants,M[0],M[1],9,9);
+
+  line(front?accent:deep,1.8,A[0]-7,A[1]+1,M[0]-6,M[1],B[0]-4,B[1]);
   poly(pants,[M[0]-9,M[1]-4,M[0]+6,M[1]-7,M[0]+11,M[1]+3,M[0]-3,M[1]+6],0);
   line(fold,2.5,M[0]-7,M[1]-2,M[0]+5,M[1]-3);
-  place(...B,front?kick*-1.12:air?.61:0,()=>{
+  place(...B,front?kick*-.9:air?.61:0,()=>{
+   g.scale(.84,.82);
+
    poly(front?cloth:deep,[-10,6,-9,-9,7,-10,12,-3,23,0,25,7,15,10,-10,9],2.8);
    poly(ink,[-7,-7,5,-6,11,4,-4,4],0);
-   line(accent,3,-4,2,5,-3,10,1);line('#fff1d3',4,-8,7,14,8,22,6)
+   line(accent,2,-4,2,5,-3,10,1);line('#fff1d3',3,-8,7,14,8,22,6);
+   for(let i=0;i<3;i++)line('#fff6df',1.3,6+4*i,-5+i*2,3+4*i,-1+i*2)
   })
  }
  function arm(front){
   const sign=front?-1:1,attack=front?(hard||two?punch:0):(hard&&!two?0:punch);
-  const A=[shX+sign*17,shY+(front?3:0)];
-  let B=front?[shX+26,shY+1+breathe]:[shX+57,shY-13-breathe];
+  const A=[shX+sign*(compact?12:15)+attack*(front?20:3),shY+(front?4:0)+sign*swing*3];
+  let B=front?[shX+21+weight,shY-6+breathe+swing*4]:[shX+50+weight,shY-14-breathe-swing*4];
   if(a.block)B=[shX+(front?22:34),shY-24+(front?1:7)];
   if(stun)B=[shX+sign*29,shY+49];
   if(air&&!move)B=front?[shX-32,shY+32]:[shX+33,shY-31];
   if(kick)B[0]-=kick*(front?72:22);
   if(talk)B=front?[shX+13,shY-19*f]:[shX+60,shY-40*f];
-  const end=upper?[shX+36,shY-85]:[shX+(front?77:102),shY+(two?sign*9:style==='lowjab'?11:-2)];
+  const end=upper?[shX+36,shY-85]:[shX+(front?82:91),shY+(two?sign*9:style==='lowjab'?11:-2)];
   B=[B[0]+attack*(end[0]-B[0]),B[1]+attack*(end[1]-B[1])];
-  const M=bend(A,B,43,-1),sleeve=front?cloth:deep,long=['jacket','denim','varsity','hood','comic','rock','barong','track','tech'].includes(fit);
-  tube(A,M,13,9,sleeve,deep,front?light:cloth);
-  oval(sleeve,A[0],A[1],12,11,1.6);if(front)sun(A[0],A[1],7,fit==='barong'?deep:accent);
-  tube(M,B,10,7,long?sleeve:skin,long?deep:skinShade,long?light:pale);
+  const M=bend(A,B,36,-1),sleeve=front?cloth:deep,long=['jacket','denim','varsity','hood','comic','rock','barong','track','tech'].includes(fit);
+  const tank=fit==='power'||fit==='sport';
+  tube(A,M,compact?10:12,8,tank?skin:sleeve,tank?skinShade:deep,tank?pale:front?light:cloth);
+  oval(tank?skin:sleeve,A[0],A[1],compact?9:11,11,1.2);
+  if(front&&!tank)sun(A[0],A[1],5,fit==='barong'?deep:accent);
+  if(tank)line(pale,1.8,A[0]-7,A[1]-4,A[0]-4,A[1]-8,A[0]+3,A[1]-9);
+  tube(M,B,compact?8:9,5.7,long?sleeve:skin,long?deep:skinShade,long?light:pale);
   const dx=B[0]-M[0],dy=B[1]-M[1],ang=Math.atan2(dy,dx);
   place(...B,ang,()=>{
+   g.scale(.76,.74);
    poly(ink,[-17,-10,-2,-9,0,9,-17,10],1.7);
    for(const x of [-13,-8])line(accent,2,x,-8,x+2,8);
    poly(front?skin:skinShade,[-4,-7,5,-11,14,-9,16,-5,15,6,8,10,-3,7],2.7);
@@ -1352,8 +1453,9 @@ function drawSprite(g,a,X,Y,scale,t){
   })
  }
  function body(){
-  const x=pelvisX,y=pelvisY,X=shX,Y=shY,r=compact?20:25;
-  poly(cloth,[X-r-4,Y+2,X-11,Y-11,X+13,Y-10,X+r+3,Y+4,X+r,Y+20,x+17,y-9,x+20,y+7,x-23,y+8,x-19,y-16,X-r,Y+22],3.1);
+  const x=pelvisX,y=pelvisY,X=shX,Y=shY,r=compact?18:23;
+  const fabric=g.createLinearGradient(X-r,Y,X+r,Y);fabric.addColorStop(0,deep);fabric.addColorStop(.54,cloth);fabric.addColorStop(.78,light);fabric.addColorStop(1,cloth);
+  poly(fabric,[X-r-4,Y+2,X-11,Y-11,X+13,Y-10,X+r+3,Y+4,X+r,Y+20,x+17,y-9,x+20,y+7,x-23,y+8,x-19,y-16,X-r,Y+22],3.1);
   poly(deep,[X-r,Y,X-9,Y+12,X+7,Y+29,X+20,Y+23,x+6,y-13,x+16,y-17,x+16,y+4,x-21,y+5,x-17,y-14],0);
   poly(cloth,[X-5,Y+27,X+14,Y+34,x-13,y-13,x-6,y-22],0);
   line(light,3,X-r+3,Y+2,X-8,Y-7,X+15,Y-6,X+r,Y+5);
@@ -1370,7 +1472,11 @@ function drawSprite(g,a,X,Y,scale,t){
    poly(light,[X-12,Y-8,X+6,Y+1,X-2,Y+12,X-15,Y+1],1.8)
   }else{sun(X+10,Y+13,8,accent);line(light,2.5,X-15,Y+25,x-14,y-8)}
   poly(ink,[x-21,y-5,x+19,y-6,x+19,y+3,x-21,y+5],1.8);line(accent,4,x+5,y-1,x+14,y-1);
-  line(ink,22,X,Y-2,X+3,Y-21);line(skinShade,17,X,Y-2,X+3,Y-21);
+  line(ink,18,X,Y-2,X+3,Y-21);line(skinShade,14,X,Y-2,X+3,Y-21);
+  line(skin,3,X+6,Y-3,X+8,Y-16);
+  line(light,1.3,x-12,y-9,x-1,y-13,x+3,y-16);
+  line(ink,1.2,X-11,Y+24,X-5,Y+26,X+2,Y+25);
+  if(gear==='cans'){line(ink,6,X-14,Y-11,X+4,Y+3,X+15,Y-6);oval(ink,X-10,Y-4,6,9,1.4,accent)}
   if(fit==='hood'||gear==='scarf'||gear==='knot'){
    const c=gear==='scarf'?'#e43136':gear==='knot'?accent:light;
    poly(c,[X-26,Y-16,X+11,Y-6,X+17,Y-12,X+12,Y+4,X-15,Y-1,X-24,Y-5],2.2);
@@ -1378,25 +1484,35 @@ function drawSprite(g,a,X,Y,scale,t){
   }
  }
  function head(){
-  const x=shX+7+4*punch,y=shY-29;
+  const x=shX+7+4*punch+weight*.4,y=shY-24+breathe*.4;
   place(x,y,(a.block?.13:stun?-.33:.065)+.12*punch-.12*kick,()=>{
+   g.scale(.69*art[d.id].width,.70);
    const face=d.key==='laj'?'#f9ebda':skin;
+   if(hat==='bun'){oval(hair,-17,-20,13,12,1.6);line('#b2b3bb',2,-25,-18,-22,-25,-13,-29)}
    if(['tail','comet','waves','bob'].includes(hat)){
     const len=hat==='comet'?72:hat==='bob'?22:47;
     poly(hair,[-8,-19,-25,-21,-38,-7,-31,-8,-44,len+breathe,-31,len-6,-25,len+3,-6,15],2.8);
     line(tone(hair,.28),3,-22,-15,-29,-7,-33,len-14)
    }
    if(hat==='buns'){oval(hair,-18,-16,12,12,2);oval(hair,7,-22,10,9,2);line(accent,3,-17,-8,-8,-15)}
-   poly(face,[-18,-10,-8,-20,8,-20,18,-13,19,1,23,6,19,8,17,18,9,22,-4,19,-17,7],2.5);
-   poly(skinShade,[-16,-9,-5,-16,-8,4,1,13,16,17,9,20,-5,17,-15,6],0);
-   poly(pale,[0,-13,15,-13,17,-6,8,-3],0);
-   oval(skin,-11,3,5.4,7,1.6);line(skinShade,2,-12,3,-9,4);
+   const jaw=art[d.id].width, nose=19+(d.id%3),ey=0;
+   const complexion=g.createLinearGradient(-17,9,17,-11);
+   complexion.addColorStop(0,skinShade);complexion.addColorStop(.44,face);complexion.addColorStop(.85,face);complexion.addColorStop(1,pale);
+   g.beginPath();g.moveTo(-15,8);g.bezierCurveTo(-26,-14,-11,-25,5,-21);
+   g.bezierCurveTo(13,-20,19,-17,18,-6);g.lineTo(16,-1);g.lineTo(nose+2,5);g.lineTo(17,7);g.lineTo(18,11);
+   g.quadraticCurveTo(18,19,13,21);g.lineTo(7,21);g.lineTo(-7*jaw,15);g.closePath();
+   g.fillStyle=complexion;g.fill();g.strokeStyle=ink;g.lineWidth=1.95;g.stroke();
+   poly(skinShade,[-16,-9,-7,-14,-6,4,1,13,15,18,10,20,-6,14,-15,6],0);
+   poly(pale,[0,-13,15,-13,17,-6,7,-5],0);
+   poly(pale,[1,5,10,6,3,9],0);poly(skinShade,[12,4,19,5,16,7,14,7],0);
+   line(art[d.id].shade,1.3,14,6,17,6);
+   oval(skin,-11,3,5,6.8,1.4);line(skinShade,1.8,-13,2,-10,0,-9,3,-11,5);
    if(hat!=='bald'&&hat!=='shave'){
     poly(hair,[-17,4,-24,-11,-19,-21,-3,-27,12,-22,20,-16,18,-10,6,-13,-5,-8,-9,0,-12,-3],2);
     line(tone(hair,.38),2,-19,-12,-12,-19,2,-22)
    }
-   if(hat==='shave')poly(tone(hair,.12),[-19,0,-21,-13,-14,-20,-3,-24,10,-22,17,-15,1,-16,-9,-7,-11,-1],1.5);
-   if(['quiff','swoop','flame','fringe','rows','hawk','fade','part','curls'].includes(hat)){
+   if(hat==='shave'||hat==='fade')poly(tone(hair,.12),[-19,0,-21,-13,-14,-20,-3,-24,10,-22,17,-15,1,-16,-9,-7,-11,-1],1.5);
+   if(['quiff','swoop','flame','fringe','rows','hawk','part','curls'].includes(hat)){
     const v=hat==='hawk'?15:hat==='fringe'?0:6;
     poly(hair,[-19,-9,-25,-20,-18,-19,-16,-27,-3,-23,4,-29-v,7,-23-v,20,-26-v,17,-20,25,-19,19,-6,14,-11,8,-6,5,-11,-5,-6,-7,-11],2.4);
     for(let i=0;i<3;i++)line(tone(hair,.36),1.65,-13+i*8,-14,-7+i*8,-21-v)
@@ -1423,14 +1539,15 @@ function drawSprite(g,a,X,Y,scale,t){
    if(gear==='shades'||gear==='visor'){
     line(ink,3,-10,-3,18,0);poly(gear==='visor'?'#2beaf2':d.key==='bim'?'#c32b1c':'#241632',[-2,-3,22,-2,19,5,4,7],2.1);line('#ffe1b7',1.6,5,-1,10,3)
    }else{
-    poly('#fff6db',[2,-1,14,2,11,5,5,4],.9);oval(ink,10,2,2.25,2.7);
+    if((t+.63*d.id+1)%(3.1+(d.id%4)*.32)<.09||stun)line(ink,1.6,3,1,12,2);
+    else{poly('#fff6db',[2,0,13,1,11,4,5,3],.9);oval(ink,10,2,1.9,2.1);oval('#fffafa',10,1,.6,.6)}
     line(ink,2.9,0,stun?0:-4,13,0);if(gear==='monocle'){oval('#fff2a437',8,2,7,7,2,accent);line(accent,1.4,1,4,-1,19)}
    }
-   if(gear==='moustache'||gear==='goatee'||d.key==='doc')line(hair,2.8,5,10,12,8,17,10);
+   if(gear==='moustache'||gear==='goatee'||d.key==='doc'||d.key==='tala'||d.key==='alab')line(hair,2.8,5,10,12,8,17,10);
    if(d.key==='laj'){oval('#d82c3a',18,6,5,4,1);line('#e73b38',3,2,9,9,14,17,12)}
    else if(talk||stun||kick>.8)poly('#521c35',[5,12,17,11,14,16,9,16],1.1);
-   else line(ink,1.6,7,12,15,13);
-   if(gear==='hoops'||d.key==='bim')oval('#fbbb431f',-12,12,3,6,2,accent);
+   else line(art[d.id].lip,1.8,6,art[d.id].smile==='grin'?10:13,12,12,16,12);
+   if(gear==='hoops'||d.key==='bim'||d.key==='beth')oval('#fbbb431f',-12,12,3,6,2,accent);
    if(['cans','mic'].includes(gear)){oval(ink,-13,2,8,10,1);oval(accent,-14,2,4,6);line(ink,2,-13,5,-5,13,4,14)}
   })
  }
@@ -1711,9 +1828,46 @@ guide.addEventListener('click',e=>{
 
 const profile=$('profile'),studio=$('studio'),lens=studio.getContext('2d');
 let fileID=0,yaw=.32,drag=null,closeup=false,fileFrame=-100;
+// Local Tripo previews. Files never leave this tab.
+let localModel=null,loadGeneration=0;
+const imports=new Map();
+function releaseGLB(){
+ loadGeneration++;
+ localModel?.dispose();localModel=null;$('customModel')?.remove();studio.style.visibility='';studio.style.opacity='';
+ $('tripoStatus').hidden=true;$('tripoInput').value='';$('tripoButton').textContent='Load Tripo GLB';
+ fileFrame=-100
+}
+async function displayGLB(file){
+ releaseGLB();
+ if(!file)return;
+ const ticket=loadGeneration,key=FIGHTERS[fileID].key,status=$('tripoStatus');
+ const canvas=document.createElement('canvas');canvas.id='customModel';
+ status.textContent='Opening model…';status.hidden=false;
+ try{
+  const tool=await import('./glb-viewer.js');
+  if(ticket!==loadGeneration)return;
+  const model=await tool.loadGLB(file,canvas);
+  if(ticket!==loadGeneration){model.dispose();return}
+  localModel=model;studio.parentElement.append(canvas);studio.style.visibility='visible';
+  studio.style.opacity=0;status.hidden=true;
+  imports.clear();imports.set(key,file);
+  $('tripoButton').textContent='Remove GLB';drawStudio(performance.now())
+ }catch(e){
+  if(ticket!==loadGeneration)return;
+  status.textContent=e.message?.startsWith('Use a GLB')||e.message?.startsWith('Export GLB')?e.message:'Use a textured GLB 2.0 with embedded assets and WebGL 2.';
+  imports.delete(key)
+ }
+}
+$('tripoButton').onclick=()=>{
+ if(localModel){imports.delete(FIGHTERS[fileID].key);releaseGLB();return}
+ $('tripoInput').click()
+};
+$('tripoInput').onchange=e=>{if(e.target.files[0])displayGLB(e.target.files[0])};
+profile.addEventListener('close',releaseGLB);
+
 function showFile(i){
  fileID=(i+FIGHTERS.length)%FIGHTERS.length;yaw=.32;drag=null;fileFrame=-100;
- const f=FIGHTERS[fileID];
+ const f=FIGHTERS[fileID];displayGLB(imports.get(f.key));
  profile.style.setProperty('--suit',f.color);
  $('studioIndex').textContent=String(fileID+1).padStart(2,'0')+' / '+FIGHTERS.length+'   ·   '+f.crew;
  $('studioTitle').textContent=f.name;$('studioRole').textContent=f.role+'  ·  '+f.hp+' HP';
@@ -1748,7 +1902,7 @@ function drawStudio(now){
  if(now-fileFrame<(prefs.quality==='low'?66:40))return;
  const ratio=Math.min(devicePixelRatio||1,prefs.quality==='low'?1:2),w=Math.ceil(studio.clientWidth*ratio),h=Math.ceil(studio.clientHeight*ratio);
  if(!w||!h)return;
- fileFrame=now;
+ fileFrame=now;if(localModel){localModel.draw(w,h,yaw,closeup);return}
  if(studio.width!==w||studio.height!==h){studio.width=w;studio.height=h}
  const d=FIGHTERS[fileID],st=STYLES[fileID],y=(closeup?2.045:1.26)*st.tall;
  const r=new Render(lens,w,h,[0,y,5],[0,y,0]);
@@ -1767,7 +1921,7 @@ function registerArt(name,cols,keys){
  img.onload=()=>{
   portraitCache.clear();
   if(mode==='menu'&&faceMap.get(FIGHTERS[selected].key).img===img)drawChoices();
-  if(pairs.open)teamCards();
+  if(pairs.open)teamCards();if(single.open)drawSoloGrid();
   if(mode==='match'){liveCards=[];updateCorners()}
  };
  img.src='./'+name+'.webp';return img
@@ -1776,6 +1930,7 @@ const posterBook=registerArt('kooltos',4,['punch','luz','ben','bim','suki','riff
 registerArt('studio',4,['kiko','aya','barya','jet','nina','pao','sketch','bea','ding','lino','pia','cue']);
 registerArt('adventure',4,['scout','mina','nico','meme','tala','tobi','gulo','iron']);
 registerArt('stars',3,['chef','pixel','tanso','vera','diva','alab']);
+registerArt('guests',3,['velo','buro','dudut','rich','issa','beth']);
 function illustrated(d){return faceMap.get(d.key).img.naturalWidth>0}
 function paintFace(g,d,x,y,w,h,focus=.32){
  const {img,n,cols,rows}=faceMap.get(d.key),tileW=img.naturalWidth/cols,tileH=img.naturalHeight/rows;
@@ -1850,9 +2005,74 @@ $('enterPair').onclick=()=>{
 $('format').onchange=()=>{
  const series=$('format').value==='ladder';
  enemy.disabled=series;
- $('fight').firstChild.nodeValue=series?'START LADDER ':$('format').value==='practice'?'PRACTICE ':'FIGHT NOW '
+ $('fight').firstChild.nodeValue=series?'START LADDER ':$('format').value==='practice'?'PRACTICE ':'SINGLE 1v1 '
 };
+// A pre-fight draft never changes saved selections until Laban is pressed.
+const single=$('single'),singleGrid=$('soloGrid');
+let matchup=[],slot=0;
+CREWS.forEach((crew,i)=>$('soloCrew').add(new Option(crew,i)));
+function drawDuel(){
+ const left=$('chooseYou'),right=$('chooseRival');
+ for(const [i,btn] of [left,right].entries()){
+  const f=FIGHTERS[matchup[i]];
+  btn.setAttribute('aria-pressed',String(i===slot));
+  btn.querySelector('b').textContent=f.name;
+  btn.querySelector('i').textContent=f.special+' · '+f.hp+' HP';
+  token(f,btn.querySelector('.duelFace'))
+ }
+ $('pickPrompt').textContent=slot?'Pick CPU rival':'Pick your fighter';
+ $('pickPrompt').style.color=slot?'#ff8795':'#68f4ff';
+ for(const button of singleGrid.children){
+  const id=+button.dataset.id,idx=matchup.indexOf(id);
+  if(idx!==-1)button.dataset.pick=idx?'CPU':'P1';
+  else if(FIGHTERS[id].newcomer)button.dataset.pick='NEW';
+  else delete button.dataset.pick;
+  button.setAttribute('aria-pressed',String(idx===slot))
+ }
+}
+function drawSoloGrid(){
+ const group=$('soloCrew').value;
+ const list=FIGHTERS.filter(d=>group==='all'||(group==='new'?d.newcomer:d.group===+group));
+ list.sort((a,b)=>Number(b.newcomer)-Number(a.newcomer)||a.group-b.group||a.id-b.id);
+ singleGrid.replaceChildren();
+ for(const f of list){
+  const b=document.createElement('button'),name=document.createElement('b');
+  b.dataset.id=f.id;b.style.setProperty('--paint',f.color);b.setAttribute('aria-label',f.name+' · '+f.crew);
+  name.textContent=f.name;
+  if(illustrated(f)){
+   const c=document.createElement('canvas');c.width=c.height=222;
+   paintFace(c.getContext('2d'),f,0,0,222,222);b.append(c)
+  }else token(f,b);
+  b.append(name);singleGrid.append(b);
+  b.onclick=()=>{
+   if(matchup[1-slot]===f.id)matchup.reverse();else matchup[slot]=f.id;
+   if(slot===0)slot=1;
+   drawDuel()
+  }
+ }
+ drawDuel()
+}
+function openSingle(){
+ matchup=[selected,rival>=0&&rival!==selected?rival:randomExcept([selected])];
+ slot=0;$('soloCrew').value='all';
+ $('soloArena').textContent=ARENAS[arena]+' · '+$('difficulty').selectedOptions[0].textContent;
+ single.showModal();drawSoloGrid();singleGrid.scrollTop=0
+}
+$('soloCrew').onchange=()=>{drawSoloGrid();singleGrid.scrollTop=0};
+$('chooseYou').onclick=()=>{slot=0;drawDuel()};
+$('chooseRival').onclick=()=>{slot=1;drawDuel()};
+$('soloClose').onclick=()=>single.close();
+$('soloSwap').onclick=()=>{matchup.reverse();drawDuel()};
+$('soloShuffle').onclick=()=>{
+ const ids=[...singleGrid.children].map(b=>+b.dataset.id).filter(n=>!matchup.includes(n));
+ if(ids.length){matchup[slot]=ids[Math.floor(Math.random()*ids.length)];drawDuel()}
+};
+$('soloStart').onclick=()=>{
+ single.close();rival=matchup[1];pick(matchup[0]);playType='solo';start(false)
+};
+
 function soloRound(){
+ if($('format').value==='solo'){openSingle();return}
  playType=$('format').value;leg=0;
  if(playType==='ladder'){
   ladder=[];for(let i=0;i<5;i++)ladder.push(randomExcept([selected,...ladder]))
@@ -1959,7 +2179,7 @@ function drawChoices(){
  for(const opt of enemy.options)opt.disabled=Number(opt.value)===selected;
  if(rival===selected)rival=-1;
  enemy.value=String(rival);lastPick[d.group]=selected;
- roster.replaceChildren();roster.style.gridTemplateColumns=members.length===4?'repeat(2,minmax(0,1fr))':'';roster.style.gridTemplateRows=members.length<=3?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))';
+ roster.replaceChildren();roster.style.gridTemplateColumns=([2,4].includes(members.length))?'repeat(2,minmax(0,1fr))':'';roster.style.gridTemplateRows=members.length<=3?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))';
  for(const f of members){
   const b=document.createElement('button'),name=document.createElement('strong'),flag=document.createElement('span');
   name.textContent=f.name;flag.className='flag';flag.setAttribute('aria-hidden','true');b.dataset.id=f.id;
@@ -2183,7 +2403,7 @@ let last=performance.now(),acc=0;
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.10,(now-last)/1000);last=now;
- if(document.hidden||paused||panel.open||guide.open||lobby.open||pairs.open)return;
+ if(document.hidden||paused||panel.open||guide.open||lobby.open||pairs.open||single.open)return;
  if(profile.open){clock+=dt;drawStudio(now);return}
  if(mode==='menu'){clock+=dt;drawHero(now);return}
  pollPad();acc+=dt;

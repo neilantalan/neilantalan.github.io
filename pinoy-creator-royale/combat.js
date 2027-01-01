@@ -1,4 +1,4 @@
-// Bardagulan Royale engine 0.8.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.9.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
@@ -7,6 +7,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
 const CREWS=['Team Payaman','The Kooltos','Pencilbox Comedy','Capinpin Family','Kolokoys TV','Solo Stars','Bonus Stars'];
 // Original playful lines performed by fictional fighters. These are not real quotes.
 const banat={
+ velo:'Mic check, bagsak ka!',buro:'Pambungad pa lang ’yan!',dudut:'Bilis! May lakad pa ako!',
+ rich:'Cut! Ulit tayo!',issa:'Sipa muna bago selfie!',beth:'Umuwi ka na, anak!',
  jay:'Sarado na, boss!',jas:'Bulaklak lang katapat mo!',laj:'Uy, may mas nakakatawa pa!',
  bill:'Ang bagal ng replay mo!',doc:'Kasaysayan ka na!',kev:'Dito ka lang sa kanto!',
  kiko:'Kuha ulit! Mali ang suntok!',aya:'I-cut ko na talo mo?',barya:'Kulang pa sa puhunan!',jet:'Ilaw lang ang tumama!',nina:'Nasa tono ka ba?',pao:'Pati suntok mo, malabo!',
@@ -42,18 +44,18 @@ const records=[
  ['sketch','Pat Trick',2,'Sketch director','27c4bd',95,.94,4.8,'Plot Twist','counter','beret','jacket',1,.9,.98,'moustache'],
  ['bea','Cha-Rush',2,'Character actor','ed6261',97,.99,4.68,'Quick Change','rush','bob','hood',4,.95,.98,'bow'],
  ['ding','JP Agyera',2,'Prop maker','f09d34',114,1.09,3.64,'Set Break','drive','curls','utility',3,1.13,1,'goggles'],
- ['lino','Dyn Altira',2,'Scriptwriter','658bff',101,1.01,4.2,'Reversal','lift','swoop','vest',5,.97,1.08,'specs'],
+ ['lino','Dyn Altira',2,'Scriptwriter','658bff',101,1.01,4.2,'Reversal','lift','tail','vest',5,.95,1.01,'specs'],
  ['scout','Ser Geymwin',3,'Hike guide','78ba44',105,.98,4.2,'Trailblazer','sweep','bucket','camp',3,1.01,1.05,'scarf'],
- ['mina','Kap Kickzy',3,'Climbing host','ec6748',94,.97,4.73,'Summit Lift','lift','tail','sport',0,.94,1.03,'goggles'],
+ ['mina','Kap Kickzy',3,'Climbing host','ec6748',94,.97,4.73,'Summit Lift','lift','swoop','sport',0,1.04,1.03,'goggles'],
  ['nico','Chief All-In',3,'River guide','26b4d4',111,1.08,3.62,'High Tide','burst','waves','utility',1,1.13,.98,'beard'],
  ['meme','Malupiston',4,'Meme host','af6ceb',97,1.02,4.5,'Viral Storm','burst','quiff','hood',4,.92,.99,'shades'],
- ['tala','Happy Frenzy',4,'Challenge host','ec4482',99,.99,4.58,'Bilis Blitz','rush','buns','varsity',5,.92,.97,'mic'],
+ ['tala','Happy Frenzy',4,'Challenge host','ec4482',99,.99,4.58,'Bilis Blitz','rush','curls','varsity',5,1.01,.97,'mic'],
  ['tobi','Awutch',4,'Prank editor','f7b02b',103,1.02,4.25,'Double Take','counter','cap','track',2,1.02,1.03,'scarf'],
  ['iron','Wil Dashoflex',5,'Fitness coach','ec405d',120,1.2,3.25,'Final Rep','drive','fade','sport',3,1.22,1.09,'band'],
  ['chef','Erwan Heatsup',5,'Food vlogger','ec9132',108,1.05,3.8,'Sizzle Strike','lift','toque','apron',2,1.12,.97,'moustache'],
  ['pixel','Lagodia',5,'Game streamer','4578ec',92,.93,5,'Lag Breaker','rush','rows','tech',1,.89,1.04,'visor'],
  ['tanso','Boss Tuyo',6,'Rare coin dealer','0ba994',103,1.01,4.35,'Huling Tawad','counter','topper','dealer',6,1.01,1.0,'monocle'],
- ['vera','Rendong Bakal',6,'Powerlifter','3878ea',117,1.12,3.52,'Buhat Bagyo','lift','hawk','power',7,1.18,1.06,'wraps'],
+ ['vera','Rendong Bakal',6,'Powerlifter','3878ea',117,1.12,3.52,'Buhat Bagyo','lift','fade','power',7,1.18,1.06,'wraps'],
  ['diva','Kween Yaslam',6,'Pop performer','bb46db',94,.98,4.76,'Birit Boom','burst','comet','stage',8,.94,1.02,'halo'],
  ['alab','Ninong Fry',6,'Grill master','eb4a29',100,1.03,4.15,'Sili Spin','sweep','flame','grill',9,1.03,1.03,'knot'],
  ['riff','Rojer Naldo',1,'Musical comic','302938',99,.98,4.59,'Sound Check','rush','bald','tee',2,0.99,1.04,'plain'],
@@ -65,18 +67,25 @@ const records=[
  ['laj','Kuya Laugh',1,'Fiesta clown','9b9394',104,1.02,4.02,'Perya Pop','burst','flatcap','bib',2,1.13,.98,'specs'],
  ['bill','Bill Bilis',1,'Show producer','99bfe9',95,.97,4.88,'Bilis Balik','counter','part','barong',0,1,1.06,'plain'],
  ['doc','Dok Siyaw',1,'History buff','f7e0b5',111,1.07,3.86,'Balik-Tanaw','lift','part','barong',1,1.12,1.01,'specs'],
- ['kev','Kev In',1,'Street comic','252238',98,.98,4.46,'Kanto Sweep','sweep','bucket','polo',1,1.01,1.03,'sun']
+ ['kev','Kev In',1,'Street comic','252238',98,.98,4.46,'Kanto Sweep','sweep','bucket','polo',1,1.01,1.03,'sun'],
+ ['velo','Pat Veloz',0,'Live emcee','16beb2',96,.98,4.66,'Mic Check Wave','burst','tail','varsity',1,.95,1,'hoops'],
+ ['buro','Buro Smash',0,'Food host','285be2',114,1.1,3.64,'Salo Slam','drive','curls','varsity',0,1.16,1.01,'beard'],
+ ['dudut','Dudut Lakas',0,'Beat maker','ee4242',99,1,4.51,'Beat Blitz','rush','swoop','track',3,1,1,'cans'],
+ ['rich','Richie Tansan',2,'Sketch director','ed5b31',102,1.02,4.2,'Final Cut','counter','part','track',0,1,1,'specs'],
+ ['issa','Issa Sipa',2,'Dance comic','f5b817',95,.98,4.7,'Ikot Sipa','sweep','bob','jacket',1,.94,.99,'hoops'],
+ ['beth','Mommy Betay',3,'Family host','b62344',108,1.05,3.95,'Aruga Lift','lift','bun','barong',0,1.05,.98,'hoops']
 ];
 const palettes=[
  ['#d78c57','#261e2c','#273353','#ffdc6a'],['#bd744a','#171d2a','#34485a','#fff5d9'],
  ['#efac73','#562e2a','#3b3651','#ffeaad'],['#a65f41','#181b26','#27344a','#ffd78c'],
  ['#eaa070','#4a2454','#332947','#fff2c6'],['#c77c58','#322535','#293550','#7cebdc'],
- ['#b36c42','#252139','#2b2456','#ffce4a'],['#985337','#fa517d','#152645','#5ce8ff'],
+ ['#b36c42','#252139','#2b2456','#ffce4a'],['#985337','#171b29','#152645','#5ce8ff'],
  ['#d68c5b','#3cecd6','#302363','#ffe15a'],['#edaa70','#58221f','#332738','#ffc340']
 ];
+const women=new Set(['aya','nina','bea','lino','pixel','diva','pia','velo','issa','beth']);
 const FIGHTERS=records.map(([key,name,group,role,col,hp,power,speed,special,tech],id)=>{
  const [style,tip,impact,reach,damage,stun,push,dash]=TECH[tech];
- return {id,key,name,banat:banat[key],group,crew:CREWS[group],role,color:'#'+col,hp,power,speed,special,tech,style,tip,
+ return {id,key,name,gender:women.has(key)?"woman":"man",newcomer:id>=38,banat:banat[key],group,crew:CREWS[group],role,color:'#'+col,hp,power,speed,special,tech,style,tip,
    finisher:{duration:impact+.43,impact,reach,damage,stun,push,dash,gain:0}};
 });
 // Each spotlight technique changes timing, reach or displacement as well as the pose.
@@ -97,7 +106,7 @@ for(const f of FIGHTERS){
 const STYLES=records.map(row=>{
  const [hairdo,fit,palette,build,tall,gear]=row.slice(10);
  const [skin,hair,pants,accent]=palettes[palette];
- return {hairdo,fit,build,tall,gear,skin,hair,pants,accent};
+ return {hairdo,fit,build,tall,gear,skin,hair:row[0]==="beth"?"#555059":hair,pants,accent};
 });
 
 // Side-view simulation. Direction samples use a number pad seen from the player.

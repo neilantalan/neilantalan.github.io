@@ -17,9 +17,9 @@ test('complete offline release and synchronized versions',()=>{
  }
  new (require('node:vm').Script)(html.split('<script>').at(-1).split('</script>')[0])
 });
-test('all 38 distinct fighters use one special each on both sides',()=>{
- assert.equal(FIGHTERS.length,38);
- for(const k of ['name','special','key'])assert.equal(new Set(FIGHTERS.map(f=>f[k])).size,38);
+test('all 44 distinct fighters use one special each on both sides',()=>{
+ assert.equal(FIGHTERS.length,44);
+ for(const k of ['name','special','key'])assert.equal(new Set(FIGHTERS.map(f=>f[k])).size,44);
  for(const f of FIGHTERS)for(const side of [0,1]){
   const c=new Combat(),rival=FIGHTERS[(f.id+1)%FIGHTERS.length];
   c.reset(side?[rival,f]:[f,rival],[[-.8,0],[.8,0]]);
@@ -81,7 +81,7 @@ test('compute a match result and retire its state exactly once',{timeout:7000},a
 });
 
 test('each fighter has a unique line and can taunt from either side',()=>{
- assert.equal(new Set(FIGHTERS.map(d=>d.banat)).size,38);
+ assert.equal(new Set(FIGHTERS.map(d=>d.banat)).size,44);
  for(const f of FIGHTERS)for(const side of [0,1]){
   assert.ok(f.banat.length>0);
   const c=new Combat(),r=FIGHTERS[(f.id+1)%FIGHTERS.length];
@@ -123,10 +123,10 @@ test('private duel broadcasts taunt and authoritative cooldown',{timeout:6000},a
  assert.equal(frame.actors[0].meter,20);assert.ok(frame.actors[0].trashCD>9);
 });
 test('parody names preserve fighter keys and existing duel slots',()=>{
- const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev'.split(' ');
+ const keys='kiko aya barya jet nina pao punch luz ben bim suki sketch bea ding lino scout mina nico meme tala tobi iron chef pixel tanso vera diva alab riff pia cue gulo jay jas laj bill doc kev velo buro dudut rich issa beth'.split(' ');
  assert.deepEqual(FIGHTERS.map(f=>f.key),keys);
  assert.equal(FIGHTERS.filter(f=>f.crew==='The Kooltos').length,12);
- for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   assert.ok(file('sw.js').includes(f));
   assert.equal(read(path.join(__dirname,'..',f)).toString('ascii',8,12),'WEBP')
  }
@@ -147,7 +147,7 @@ test('tag swaps keep state, reject duplicates, respect cooldown and replace knoc
 
 test('artwork is served intact from the release image',async t=>{
  const {origin}=await fixture(t);
- for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','quiapo.webp','plaza.webp']){
+ for(const f of ['kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','quiapo.webp','plaza.webp']){
   const response=await fetch(origin+'/'+f);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('content-type'),'image/webp');
@@ -235,4 +235,9 @@ test('private duel broadcasts controller motions and rejects invalid paths',{tim
  let frame;do{frame=await receive(b)}while(!frame.bolts.length&&frame.tick<75);
  assert.equal(frame.bolts[0].owner,0);
  a.send(JSON.stringify({...cmd,seq:2,path:[0,18]}));assert.equal((await once(a,'close'))[0],1008)
+});
+
+test('single roster and corrected fighter profiles',()=>{
+ assert.deepEqual(FIGHTERS.filter(f=>f.newcomer).map(f=>f.key),['velo','buro','dudut','rich','issa','beth']);
+ for(const key of ['lino','mina','tala','vera'])assert.equal(FIGHTERS.find(f=>f.key===key).gender,key==='lino'?'woman':'man');
 });

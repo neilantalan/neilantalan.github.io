@@ -1,8 +1,15 @@
-# Bardagulan Royale · 0.8.0
+# Bardagulan Royale · 0.9.0
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
-Choose from **38 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
+Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban. Filter by crew or newcomers, swap sides or shuffle. All six arrivals are also available for practice, ladder and tag battles.
+
+### Tripo 3D
+The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Matches use animated 2D rigs. No generated Tripo models are bundled.
+
+To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. To rebuild, install three@0.188.0 and esbuild and run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
+
+Choose from **44 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
 
 ## Play modes
 
@@ -63,8 +70,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.8.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.8.0
+docker build -t bardagulan:0.9.0 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.9.0
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
@@ -75,7 +82,7 @@ For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Cadd
 
 Run the server tests and syntax checks before release. The game-specific Actions recipe verifies the engine, release assets, rooms, Docker build and container probes. Pages publishing is independent of that check. To require a passing check before release, merge through a protected pull request.
 
-For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches eleven allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
+For static releases, bump the same semantic version in index.html, combat.js, sw.js, server/rooms.cjs and server/package.json plus the lockfile. The service worker controls only this subdirectory, caches thirteen allowlisted assets, rejects mixed app/engine versions and retries failed reads up to twice with jitter. After the entire release is cached, the worker takes over future loads. Refresh to use the new version. Existing rounds in other tabs continue in memory. If deployment fails, restore the last good game directory in a new commit, publish a fresh cache version, then check both online and offline reloads. Avoid reverting unrelated site files.
 
 ## Operational boundaries
 
