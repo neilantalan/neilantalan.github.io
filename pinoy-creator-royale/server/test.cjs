@@ -295,6 +295,15 @@ test('both 3D face sheets provide square tiles and load with the offline viewer'
  }
 });
 
+test('fighter viewer only exposes the bundled cast',()=>{
+ const html=file('index.html'),viewer=file('glb-viewer.js');
+ assert.doesNotMatch(html,/tripo(Button|Status|Input)|customModel|displayGLB|releaseGLB|localModel|type=["']file["']/i);
+ assert.doesNotMatch(viewer,/\bloadGLB\b|Choose a GLB 2\.0 export/);
+ assert.match(viewer,/\bloadKong\b/);
+ assert(html.includes('id="studio"')&&html.includes('id="zoom"'));
+ assert(viewer.includes('kong-tko.glb'));
+});
+
 test('viewer exposes all three outfits and both preview actions in the offline release',()=>{
  const html=file('index.html');
  assert.deepEqual([...html.matchAll(/<button data-look="(\d)"[^>]*><i[^>]*><\/i>([^<]+)<\/button>/g)]

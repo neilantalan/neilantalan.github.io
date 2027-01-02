@@ -204,8 +204,6 @@ option,optgroup{background:#222a43;color:white}
  #profile[open]{grid-template-columns:100%;max-width:500px}
  .turntable{height:clamp(205px,44dvh,480px)}
  .fileInfo{padding:13px 18px 18px;min-height:0;gap:10px}
- #profile #tripoButton{top:auto;bottom:8px;right:9px}
- #profile .dragHint{left:10px;transform:none;bottom:9px}
  #closeStudio{position:absolute;top:10px;right:10px;z-index:4;background:#14182ce8}
  #studioTitle{font-size:clamp(25px,8.3vw,38px)}
  .fileBio p{font-size:14px;margin:7px 0 12px}
@@ -460,7 +458,6 @@ option,optgroup{background:#222a43;color:white}
  #soloArena{max-width:36vw}
 }
 
-#customModel{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:2}#tripoButton{position:absolute;z-index:4;right:10px;top:10px;font-weight:800;background:#131732e0;color:#8ef5ff;border-radius:6px;border:1px solid #8ef5ff55;padding:8px;font-size:11px}#tripoStatus{position:absolute;left:4%;right:4%;top:34%;background:#12152ef5;z-index:5;padding:15px;color:white}
 .threeDBadge{position:absolute;right:0;top:0;z-index:3;background:#13132dee;color:#70f6f9;border-radius:0 0 0 7px;font-size:clamp(10px,1.25vw,14px);font-weight:950;letter-spacing:.03em;padding:4px 7px}
 /* Roster dressing room. Patterns are built in CSS, leaving the canvas for the rig. */
 #profile{border:1px solid #b3c1ef4a;border-radius:16px;background:#0d1123}
@@ -624,13 +621,13 @@ body.closing #hud,body.closing #controls,body.closing #diagnostics,body.closing 
 #instruction{white-space:normal;text-align:center}
 #coach.assist{max-width:70vw}
 @media(max-aspect-ratio:1/1){#coach.assist{max-width:96vw;width:max-content}}
-</style></head><body data-build="0.13.0" data-rooms="off">
+</style></head><body data-build="0.13.1" data-rooms="off">
 <canvas id="world"></canvas>
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.13</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.13.1</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -691,7 +688,7 @@ body.closing #hud,body.closing #controls,body.closing #diagnostics,body.closing 
  <div class="turntable"><div class="orbit" aria-hidden="true"></div>
   <canvas id="studio" tabindex="0" aria-label="Rotate your fighter by dragging or pressing the left and right arrows"></canvas>
   <button id="zoom" aria-pressed="false">Portrait</button>
-  <input id="tripoInput" type="file" accept=".glb" hidden><button id="tripoButton">Load Tripo GLB</button><span id="tripoStatus" hidden role="status"></span><span class="dragHint">↔ &nbsp; DRAG TO ROTATE</span>
+  <span class="dragHint">↔ &nbsp; DRAG TO ROTATE</span>
  </div>
  <section class="fileInfo">
   <div class="fileHead"><b id="studioIndex"></b><button id="closeStudio" aria-label="Close fighter profile" autofocus>×</button></div>
@@ -774,7 +771,7 @@ body.closing #hud,body.closing #controls,body.closing #diagnostics,body.closing 
  <button id="roomsBtn" class="play" hidden>PRIVATE DUEL</button>
  <button id="resume" class="play">DONE</button>
  <button id="exitMatch" class="plain" hidden>Fighter select</button>
- <footer>v0.13.0 · Last 50 solo rounds on this device</footer>
+ <footer>v0.13.1 · Last 50 solo rounds on this device</footer>
 </dialog>
 <dialog id="lobby" aria-labelledby="roomTitle">
  <div class="guide-head"><h2 id="roomTitle">Private duel</h2><button id="closeRoom" aria-label="Leave room">×</button></div>
@@ -2263,7 +2260,7 @@ guide.addEventListener('click',e=>{
 
 const profile=$('profile'),studio=$('studio'),lens=studio.getContext('2d');
 let fileID=0,yaw=.035,drag=null,closeup=false,fileFrame=-100,demoStart=-Infinity;
-// Load the shared Tripo rig once for the whole cast. Art and input remain available during load.
+// Load the bundled fighter rig once for the whole cast. Art and input remain available during load.
 // Sprite frames rendered from the exact same skeleton. No GPU context required.
 const poseMap={"idle":[0,10],"walk":[10,10],"guard":[20,1],"lowguard":[21,1],"hit":[22,1],"crouch":[23,1],"jump":[24,1],"jab":[25,9],"kick":[34,9],"heavy":[43,9],"lowjab":[52,9],"sweep":[61,9],"airjab":[70,9],"airkick":[79,9],"burst":[88,9],"rising":[97,9],"spin":[106,9],"ender":[115,9],"trash":[124,9],"special":[133,9]};
 function loadLiteKong(){
@@ -2307,7 +2304,7 @@ let kong=null,kongLoading=null,taunting=false;
 const outfitKey='br-outfits-1',savedLooks=readLocal(outfitKey,{});
 const wardrobe=Object.fromEntries(FIGHTERS.map(f=>[f.key,[1,2].includes(savedLooks?.[f.key])?savedLooks[f.key]:0]));
 function showWardrobe(f){
- const disabled=!kong?.cast||!!localModel;
+ const disabled=!kong?.cast;
  $('studioMove').disabled=$('studioTaunt').disabled=disabled;
  for(const button of $('looks').children){
   button.disabled=disabled;
@@ -2315,7 +2312,7 @@ function showWardrobe(f){
  }
 }
 for(const button of $('looks').children)button.onclick=()=>{
- if(!kong?.cast||localModel)return;
+ if(!kong?.cast)return;
  const f=FIGHTERS[fileID],look=Number(button.dataset.look);
  wardrobe[f.key]=look;saveLocal(outfitKey,wardrobe);kong.change(f.id,look);
  showWardrobe(f);demoStart=-Infinity;fileFrame=-100;drawStudio(performance.now())
@@ -2341,43 +2338,6 @@ function drawKong(method,...args){
   import('./glb-viewer.js').then(m=>m.loadKong(FIGHTERS,STYLES,true)).catch(loadLiteKong):loadLiteKong();
  kong.dispose();kong=null;kongLoading=fallback.then(attachKong).catch(()=>{});return false
 }
-// Local Tripo previews. Files never leave this tab.
-let localModel=null,loadGeneration=0;
-const imports=new Map();
-function releaseGLB(){
- loadGeneration++;
- localModel?.dispose();localModel=null;$('customModel')?.remove();studio.style.visibility='';studio.style.opacity='';
- $('tripoStatus').hidden=true;$('tripoInput').value='';$('tripoButton').textContent='Load Tripo GLB';
- fileFrame=-100
-}
-async function displayGLB(file){
- releaseGLB();
- if(!file)return;
- const ticket=loadGeneration,key=FIGHTERS[fileID].key,status=$('tripoStatus');
- const canvas=document.createElement('canvas');canvas.id='customModel';
- status.textContent='Opening model…';status.hidden=false;
- try{
-  const tool=await import('./glb-viewer.js');
-  if(ticket!==loadGeneration)return;
-  const model=await tool.loadGLB(file,canvas);
-  if(ticket!==loadGeneration){model.dispose();return}
-  localModel=model;showWardrobe(FIGHTERS[fileID]);studio.parentElement.append(canvas);studio.style.visibility='visible';
-  studio.style.opacity=0;status.hidden=true;
-  imports.clear();imports.set(key,file);
-  $('tripoButton').textContent='Remove GLB';drawStudio(performance.now())
- }catch(e){
-  if(ticket!==loadGeneration)return;
-  status.textContent=e.message?.startsWith('Use a GLB')||e.message?.startsWith('Export GLB')?e.message:'Use a textured GLB 2.0 with embedded assets and WebGL 2.';
-  imports.delete(key)
- }
-}
-$('tripoButton').onclick=()=>{
- if(localModel){imports.delete(FIGHTERS[fileID].key);releaseGLB();showRole(FIGHTERS[fileID]);return}
- $('tripoInput').click()
-};
-$('tripoInput').onchange=e=>{if(e.target.files[0])displayGLB(e.target.files[0])};
-profile.addEventListener('close',releaseGLB);
-
 function showRole(f){
  showWardrobe(f);
  $('studioRole').textContent=(kong?.cast||f.id===0&&kong?'3D · ':'')+f.role+'  ·  '+f.hp+' HP'
@@ -2385,7 +2345,7 @@ function showRole(f){
 function showFile(i){
  fileID=(i+FIGHTERS.length)%FIGHTERS.length;yaw=kong&&!kong.cast ? .32 : .035;demoStart=-Infinity;drag=null;fileFrame=-100;
  getKong();
- const f=FIGHTERS[fileID];displayGLB(imports.get(f.key));
+ const f=FIGHTERS[fileID];
  profile.style.setProperty('--suit',f.color);
  $('studioIndex').textContent=String(fileID+1).padStart(2,'0')+' / '+FIGHTERS.length+'   ·   '+f.crew;
  $('studioTitle').textContent=f.name;showRole(f);
@@ -2401,11 +2361,11 @@ function zoomFile(v){
 $('inspect').onclick=()=>{zoomFile(false);showFile(selected);profile.showModal();drawStudio(performance.now())};
 $('zoom').onclick=()=>zoomFile(!closeup);
 $('studioMove').onclick=()=>{
- if(!kong?.cast||localModel)return;
+ if(!kong?.cast)return;
  taunting=false;zoomFile(false);demoStart=performance.now();drawStudio(demoStart)
 };
 $('studioTaunt').onclick=()=>{
- if(!kong?.cast||localModel)return;
+ if(!kong?.cast)return;
  taunting=true;zoomFile(true);demoStart=performance.now();drawStudio(demoStart)
 };
 $('closeStudio').onclick=()=>profile.close();
@@ -2429,7 +2389,7 @@ function drawStudio(now){
  if(now-fileFrame<(kong?.software?48:prefs.quality==='low'?32:16))return;
  const ratio=Math.min(devicePixelRatio||1,prefs.quality==='low'?1:2),w=Math.ceil(studio.clientWidth*ratio),h=Math.ceil(studio.clientHeight*ratio);
  if(!w||!h)return;
- fileFrame=now;if(localModel){localModel.draw(w,h,yaw,closeup);return}
+ fileFrame=now;
  if(studio.width!==w||studio.height!==h){studio.width=w;studio.height=h}
  const phase=(now-demoStart)/1740;
  if(kong?.cast&&phase<1&&drawKong('demo',lens,w,h,yaw,fileID,phase,taunting))return;

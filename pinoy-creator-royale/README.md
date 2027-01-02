@@ -1,6 +1,6 @@
-# Bardagulan Royale · 0.13.0
+# Bardagulan Royale · 0.13.1
 
-[Practice with Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=practice#kiko) · Tap **Jab → Jab → Kick**. Yellow marks the next button. Green confirms a hit. Kong's three hits deal 33 damage after rounding. Press **Reset** or **R** to restart at close range with the same rival.
+[Practice with Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=practice#kiko) · Tap **Jab → Jab → Kick**. Yellow marks the next button. Green confirms a hit. Kong's three hits deal 33 damage after rounding. Press **Reset** or **R** to restart at close range with the same rival.
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
@@ -8,7 +8,7 @@ Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban
 
 ## Try a signature move
 
-[Try Take Two](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=practice&drill=combo#kiko) with Kong TKO. Tap **Viral** at full meter. To compare the roster, open the 3D viewer, tap the named move and switch fighters with the arrows.
+[Try Take Two](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=practice&drill=combo#kiko) with Kong TKO. Tap **Viral** at full meter. To compare the roster, open the 3D viewer, tap the named move and switch fighters with the arrows.
 
 All 44 fighters have a different combination of windup, strike and recovery. The viewer builds each animation on first use from shared joint tracks. It preserves the move's hit timing and eases the limbs back into guard. Ponytails and scarves follow the turn. On WebGL, streaks follow the fists or feet and wet pavement reflects the fighters in Quiapo Nights. Low quality skips the reflections and streaks. Reduce flashes & shake disables moving streaks, ripple motion and extra impact effects.
 
@@ -20,15 +20,15 @@ All 44 fighters can use the following moves in Single, Ladder, Tag Team and Prac
 
 | Drill | What to do | How to defend |
 | --- | --- | --- |
-| [Grab](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=practice&drill=grab#kiko) | Step in and tap **Grab**. Throw the blocking rival behind you and gain 16 meter. | Jump, jab first or press Grab during the reach to break the hold. |
-| [Counter](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=practice&drill=counter#kiko) | Release Guard and tap **Counter** when the trainer starts a heavy. The reversal catches a standing hit 33–300 ms after the press. | Wait for the stance to expire, throw, sweep, jump in or use a bolt. |
-| [Finish](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=practice&drill=finish#kiko) | Close in. At full meter against a rival with 25% health or less, **Viral** becomes **Finish**. Tap it to start the lunge. | Jump, step away, interrupt or counter the opening strike. The attempt spends the full meter even on a miss. |
+| [Grab](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=practice&drill=grab#kiko) | Step in and tap **Grab**. Throw the blocking rival behind you and gain 16 meter. | Jump, jab first or press Grab during the reach to break the hold. |
+| [Counter](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=practice&drill=counter#kiko) | Release Guard and tap **Counter** when the trainer starts a heavy. The reversal catches a standing hit 33–300 ms after the press. | Wait for the stance to expire, throw, sweep, jump in or use a bolt. |
+| [Finish](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=practice&drill=finish#kiko) | Close in. At full meter against a rival with 25% health or less, **Viral** becomes **Finish**. Tap it to start the lunge. | Jump, step away, interrupt or counter the opening strike. The attempt spends the full meter even on a miss. |
 
 A clean opening locks both fighters into a three-hit **Pangwakas**. The round clock stops until the landing. Each fighter has a unique title and sequence built from two setup strikes and one of six closing styles. The third impact ends the opponent's health. In Tag Team a healthy reserve enters after the animation. The Finish drill resets for another attempt. In Settings, **Reduce flashes & shake** keeps the fighter card and hit count while removing camera punches, moving rays, impact particles and screen flashes.
 
 ### 3D roster
 
-[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.0&view=3d#punch)
+[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.13.1&view=3d#punch)
 
 Tap **3D · 360°** on a fighter card, then drag to turn the model. Switch between **Portrait** and **Full body**. Tap the **Viral** move to watch a full-body attack. Tap **Trash Talk** to preview the gesture and read the line. The arrows browse all 44 fighters. **Use Fighter** returns to selection with that character ready to play.
 
@@ -38,9 +38,7 @@ The 44 fictional characters share the original Kong TKO body generated in Tripo 
 
 Combat stays on the side-view plane. WebGL 2 and the software renderer use the same 3D geometry and animation clips. Software mode uses lower-resolution frames and simplified lighting and materials. A small frame cache covers common poses and the game keeps up to six costume sets ready for quick swaps. While loading or if the shared assets fail, the game can use the original 2D fighters and Kong's earlier sprite sheet.
 
-The fighter viewer accepts a self-contained GLB 2.0 with embedded textures, no Draco compression, up to 32 MB. Load Tripo GLB keeps one file locally in this tab for preview. Custom preview files do not replace the bundled skin.
-
-To prepare a model, run `python tools/tripo.py velo` with Node installed. This prints a prompt for Tripo Studio. For optional API generation install `pip install tripo3d==1.0.1` locally, set TRIPO_API_KEY privately and append `--generate` (costs credits). Resume with `--resume TASK_ID`. Keep exports outside the site. The viewer source is tools/glb-entry.js. Head construction and fabric shaders are in tools/cast.js, and tools/software.js draws the same poses without a GPU. To rebuild from this directory, install three@0.188.0 and esbuild, run `node tools/check-cast.mjs` to verify all 132 outfit combinations, facial motions and texture coordinates, then run `npx esbuild tools/glb-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=glb-viewer.js`.
+The viewer uses the bundled roster. Rotation, portrait view, all three outfits and move previews work offline once the game finishes caching.
 
 Choose from **44 illustrated parody fighters in seven crews**. Use **All crews → Playable cast** to find a fighter by name. The Kooltos has two pages with six fighters each. Use the yellow page button to switch pages. Tap a signature move to preview it, or tap **360°** to rotate the model and browse the cast. The creator directory lists inspirations separately. This fan-made game uses original designs and character references from the supplied clip. No endorsement is implied.
 
@@ -106,8 +104,8 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.13.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.13.0
+docker build -t bardagulan:0.13.1 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.13.1
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
