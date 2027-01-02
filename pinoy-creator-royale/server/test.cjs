@@ -350,3 +350,137 @@ test('a buffered down kick uses the stance at the time of the press',()=>{
  for(let i=0;i<42;i++)tick(c,i===0?{attack:'heavy'}:i===33?{attack:'kick',z:1}:{});
  assert.equal(c.actors[0].move,'sweep')
 });
+
+// Exercise both network slots, both orientations and the same 60 Hz rules as the browser.
+function atCloseRange(f,side){
+ const rival=FIGHTERS[(f.id+1)%44],sim=new Combat();
+ sim.reset(side?[rival,f]:[f,rival],[[-.62,0],[.62,0]]);
+ const a=sim.actors[side],b=sim.actors[1-side];
+ const play=(cmd={},opp={})=>sim.step(1/60,side?[opp,cmd]:[cmd,opp]);
+ return {sim,a,b,play}
+}
+test('44 fighters throw a guarding opponent across either hip and gain meter once',()=>{
+ for(const f of FIGHTERS)for(const side of [0,1]){
+  const {sim,a,b,play}=atCloseRange(f,side),dir=a.face,hits=[];
+  let top=0;
+  for(let i=0;i<55;i++){
+   play(i?{}:{attack:'grab'},{block:true});
+   hits.push(...sim.events);top=Math.max(top,b.y)
+  }
+  assert.equal(hits.length,1);assert.equal(hits[0].move,'grab');
+  assert(top>=1);assert.equal(b.y,0);assert.equal(a.face,-dir);assert.equal(b.face,dir);
+  assert.equal(a.meter,16);assert.equal(b.hp,b.data.hp-f.power*16);
+  assert.equal(sim.sequence,null);assert.equal(a.hp,f.hp)
+ }
+});
+test('simultaneous grabs break, jumping avoids a throw and jabbing interrupts it',()=>{
+ for(const side of [0,1])for(const response of [{attack:'grab'},{z:-1},{attack:'jab'}]){
+  const {sim,a,b,play}=atCloseRange(FIGHTERS[0],side),events=[];
+  for(let i=0;i<55;i++){
+   play(i?{}:{attack:'grab'},i?{}:response);events.push(...sim.events);
+   assert.equal(sim.sequence,null)
+  }
+  assert.equal(b.hp,b.data.hp);
+  if(response.attack==='grab'){assert.deepEqual(events.map(e=>e.cue),['break']);assert.equal(a.hp,a.data.hp)}
+  if(response.attack==='jab')assert(a.hp<a.data.hp)
+ }
+ const far=duel(false,1.6);for(let i=0;i<60;i++)tick(far,i?{}:{attack:'grab'});
+ assert.equal(far.actors[0].meter,0)
+});
+test('44 fighters reverse a heavy from either side, without taking the original hit',()=>{
+ for(const f of FIGHTERS)for(const side of [0,1]){
+  const {sim,a,b,play}=atCloseRange(f,side),hits=[];
+  for(let i=0;i<60;i++){
+   play(i===7?{attack:'counter'}:{},i?{}:{attack:'heavy'});
+   hits.push(...sim.events)
+  }
+  assert.equal(a.hp,f.hp);assert.equal(a.meter,22);assert.equal(b.hp,b.data.hp-f.power*21);
+  assert.deepEqual(hits.map(e=>[e.move,e.attacker]),[['counter',side]])
+ }
+});
+test('late or early parry, low, throw, airborne jab and bolt all punish a counter stance',()=>{
+ for(const [move,start] of [['jab',6],['heavy',-10],['sweep',4],['grab',0],['airjab',0],['burst',0]]){
+  const sim=duel(),[a,b]=sim.actors;
+  if(move==='airjab'){b.y=.26;b.vy=1}
+  if(move==='burst')sim.bolts.push({owner:1,x:1.3,v:-7.6,life:.92});
+  for(let i=Math.min(0,start);i<60;i++){
+   const cmd=move==='sweep'?{z:1,attack:'kick'}:move==='airjab'?{attack:'jab'}:move==='burst'?{}:{attack:move};
+   tick(sim,i===start?{attack:'counter'}:{},i===0?cmd:{});
+  }
+  assert(a.hp<a.data.hp,move);assert.equal(b.hp,b.data.hp)
+ }
+});
+test('44 unique three-impact finishes in either direction freeze time, suppress inputs and resolve once',()=>{
+ assert.equal(new Set(FIGHTERS.map(f=>f.finale.title)).size,44);
+ assert.equal(new Set(FIGHTERS.map(f=>f.finale.clips.join('/'))).size,44);
+ for(const f of FIGHTERS)for(const side of [0,1]){
+  const {sim,a,b,play}=atCloseRange(f,side),events=[];
+  a.meter=100;b.hp=b.data.hp*.25;
+  let frozen=null,held=false;
+  for(let i=0;i<200;i++){
+   play(!i?{attack:'special'}:sim.sequence?{attack:'jab',z:-1}:{},sim.sequence?{attack:'grab'}:{block:true});
+   events.push(...sim.events);
+   if(sim.sequence){
+    assert.equal(sim.sequence.kind,'finish');assert.equal(sim.sequence.owner,side);
+    frozen??=sim.time;assert.equal(sim.time,frozen);assert.equal(a.move,null);assert.equal(b.move,null);
+    assert.equal(sim.done,false);if(!b.hp)held=true
+   }
+  }
+  assert(held);assert.equal(sim.time,frozen);assert.equal(a.hp,f.hp);assert.equal(a.meter,0);
+  assert.deepEqual(events.map(e=>e.cue||e.beat),['intro',1,2,3,'land']);
+  assert.equal(a.combo,3);assert.equal(sim.lastFinish,f.finale.title);
+  assert.equal(sim.done,true);assert.equal(b.hp,0);assert.equal(sim.winner(),side)
+ }
+});
+test('full meter and quarter HP gate the finish, which can miss, be interrupted or be reversed',()=>{
+ for(const [button,meter,hp,want] of [['finish',100,.25,null],['special',99,.24,null],['special',100,.251,'special'],['special',100,.25,'finish']]){
+  const sim=duel(),[a,b]=sim.actors;a.meter=meter;b.hp=b.data.hp*hp;tick(sim,{attack:button});assert.equal(a.move,want)
+ }
+ for(const escape of ['distance','jump','counter','jab']){
+  const sim=duel(false,escape==='distance'?3:1.3),[a,b]=sim.actors;
+  a.meter=100;b.hp=1;
+  for(let i=0;i<90;i++)tick(sim,i?{}:{attack:'special'},i!==4?{}:escape==='jump'?{z:-1}:{attack:escape});
+  assert.equal(b.hp,1,escape);assert.equal(sim.lastFinish,null);assert(!sim.done);
+  if(['counter','jab'].includes(escape))assert(a.hp<a.data.hp);else assert.equal(a.meter,0)
+ }
+});
+test('tag holds both slots until the finish, then brings in the reserve exactly once',()=>{
+ const sim=new TagCombat();sim.reset(FIGHTERS.slice(0,2),[[-6.5,0],[-5.3,0]],FIGHTERS.slice(2,4));
+ sim.actors[0].meter=100;sim.actors[1].hp=1;
+ const changes=[];
+ for(let i=0;i<185;i++){
+  tick(sim,i?{tag:!!sim.sequence}:{attack:'special'},{tag:!!sim.sequence});
+  changes.push(...sim.swaps);
+  for(const a of sim.actors)assert(Math.abs(a.x)<=6.5)
+ }
+ assert.deepEqual(changes,[{side:1,name:FIGHTERS[3].name,forced:true}]);
+ assert.equal(sim.lastFinish,null);assert(!sim.done);assert.equal(sim.reserve[1].hp,0)
+});
+test('every cinematic clip has complete, finite joint tracks on the compact rig',()=>{
+ const b=read(path.join(__dirname,'..','kong-tko.glb')),size=b.readUInt32LE(12);
+ const g=JSON.parse(b.subarray(20,20+size)),clips=new Map(g.animations.map(c=>[c.name,c]));
+ assert.equal(g.meshes.length,1);assert(g.accessors[0].count<16000);assert.equal(clips.size,33);
+ const required=new Set(['grab','counter','finish','toss','caught','riposte','fall',...FIGHTERS.flatMap(f=>f.finale.clips)]);
+ for(const name of required){
+  const clip=clips.get(name);assert(clip,name);
+  if(clip.name.startsWith('ko_')||['grab','counter','finish','toss','caught','riposte','fall'].includes(name)){
+   assert.equal(clip.channels.length,18);
+   for(const s of clip.samplers){
+    const acc=g.accessors[s.output],view=g.bufferViews[acc.bufferView];
+    assert.equal(acc.count,g.accessors[s.input].count);
+    for(let i=0;i<view.byteLength;i+=4)assert(Number.isFinite(b.readFloatLE(28+size+view.byteOffset+i)))
+   }
+  }
+ }
+});
+test('private room broadcasts a server-owned grab and rejects a forged finish command',{timeout:6500},async t=>{
+ const {connect,rooms}=await fixture(t);
+ const a=await connect({type:'host'}),{code}=await receive(a);
+ const b=await connect({type:'join',code,fighter:4});await receive(b);
+ const {sim}=rooms.get(code);sim.actors[0].x=-.61;sim.actors[1].x=.61;
+ const cmd={type:'input',seq:1,x:0,z:0,block:false,attack:'grab'};
+ a.send(JSON.stringify(cmd));
+ let msg;do{msg=await receive(b)}while(!msg.sequence);
+ assert.equal(msg.sequence.owner,0);assert.equal(msg.sequence.kind,'grab');
+ b.send(JSON.stringify({...cmd,attack:'finish'}));assert.equal((await once(b,'close'))[0],1008)
+});

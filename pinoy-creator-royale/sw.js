@@ -1,5 +1,5 @@
 // No site-wide scope. A version installs only when the entire arcade is ready.
-const VERSION='0.12.1', prefix='bardagulan-arcade-', cacheName=prefix+VERSION;
+const VERSION='0.13.0', prefix='bardagulan-arcade-', cacheName=prefix+VERSION;
 const root=new URL('./',self.location.href);
 const files=['index.html','combat.js','icon-192.png','icon-512.png','manifest.webmanifest','quiapo.webp','plaza.webp','kooltos.webp','studio.webp','adventure.webp','stars.webp','guests.webp','glb-viewer.js','kong-tko.glb','faces-a.webp','faces-b.webp','kong-poses.webp'];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -12,6 +12,8 @@ async function read(url,timeout){
   if(!bytes.byteLength)throw Error('Incomplete');
   if(url.endsWith('index.html')&&!new TextDecoder().decode(bytes).includes('data-build="'+VERSION+'"'))throw Error('Mismatched release');
   if(url.endsWith('combat.js')&&!new TextDecoder().decode(bytes).includes('engine '+VERSION))throw Error('Mismatched engine');
+  if(url.endsWith('kong-tko.glb')&&bytes.byteLength!==2010516)throw Error('Mismatched fighter rig');
+  if(url.endsWith('glb-viewer.js')&&!new TextDecoder().decode(bytes).includes('viral_'))throw Error('Mismatched animation viewer');
   return new Response(bytes,{headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream'}})
  }finally{clearTimeout(timer)}
 }

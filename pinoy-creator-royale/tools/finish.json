@@ -1,0 +1,14 @@
+{
+  "viewport":[844,390],
+  "touch":true,
+  "steps":[
+    {"expectText":["#viralName","FINISH"]},
+    {"tap":".actions .viral"},
+    {"expectText":["#cutTitle","WALANG CUT"]},
+    {"visible":"#cutTag i.lit:first-child"},
+    {"capture":"cut-in"},
+    {"expectText":["#cutCall","K.O."]},
+    {"expectText":["#viralName","FINISH"]},
+    {"capture":"restored"}
+  ]
+}

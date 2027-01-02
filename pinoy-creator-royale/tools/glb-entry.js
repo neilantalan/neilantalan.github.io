@@ -45,6 +45,7 @@ export async function loadGLB(file,canvas){
 // One fixed-side stage camera. The game keeps its 2D attack ranges and hit boxes.
 import {Quaternion,OrthographicCamera, AnimationMixer, LoopOnce, SkinnedMesh, MeshBasicMaterial, BackSide} from 'three';
 import {softwareStage} from './software.js';
+import {buildSkill} from './skills.mjs';
 import {wardrobe} from './cast.js';
 export async function loadKong(fighters,styles,software=false){
  const response=await fetch('./kong-tko.glb');
@@ -53,12 +54,17 @@ export async function loadKong(fighters,styles,software=false){
  const canvas=document.createElement('canvas');
  const {scene,animations}=await new GLTFLoader().parseAsync(await file.arrayBuffer(),'');
  const skin=scene.getObjectByName('KongTKO');
- if(!skin?.isSkinnedMesh || animations.length<20)throw Error('Missing combat rig');
+ if(!skin?.isSkinnedMesh || animations.length<33)throw Error('Missing combat rig');
  skin.frustumCulled=false;
  // A dark silhouette and matte cloth keep him readable against the lit streets.
  skin.material.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
    '#include <roughnessmap_fragment>\nroughnessFactor=max(0.64,roughnessFactor);')
+   .replace('#include <opaque_fragment>',`
+    float edgeLight=pow(1.-clamp(abs(normal.z),0.,1.),3.);
+    outgoingLight+=mix(vec3(.025,.20,.29),vec3(.35,.14,.045),smoothstep(-.5,.5,normal.x))*edgeLight;
+    #include <opaque_fragment>
+   `)
  };
  const contour=new MeshBasicMaterial({color:0x101026,side:BackSide});
  contour.onBeforeCompile=shader=>{
@@ -88,7 +94,15 @@ export async function loadKong(fighters,styles,software=false){
  // poses so a second actor cannot evict the first actor's idle frame every tick.
  const frames=new Map();
  let pixels=0;
- const signatures={rush:'special',drive:'heavy',sweep:'spin',burst:'burst',lift:'rising',counter:'jab'};
+ const sources=new Map(animations.map(c=>[c.name,c]));
+ function viralClip(id){
+  const key=fighters[id].key,name='viral_'+key;
+  if(!actions.has(name)){
+   const action=mixer.clipAction(buildSkill(key,sources)).setLoop(LoopOnce,1);
+   action.clampWhenFinished=true;actions.set(name,action)
+  }
+  return name
+ }
  // Small offsets are applied in parent space and restored after drawing.
  // A full-body pose can never leak into the next fighter or animation.
  const poseBones=['ArmL','ArmR','Head','Chest'].map(name=>scene.getObjectByName(name));
@@ -103,6 +117,33 @@ export async function loadKong(fighters,styles,software=false){
   const d=(t+(fighter*1.351)%cycle)%cycle;
   return Math.max(0,1-Math.abs(d-.92)/.11)
  };
+ const feet=['FootL','FootR'].map(n=>scene.getObjectByName(n));
+ const hands=['KnuckleL','KnuckleR'].map(n=>scene.getObjectByName(n));
+ const strokes=[[],[]];
+ // Sample projected joints after skinning. The rendered canvas is already
+ // available for wet-street highlights, with no new render pass or texture.
+ const footAnchors=()=>feet.map(f=>[f.matrixWorld.elements[12],f.matrixWorld.elements[13]]);
+ function trail(ctx,a,time,unit,t){
+  const history=strokes[a.id];if(!history)return;
+  const old=history.at(-1);
+  if(old&&(time<old.time||t-old.t>.105||a.data!==old.data||a.face!==old.face))history.length=0;
+  const pair=a.data.tech==='sweep'?feet:hands;
+  if(history.at(-1)?.time!==time){
+   const tips=pair.map(b=>[b.matrixWorld.elements[12],-b.matrixWorld.elements[13]]);
+   history.push({tips,time,t,face:a.face,data:a.data});
+   if(history.length>6)history.shift()
+  }
+  ctx.save();ctx.scale(unit,unit);ctx.lineCap='round';
+  for(let j=0;j<2;j++)for(let i=1;i<history.length;i++){
+   const start=history[i-1].tips[j],end=history[i].tips[j];
+   const age=(t-history[i].t)/.10,k=Math.max(0,1-age)*Math.min(1,Math.hypot(end[0]-start[0],end[1]-start[1])*18);
+   if(k<.05)continue;
+   ctx.beginPath();ctx.moveTo(...start);ctx.lineTo(...end);
+   ctx.globalAlpha=k*.67;ctx.strokeStyle=styles[a.data.id].accent;ctx.lineWidth=.041*k;ctx.stroke();
+   ctx.strokeStyle='#fffbd6';ctx.lineWidth=.013*k;ctx.stroke()
+  }
+  ctx.restore()
+ }
  const render=(fighter,name,t,angle,width,height,cx,cy,span,lids=0,winded=false)=>{
   if(disposed||(!software&&renderer.getContext().isContextLost()))return false;
   const id=[fighter,outfits.look(fighter),name,t,angle,width,height,cx,cy,span,lids,+winded].join(':');
@@ -149,19 +190,19 @@ export async function loadKong(fighters,styles,software=false){
    const factor=Math.min(1,(software?512:880)/Math.max(w,h));
    const tallHat=['toque','topper','bucket','comet'].includes(styles[fighter].hairdo);
    const span=zoom?Math.max(tallHat?.36:.339,.32*h/w):Math.max(1.19,.73*h/w);
-   if(!render(fighter,'idle',Math.floor(t*16)%48/48,angle,Math.round(w*factor),Math.round(h*factor),0,zoom?.831+(styles[fighter].tall-1)*.65:.447,span,t?blinkAt(fighter,t):0))return false;
+   if(!render(fighter,'idle',t/3%1,angle,Math.round(w*factor),Math.round(h*factor),0,zoom?.831+(styles[fighter].tall-1)*.65:.447,span,t?blinkAt(fighter,t):0))return false;
    ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);return true
   },
   demo(ctx,w,h,angle,fighter,t,taunt=false){
    edge.visible=true;
    const factor=Math.min(1,(software?480:720)/Math.max(w,h));
-   const name=taunt?'trash':signatures[fighters[fighter].tech],sweep=Math.sin(Math.PI*t)**2;
+   const name=taunt?'trash':viralClip(fighter),sweep=Math.sin(Math.PI*t)**2;
    const facing=taunt?angle-.23*sweep:angle+Math.atan2(Math.sin(1.15-angle),Math.cos(1.15-angle))*sweep;
    const time=Math.min(1,Math.max(0,(t-.07)/.86));
    if(!render(fighter,name,time,facing,Math.round(w*factor),Math.round(h*factor),taunt?0:.085*sweep,taunt?.741+(styles[fighter].tall-1)*.59:.45,taunt?Math.max(.54,.54*h/w):Math.max(1.24,1.14*h/w)))return false;
    ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);return true
   },
-  fight(ctx,a,X,Y,scale,t,spec,low){
+  fight(ctx,a,X,Y,scale,t,spec,low,motion,wet){
    low=low||software;edge.visible=true;
    const name=a.move||(a.stun>0&&!a.block||a.fall?'hit':a.y>0?'jump':a.crouch?(a.block?'lowguard':'crouch'):a.block?'guard':a.walk?'walk':'idle');
    let time=0;
@@ -170,17 +211,22 @@ export async function loadKong(fighters,styles,software=false){
     time=dt<0?.45*a.elapsed/impact:dt<.04?.45+dt*1.25:.5+.5*(dt-.04)/(duration-impact-.04)
    }else if(name==='walk')time=(t/.56%1)*(a.walk<0?-1:1)+1;
    else if(name==='idle')time=(t/(1.9+(a.data.id%5)*.13)+a.data.id*.075)%1;
-   const quantize=a.move?(low?12:24):name==='idle'?(low?6:10):low?9:18;
-   time=Math.round((name==='walk'?time%1:time)*quantize)/quantize;
+   // Sample attacks directly from the combat clock. Only cache cyclic poses.
+   if(a.pose!==undefined)time=a.pose;
+   if(!a.move){
+    const rate=name==='idle'?(low?8:14):(low?14:28);
+    time=Math.round((name==='walk'?time%1:time)*rate)/rate
+   }
+   time=Math.min(1,Math.max(0,time));
    const height=low?256:Math.min(512,Math.max(320,Math.ceil(scale*3.4/64)*64));
-   const clip=name==='special'?signatures[a.data.tech]:name;
+   const clip=name==='special'?viralClip(a.data.id):name;
    const winded=name==='idle'&&a.hp<a.data.hp*.3;
-   const lids=name==='idle'&&blinkAt(a.data.id,t)>.36?1:0;
+   const lids=name==='idle'?Math.round(4*blinkAt(a.data.id,t))*.25:0;
    const cacheKey=[a.data.id,outfits.look(a.data.id),clip,time,height,lids,+winded].join('/');
-   let draw=frames.get(cacheKey);
+   let draw=frames.get(cacheKey),anchors=draw?.anchors;
    if(!draw){
     if(!render(a.data.id,clip,time,1.03,height*1.25,height,.03,.50,1.32,lids,winded))return false;
-    draw=canvas;
+    draw=canvas;anchors=footAnchors();
     if(!a.move&&!lids){
      const area=canvas.width*canvas.height,limit=low?1600000:4800000;
      let recycled;
@@ -191,13 +237,40 @@ export async function loadKong(fighters,styles,software=false){
      draw=recycled||document.createElement('canvas');
      draw.width=canvas.width;draw.height=canvas.height;
      draw.getContext('2d').drawImage(canvas,0,0);
-     frames.set(cacheKey,draw);pixels+=area
+     draw.anchors=anchors;frames.set(cacheKey,draw);pixels+=area
     }
    }else{frames.delete(cacheKey);frames.set(cacheKey,draw)}
    const unit=scale*2.35;
    ctx.save();ctx.translate(X,Y);ctx.scale(a.face,1);
    if(a.fall){ctx.translate(0,-unit*.112*a.fall);ctx.rotate(-1.49*a.fall)}
    if(a.entry>0)ctx.translate(-a.entry*a.entry*scale*1.92,0);
+   const x=-.795*unit,w=1.65*unit;
+   if(wet&&!low&&a.y<.35){
+    // The street only reflects near the floor. Split highlights on paving joints.
+    ctx.save();ctx.translate(0,.007*unit);ctx.scale(1,-.72);
+    let offset=0;
+    for(let k=0;k<5;k++){
+     const h=.047+.023*k,sy=1.16-offset-h;
+     ctx.globalAlpha=(.225-k*.044)*(1-a.y/.35);
+     const shift=motion?.007*Math.sin(t*3+k*7):0;
+     ctx.drawImage(draw,0,sy/1.32*draw.height,draw.width,h/1.32*draw.height,x+shift*unit,(-offset-h)*unit,w,h*unit);
+     offset+=h+.012
+    }
+    ctx.restore()
+   }
+   if(a.y<.22&&name!=='fall'&&name!=='caught'){
+    ctx.save();ctx.scale(unit,unit*.18);
+    for(const [x,y] of anchors){
+     if(y>.18)continue;
+     ctx.globalAlpha=.64*(1-a.y/.22)*Math.min(1,(.18-y)/.11);
+     const shadow=ctx.createRadialGradient(x,0,.01,x,0,.147);
+     shadow.addColorStop(0,'#020010');shadow.addColorStop(1,'#03011200');
+     ctx.fillStyle=shadow;ctx.fillRect(x-.15,-.15,.3,.3)
+    }
+    ctx.restore()
+   }
+   if(!low&&motion&&name==='special'&&time>.15&&time<.76)trail(ctx,a,time,unit,t);
+   else if(strokes[a.id])strokes[a.id].length=0;
    ctx.drawImage(draw,-.795*unit,-1.16*unit,1.65*unit,1.32*unit);
    ctx.restore();return true
   },

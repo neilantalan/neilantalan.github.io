@@ -12,6 +12,11 @@ export function softwareStage(canvas,skin,outfits){
   const src=g.getImageData(0,0,c.width,c.height);
   c.width=c.height=1;textures.set(map,src);return src
  }
+ // Bilinear filtering only on the visible paint. Keep the cheaper sampling
+ // path for clothes and ornaments, where a face texture is never visible.
+ function filter(src,i,W,x,y){
+  return (src[i]*(1-x)+src[i+4]*x)*(1-y)+(src[i+W*4]*(1-x)+src[i+W*4+4]*x)*y
+ }
  const sd=v=>min(255,Math.sqrt(max(0,v))*267);
  function colors(geo){
   const old=attributes.get(geo);
@@ -89,6 +94,11 @@ export function softwareStage(canvas,skin,outfits){
      let r=src[index],g=src[index+1],blue=src[index+2];
      if(head){
       const alpha=tint[vA+3]*l+tint[vB+3]*u+tint[vC+3]*v,rest=1-alpha;
+      if(alpha>0){
+       const s=max(0,min(W-1.001,u0+ux*u+uy*v-.5)),t=max(0,min(H-1.001,v0+vx*u+vy*v-.5));
+       const i=4*((t|0)*W+(s|0)),fx=s-(s|0),fy=t-(t|0);
+       r=filter(src,i,W,fx,fy);g=filter(src,i+1,W,fx,fy);blue=filter(src,i+2,W,fx,fy)
+      }
       r=r*alpha+rest*(tint[vA]*l+tint[vB]*u+tint[vC]*v);
       g=g*alpha+rest*(tint[vA+1]*l+tint[vB+1]*u+tint[vC+1]*v);
       blue=blue*alpha+rest*(tint[vA+2]*l+tint[vB+2]*u+tint[vC+2]*v)

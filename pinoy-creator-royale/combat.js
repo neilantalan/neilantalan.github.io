@@ -1,4 +1,4 @@
-// Bardagulan Royale engine 0.12.1 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.13.0 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
@@ -111,7 +111,67 @@ const STYLES=records.map(row=>{
 
 // Side-view simulation. Direction samples use a number pad seen from the player.
 // The vertical axis (-1 up, +1 down) never changes the depth of a fighter.
+// Named closers. The first two beats are authored per fighter. The last is
+// a new full-body clip based on the fighter's style, shared by every costume.
+const closers={
+ kiko:['Walang Cut','jab','kick'],
+ aya:['Splice Queen','sweep','jab'],
+ barya:['Tubong Panalo','heavy','lowjab'],
+ jet:['Ilaw ng Maynila','jab','spin'],
+ nina:['Huling Sayaw','spin','kick'],
+ pao:['Panorama','lowjab','spin'],
+ punch:['One Last Bit','jab','heavy'],
+ luz:['Bawi sa Banat','jab','kick'],
+ ben:['Tawanan sa Likod','kick','jab'],
+ bim:['Huling Tugma','spin','jab'],
+ suki:['Standing Ovation','jab','sweep'],
+ sketch:['Eksena Finale','lowjab','kick'],
+ bea:['Bilis Bihis','kick','lowjab'],
+ ding:['Wasak ang Set','spin','heavy'],
+ lino:['Baligtad ang Mundo','sweep','heavy'],
+ scout:['Tuktok ng Bundok','kick','spin'],
+ mina:['Langit ang Dulo','lowjab','kick'],
+ nico:['Daluyong','heavy','jab'],
+ meme:['Bagyong Banat','jab','spin'],
+ tala:['Todo Birada','spin','jab'],
+ tobi:['Replay Mo Ito','kick','spin'],
+ iron:['Bakal na Kamao','lowjab','heavy'],
+ chef:['Liyab ng Kusina','kick','heavy'],
+ pixel:['Frame Perfect','lowjab','spin'],
+ tanso:['Sold na Sold','heavy','jab'],
+ vera:['Buhat sa Ulap','heavy','kick'],
+ diva:['Huling Nota','spin','kick'],
+ alab:['Apoy ng Sili','heavy','spin'],
+ riff:['Bass Drop','heavy','kick'],
+ pia:['Padyak sa Entablado','sweep','kick'],
+ cue:['Wakas sa Dilim','jab','heavy'],
+ gulo:['Kalye Chaos','kick','jab'],
+ jay:['Bagsak ang Ilaw','heavy','spin'],
+ jas:['Ulan ng Rosas','sweep','jab'],
+ laj:['Peryang Kumukulog','sweep','heavy'],
+ bill:['Isang Kisap','spin','lowjab'],
+ doc:['Hatol ng Panahon','jab','heavy'],
+ kev:['Hari ng Kanto','lowjab','heavy'],
+ velo:['Boses ng Bayan','kick','lowjab'],
+ buro:['Bigat ng Handa','kick','spin'],
+ dudut:['Huling Kumpas','jab','heavy'],
+ rich:['Director’s Cut','jab','spin'],
+ issa:['Sipa ng Araw','spin','jab'],
+ beth:['Lakas ng Tahanan','heavy','jab']
+};
+for(const f of FIGHTERS){
+ const [title,open,link]=closers[f.key];
+ f.finale={title,clips:[open,link,'ko_'+f.tech]}
+}
+const canFinish=(a,b)=>!!b&&a.meter>=100&&b.hp>0&&b.hp<=b.data.hp*.25;
+const parries=(a,t,m)=>t.move==='counter'&&t.elapsed>=.033&&t.elapsed<=.30&&
+ !m.low&&!m.air&&(a.x-t.x)*t.face>=-.08;
+const beats={grab:[.51],counter:[.24],finish:[.62,1.08,1.74]};
+const lengths={grab:.67,counter:.46,finish:2.57};
 const MOVES={
+ grab:   {damage:16,reach:1.48,impact:.16,duration:.62,stun:.33,gain:16},
+ counter:{damage:21,reach:0,impact:.30,duration:.76,stun:.18,gain:22},
+ finish: {reach:2.18,impact:.31,duration:.87,dash:.42,gain:0},
  jab:    {damage:8, reach:1.70,impact:.10,duration:.29,stun:.25,gain:13,push:.17,high:true},
  kick:   {damage:14,reach:2.14,impact:.19,duration:.46,stun:.28,gain:18,push:.40},
  heavy:  {damage:19,reach:1.98,impact:.30,duration:.60,stun:.32,gain:22,push:.62},
@@ -129,7 +189,7 @@ const MOVES={
 const direction=(x,z)=>5+x-3*z;
 const relative=(n,dir)=>dir>0?n:n+[0,2,0,-2,2,0,-2,2,0,-2][n];
 const params=a=>a.move==='special'?a.data.finisher:MOVES[a.move];
-const buttons=['jab','kick','heavy','trash','special'];
+const buttons=['grab','counter','jab','kick','heavy','trash','special'];
 const ATTACK_BUFFER=.235, JUMP_BUFFER=.12;
 function sample(a,n){
  if(a.lastDir===n)return;
@@ -159,7 +219,7 @@ function createActor(data,id,x){
 class Combat {
  reset(entries,positions){
   this.actors=entries.map((data,id)=>createActor(data,id,positions[id][0]));
-  this.time=60;this.done=false;this.events=[];this.bolts=[]
+  this.time=60;this.done=false;this.sequence=null;this.lastFinish=null;this.events=[];this.bolts=[]
  }
  target(a){let t=null,d=Infinity;for(const b of this.actors)if(b!==a&&b.hp>0&&Math.abs(b.x-a.x)<d){t=b;d=Math.abs(b.x-a.x)}return t}
  tickActor(a,cmd,dt){
@@ -193,17 +253,24 @@ class Combat {
   }
   // Resolve a buffered kick when it can start. The second jab may still be
   // winding up at the moment the button is pressed.
-  const follow=a.buffer?.move==='kick'&&a.duo>0?'ender':a.buffer?.move;
+  let follow=a.buffer?.move==='kick'&&a.duo>0?'ender':a.buffer?.move;
+  if(follow==='special'){
+   if(a.meter<100){a.buffer=null;follow=null}
+   else if(canFinish(a,t))follow='finish'
+  }
   const cancel=a.landed&&a.move==='jab'&&a.elapsed>=.14&&['jab','kick','heavy','ender','burst','spin','rising'].includes(follow);
   if(follow&&(!a.move||cancel)&&!cmd.block&&!!a.y===!!MOVES[follow].air){
    a.move=follow;a.elapsed=0;a.hit=false;a.landed=false;a.jump=a.buffer=null;a.crouch=!!params(a).low;
    if(follow==='trash')a.trashCD=MOVES.trash.cooldown;
-   if(follow==='special')a.meter=0;
+   if(follow==='special'||follow==='finish')a.meter=0;
+   if(follow==='grab'||follow==='counter'||follow==='finish'){
+    a.moveLabel=follow==='grab'?'GRAB':follow==='counter'?'COUNTER':'PANGWAKAS';a.labelTime=params(a).duration
+   }
    if(follow!=='jab'){a.duo=0;a.jabs=0}
    if(params(a).title){a.moveLabel=params(a).title;a.labelTime=.95}
   }
   if(!a.move&&!a.y){
-   a.block=!!cmd.block||x===-a.face&&!!t&&((!!t.move&&t.move!=='trash')||this.bolts.some(b=>b.owner!==a.id));
+   a.block=!!cmd.block||x===-a.face&&!!t&&((!!t.move&&!['trash','grab','counter'].includes(t.move))||this.bolts.some(b=>b.owner!==a.id));
    if(!a.crouch&&!a.block){a.x+=x*a.data.speed*dt;a.walk=x*a.face}
   }
   if(!a.move)return;
@@ -212,7 +279,78 @@ class Combat {
   a.elapsed+=dt;
   if(a.move==='rising'&&!a.hit&&a.elapsed>=m.impact){a.vy=5.25;a.y=.05;a.vx=a.face*.74}
  }
+ // A lock is deterministic and server-owned. Neither side can act or tag
+ // during the paired animation. Stage bounds also apply at corners.
+ pair(a,t,kind){
+  const dir=Math.sign(t.x-a.x)||a.face;
+  const center=clamp((a.x+t.x)/2,-5.05,5.05);
+  this.sequence={kind,owner:a.id,target:t.id,dir,center,elapsed:0,beat:0,
+   duration:lengths[kind],hp:t.hp,fromA:a.x,fromB:t.x};
+  this.bolts=[];
+  if(t.move==='trash'&&!t.hit)this.events.push({attacker:t.id,target:a.id,damage:0,move:'trash',interrupted:true});
+  for(const q of [a,t]){
+   Object.assign(q,{move:null,buffer:null,jump:null,motion:[],walk:0,block:false,crouch:false,
+    labelTime:0,stun:0,hit:false,landed:false,jabs:0,duo:0,vy:0,vx:0,y:0});
+  }
+  t.combo=t.comboTime=0;a.face=dir;t.face=-dir;
+  if(kind==='finish'){
+   a.combo=a.comboTime=0;
+   this.events.push({attacker:a.id,target:t.id,move:'finish',cue:'intro'})
+  }
+ }
+ sequenceStep(dt){
+  const s=this.sequence,a=this.actors[s.owner],b=this.actors[s.target];
+  const {kind,dir,center}=s;
+  const time=s.elapsed=Math.min(s.duration,s.elapsed+dt),marks=beats[kind];
+  const curve=n=>{n=clamp(n,0,1);return n*n*(3-2*n)};
+  const approach=curve(time/.15);
+  let ax=-.54,bx=.54;
+  if(kind==='grab'){
+   // Pull into the grip, pivot over the hip, land on the other side.
+   const u=clamp((time-.095)/.415,0,1);
+   ax+=.93*curve(u);bx-=1.49*curve(u);
+   const bounce=clamp((time-.51)/.16,0,1);
+   b.y=1.02*4*u*(1-u)+.105*4*bounce*(1-bounce);
+  }else if(kind==='counter'){
+   ax=-.53-.13*Math.sin(Math.PI*clamp(time/.22,0,1));
+   bx=.55+.77*curve((time-.24)/.18);
+  }else{
+   const launch=clamp((time-1.74)/.54,0,1);
+   const recoil=(x,d)=>Math.sin(clamp((time-x)/d,0,1)*Math.PI);
+   ax=-.67+.17*recoil(.38,.49)+.21*recoil(.85,.45)+.32*curve((time-1.45)/.29);
+   bx=.56+.22*recoil(.62,.39)+.31*recoil(1.08,.5)+.86*curve(launch);
+   const bounce=clamp((time-2.28)/.20,0,1);
+   b.y=4*launch*(1-launch)*(a.data.tech==='lift'?1.21:a.data.tech==='sweep'?.39:.78)+.085*4*bounce*(1-bounce);
+   if(!s.landed&&time>=2.28){
+    s.landed=true;
+    this.events.push({attacker:a.id,target:b.id,move:kind,cue:'land',contact:center+bx*dir})
+   }
+  }
+  a.x=s.fromA+(center+ax*dir-s.fromA)*approach;
+  b.x=s.fromB+(center+bx*dir-s.fromB)*approach;
+  for(const q of [a,b]){
+   q.flash=Math.max(0,q.flash-dt);
+   q.trashCD=Math.max(0,q.trashCD-dt)
+  }
+  while(s.beat<marks.length&&time>=marks[s.beat]){
+   const beat=++s.beat,fin=kind==='finish',m=MOVES[kind];
+   const damage=Math.min(b.hp,fin?(beat===3?b.hp:s.hp*(beat===1?.18:.24)):m.damage*a.data.power);
+   b.hp=Math.max(0,b.hp-damage);b.flash=.12;
+   a.combo++;a.comboTime=1.12;a.landed=true;
+   a.meter=Math.min(100,a.meter+m.gain);b.meter=Math.min(100,b.meter+7);
+   this.events.push({attacker:a.id,target:b.id,move:kind,beat,block:false,damage,side:kind==='grab'?-dir:dir,
+    contact:b.x+(kind==='grab'?.14:-.21)*dir,height:kind==='grab'?.33:
+     fin&&['lowjab','sweep','ko_sweep'].includes(a.data.finale.clips[beat-1])?.67:1.35})
+  }
+  if(time<s.duration)return;
+  this.sequence=null;
+  b.y=0;b.stun=kind==='grab'?.33:.18;
+  if(kind==='finish'){b.fall=1;this.lastFinish=a.data.finale.title}
+  a.face=Math.sign(b.x-a.x)||dir;b.face=-a.face;
+  this.done=this.time<=0||this.actors.filter(q=>q.hp>0).length<=1
+ }
  strike(a,t,move,m,projectile=false){
+  if(!projectile&&parries(a,t,m)){this.pair(t,a,'counter');return}
   const blocked=t.block&&move!=='special'&&(!m.low||t.crouch)&&(!m.air||!t.crouch);
   const damage=m.damage*a.data.power*(blocked?.20:1);
   t.hp=Math.max(0,t.hp-damage);t.flash=.14;t.stun=blocked?.09:m.stun;
@@ -232,13 +370,30 @@ class Combat {
   this.events.push({attacker:a.id,target:t.id,damage,block:blocked,move,side,contact,height:t.y+(m.low?.51:m.air?1.76:['kick','ender','spin'].includes(move)?1.05:1.39)})
  }
  impact(a){
-  if(!a.move||a.hp<=0)return;
+  if(this.sequence||!a.move||a.hp<=0)return;
   const m=params(a),t=this.target(a),move=a.move;
   if(!a.hit&&a.elapsed>=m.impact){
    a.hit=true;
    if(!t)return;
    const dx=t.x-a.x,near=Math.abs(dx)<=m.reach&&dx*a.face>=-.08;
-   if(move==='burst'){
+   if(move==='counter'){
+    a.moveLabel='OPEN';a.labelTime=m.duration-m.impact
+   }else if(move==='grab'){
+    if(near&&!t.y&&!t.stun){
+     if(t.move==='grab'&&!t.hit){
+      for(const q of [a,t]){
+       q.move=null;q.stun=.19;q.x-=q.face*.31;q.buffer=null;
+       q.moveLabel='BREAK';q.labelTime=.58
+      }
+      this.events.push({attacker:a.id,target:t.id,move,damage:0,cue:'break'})
+     }else this.pair(a,t,move)
+    }else{a.moveLabel='MISS';a.labelTime=.4}
+   }else if(move==='finish'){
+    if(near&&!t.y){
+     if(parries(a,t,m))this.pair(t,a,'counter');
+     else this.pair(a,t,move)
+    }else{a.moveLabel='MISS';a.labelTime=.54}
+   }else if(move==='burst'){
     this.bolts.push({owner:a.id,x:a.x+a.face*.68,v:a.face*7.6,life:.92,color:a.data.color})
    }else if(move==='trash'){
     const block=near&&t.block;
@@ -256,9 +411,13 @@ class Combat {
  }
  step(dt,inputs){
   this.events=[];if(this.done)return;
+  if(this.sequence){this.sequenceStep(dt);return}
   this.time=Math.max(0,this.time-dt);
   for(const a of this.actors)this.tickActor(a,inputs[a.id]||{},dt);
-  for(const a of this.actors)this.impact(a);
+  // Simultaneous strike and grab: a strike stuffs the reach on either side.
+  for(const a of this.actors)if(a.move!=='grab')this.impact(a);
+  for(const a of this.actors)if(a.move==='grab')this.impact(a);
+  if(this.sequence)return;
   for(const b of this.bolts){
    b.x+=b.v*dt;b.life-=dt;
    const a=this.actors[b.owner],t=this.target(a);
@@ -293,10 +452,11 @@ class TagCombat extends Combat {
  }
  swap(i,forced=false){
   const a=this.actors[i],b=this.reserve[i];
-  if(!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block||a.y>0)))return false;
+  if(this.sequence||!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block||a.y>0)))return false;
   Object.assign(b,{x:a.x,z:0,y:0,vy:0,vx:0,face:a.face,crouch:false,lastDir:5,buffer:null,jump:null,motion:[],jabs:0,duo:0,labelTime:0,block:false,walk:0,move:null,stun:0,
     launch:0,flash:0,elapsed:0,combo:0,comboTime:0,hit:false,entry:.38});
   this.bolts=this.bolts.filter(q=>q.owner!==i);this.actors[i]=b;this.reserve[i]=a;this.tagWait[i]=6;
+  if(forced)this.lastFinish=null;
   this.swaps.push({side:i,name:b.data.name,forced});return true
  }
  step(dt,inputs){
@@ -308,6 +468,7 @@ class TagCombat extends Combat {
    if(inputs[i]?.tag)this.swap(i)
   }
   super.step(dt,inputs);
+  if(this.sequence)return;
   for(const i of [0,1])if(!this.actors[i].hp)this.swap(i,true);
   this.done=this.time<=0||this.actors.some(a=>a.hp<=0)
  }
@@ -317,6 +478,6 @@ class TagCombat extends Combat {
  }
 }
 
-return {CREWS,STYLES,FIGHTERS,MOVES,Combat,TagCombat}
+return {CREWS,STYLES,FIGHTERS,MOVES,Combat,TagCombat,canFinish}
 })();
 if(typeof module==='object')module.exports=ArcadeCombat;

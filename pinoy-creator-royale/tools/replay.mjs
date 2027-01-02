@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {once} from 'node:events';
+import {checkImpact} from './check-impact.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const runner=process.argv[2]?resolve(process.argv[2]):join(root,'.agents/skills/web-game-playtest/scripts/playtest.mjs');
@@ -32,16 +33,17 @@ const server=createServer((req,res)=>{
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 try{
- for(const [name,portrait] of [['practice',false],['practice',true],['playtest',false]]){
+ for(const [name,portrait] of [['practice',false],['practice',true],['finish',false],['playtest',false]]){
   const scenario=JSON.parse(readFileSync(join(root,'tools',name+'.json'),'utf8'));
   if(portrait)scenario.viewport.reverse();
   const id=portrait?'portrait':name;
   const plan=join(out,id+'.json');
   writeFileSync(plan,JSON.stringify(scenario,null,2));
-  const url='http://127.0.0.1:'+server.address().port+'/'+(name==='practice'?'?view=practice':'')+'#kiko';
+  const url='http://127.0.0.1:'+server.address().port+'/'+(name==='finish'?'?view=practice&drill=finish':name==='practice'?'?view=practice':'')+'#kiko';
   const child=spawn(process.execPath,[runner,url,'--plan',plan,'--out',join(out,id),'--timeout-ms','60000'],
    {stdio:'inherit',cwd:root});
   const [status]=await once(child,'exit');
   if(status!==0)process.exitCode=1
  }
+ await checkImpact('http://127.0.0.1:'+server.address().port+'/',out);
 }finally{server.close()}

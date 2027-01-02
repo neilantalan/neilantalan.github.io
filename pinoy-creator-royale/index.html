@@ -548,13 +548,89 @@ option,optgroup{background:#222a43;color:white}
 .bar:before{content:"";display:block;position:absolute;inset:0;right:auto;width:var(--trail,100%);background:#fff0ae}
 .cpu .bar:before{left:auto;right:0}
 .bar>div{position:relative;transition:none}
-</style></head><body data-build="0.12.1" data-rooms="off">
+/* Three thumb rows. The throw shares space with the two defensive inputs. */
+#controls .actions{grid-template-rows:repeat(2,var(--size)) max(36px,calc(var(--size)*.74))}
+#controls .actions .grab{grid-area:2/1;color:#ffb28e;border-color:#ff9160}
+#controls .actions .counter{grid-area:3/1/4/2;color:#94efff;border-color:#57dbff;background:#0c3249ef;font-size:clamp(9px,calc(var(--size)*.17),13px);border-radius:11px}
+#controls .actions .trash{grid-area:3/2/4/4;font-size:clamp(10px,calc(var(--size)*.21),14px)}
+#controls .actions .trash small{margin-left:3px}
+#controls .actions #tagBtn{grid-area:3/2;border-radius:11px}
+#controls.tag .actions #trash{grid-area:3/3;flex-direction:column;border-radius:11px}
+#controls.tag .actions #trash small{margin:0}
+#controls .actions .viral.closer{background:linear-gradient(145deg,#fffbd0,#ffda56 52%,#ff8f39);border-color:#fffcd0;box-shadow:0 0 0 2px #d36930,0 0 18px #ffd24c9c,inset 0 -3px 0 #92401955;font-size:clamp(10px,calc(var(--size)*.215),15px)}
+#controls .actions .control.down{background:#ffce47;color:#171430}
+#controls .actions .control.down small{color:#171430}
+#controls #drills{appearance:none;position:absolute;pointer-events:auto;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:104px;height:34px;line-height:1.1;text-align:center;text-align-last:center;color:#ffeaae;border:1px solid #ffc948b0;background:#231c2aef;border-radius:9px;font-size:11px;font-weight:900;text-transform:uppercase;padding:0 3px}
+#controls.drill #pause{left:calc(50% + 58px)}
+#controls #resetDrill{right:calc(50% + 58px)}
+#coach.assist{color:#fdf5cc;gap:7px;font-size:clamp(10px,1.65vh,14px)}
+#coach.assist #instruction{color:#92e7ff;padding:2px 5px}
+#coach.assist #instruction.now{background:#ffcb42;color:#131633;border-radius:3px}
+#coach.assist #coachScore{border-left:1px solid #ffffff47;padding-left:8px}
+#hud .skill{max-width:100%;line-height:1.12}
+#hud .skill[data-action="counter"]{color:#7df4ff}
+#hud .skill[data-action="grab"]{color:#ffac79}
+#finishGuide{color:#ffdb72;font-weight:900}
+@media(max-aspect-ratio:1/1){
+ #controls #drills{bottom:1.7vh}
+ #controls .actions .counter{font-size:clamp(9px,calc(var(--size)*.173),13px)}
+ #controls .actions .trash{font-size:clamp(10px,calc(var(--size)*.2),14px)}
+ #controls .actions{--size:min(16.5vw,8.75vh)}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #controls.drill #resetDrill,#controls.drill #pause{font-size:10px;padding:0 6px}
+ #controls #drills{width:79px;font-size:10px}
+ #controls.drill #pause{left:calc(50% + 43px)}
+ #controls #resetDrill{right:calc(50% + 43px)}
+ #controls.drill .actions{right:6px}
+ #controls .actions .counter{font-size:8px;letter-spacing:-.04em}
+}
+@media(orientation:landscape) and (max-width:550px){
+ #controls.drill .actions{--size:clamp(33px,8.1vw,41px);gap:3px}
+ #controls.drill .pad{left:6px;--pad:22vw}
+ #controls.drill #resetDrill svg,#controls.drill #pause i{display:none}
+ #controls.drill #pause,#controls.drill #resetDrill{padding-inline:4px}
+}
+@media(min-aspect-ratio:1/1){#climax.long #cutTitle{font-size:min(4vw,7.9vh)}}
+@media(max-aspect-ratio:1/1){#climax.long #cutTitle{font-size:min(6.75vw,4.8vh)}}
+/* Live combat camera with a fighter-specific title card. */
+body.closing #hud,body.closing #controls,body.closing #diagnostics,body.closing #cinema{visibility:hidden}
+#climax{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;color:#fff9da;font-family:"Arial Black","DejaVu Sans",sans-serif;font-weight:1000;text-transform:uppercase;isolation:isolate;background:linear-gradient(90deg,#090922 0%,transparent 36%),linear-gradient(#03061777,transparent 22%,transparent 70%,#08081adb)}
+#climax:before,#climax:after{position:absolute;content:"";height:4.5%;left:0;right:0;background:#08081b;z-index:2}
+#climax:before{top:0;border-bottom:1px solid #fcdc7052}
+#climax:after{bottom:0;border-top:1px solid #fcdc7052}
+#cutArt{position:absolute;inset:4.5% auto 4.5% 0;width:31%;clip-path:polygon(0 0,100% 0,70% 100%,0 100%);background:#ffcd43}
+#cutArt canvas{width:100%;height:100%;object-fit:cover;object-position:53% 34%;clip-path:polygon(0 0,98% 0,68% 100%,0 100%)}
+#cutArt:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100f27 0%,transparent 63%),linear-gradient(120deg,transparent 50%,var(--ink) 105%);clip-path:inherit}
+#cutText{position:absolute;left:3.7%;bottom:9%;transform:skewX(-9deg);text-shadow:0 .075em 0 #411831,0 0 14px #0a0517}
+#cutName{display:inline-block;font-size:clamp(12px,1.48vw,30px);background:#ffc840;color:#14142b;text-shadow:none;padding:.18em .68em;letter-spacing:.03em;box-shadow:4px 4px 0 var(--ink)}
+#cutTitle{font-size:clamp(25px,min(4.6vw,9vh),92px);letter-spacing:-.06em;line-height:1.06;max-width:69vw;display:block;margin-top:.15em;overflow-wrap:break-word}
+#cutTag{position:absolute;right:4%;top:9%;display:flex;align-items:center;gap:7px;font-size:clamp(11px,1.36vw,22px);letter-spacing:.16em;text-shadow:1px 2px 3px #080616}
+#cutTag i{height:.83em;width:.78em;background:#101025bb;border:1px solid #f7d285;transform:skewX(-20deg)}
+#cutTag i.lit{background:#ffd546;box-shadow:0 0 8px #ffa83f}
+#cutCall{position:absolute;right:4%;bottom:9%;color:#ffd348;font-size:min(10vw,17vh);line-height:.92;letter-spacing:-.065em;text-shadow:0 .056em 0 #dc4932,0 .09em 0 #251435,0 0 .25em #4a130b;transform:skewX(-12deg)}
+@media(max-aspect-ratio:1/1){
+ #climax{background:linear-gradient(0deg,#0b071ff5,transparent 33%,transparent 68%,#0a0922ba)}
+ #cutArt{inset:0 0 auto;width:100%;height:27%;clip-path:polygon(0 0,100% 0,100% 73%,0 100%)}
+ #cutArt canvas{object-position:50% 38%;clip-path:polygon(0 0,100% 0,100% 70%,0 97%)}
+ #cutTag{top:26.5%;font-size:clamp(10px,2.9vw,17px)}
+ #cutText{left:6%;bottom:10%}
+ #cutTitle{font-size:clamp(22px,7.9vw,55px);max-width:91vw}
+ #cutCall{bottom:22%;font-size:min(18vw,10vh)}
+ #cutTitle{font-size:min(7.7vw,5vh)}
+}
+
+#steps{display:flex;gap:4px;align-items:center}
+#instruction{white-space:normal;text-align:center}
+#coach.assist{max-width:70vw}
+@media(max-aspect-ratio:1/1){#coach.assist{max-width:96vw;width:max-content}}
+</style></head><body data-build="0.13.0" data-rooms="off">
 <canvas id="world"></canvas>
 <section id="menu" aria-label="Fighter selection">
  <div class="shell">
   <header class="mast">
    <div class="wordmark">BARDAGULAN <span>ROYALE</span></div>
-   <div class="record"><span id="wins">0 wins</span><small>v0.12.1</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
+   <div class="record"><span id="wins">0 wins</span><small>v0.13</small><button id="options" aria-label="Game settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg></button></div>
   </header>
   <div class="lineup">
    <div class="poster" id="poster">
@@ -653,8 +729,14 @@ option,optgroup{background:#222a43;color:white}
 </dialog>
 
 <div id="hud">
-<div id="coach" hidden aria-label="Practice combo"><b>JAB</b>›<b>JAB</b>›<b>KICK</b><span id="coachScore"></span></div><div class="quip" id="quip0" role="status" hidden><span lang="fil"></span><small></small></div><div class="quip" id="quip1" role="status" hidden><span lang="fil"></span><small></small></div><div class="side"><div class="headIcon" id="ppic"></div><div id="pname" class="name"></div><div id="pcrew" class="crew"></div><div class="bar"><div id="php"></div></div><div class="meter"><div id="pm"></div></div><div id="r0" class="reserve" hidden></div><b class="chain" id="chain0" hidden></b><b class="skill" id="skill0" hidden></b></div><div class="timer"><span id="time">60</span><small id="roundLabel">1 v 1</small></div><div class="side cpu"><div class="headIcon" id="cpic"></div><div id="cname" class="name"></div><div id="ccrew" class="crew"></div><div class="bar"><div id="chp"></div></div><div class="meter"><div id="cm"></div></div><div id="r1" class="reserve" hidden></div><b class="chain" id="chain1" hidden></b><b class="skill" id="skill1" hidden></b></div><div class="stageName" id="stageName"></div><div class="callout" id="callout">LABAN!</div></div>
-<div id="controls"><div id="training" hidden><span id="inputs"></span></div><div class="pad" role="group" aria-label="Eight-way controller"><button class="control up" data-act="up" aria-label="Jump"><span>JUMP</span></button><button class="control left" data-act="left" aria-label="Move left">◀︎</button><span class="center"><i id="stick"></i></span><button class="control right" data-act="right" aria-label="Move right">▶︎</button><button class="control downarrow" data-act="down" aria-label="Crouch"><span>CROUCH</span></button></div><div class="actions"><button class="control heavy" data-act="heavy">HEAVY<small>H</small></button><button class="control" id="tagBtn" data-act="tag" hidden>TAG<small id="tagTimer">U</small></button><button class="control jab" data-act="jab">JAB<small>J</small></button><button class="control kick" data-act="kick">KICK<small>K</small></button><button class="control guard" data-act="block">GUARD<small>L · HOLD</small></button><button class="control viral" data-act="special">VIRAL<small>I · METER</small></button><button class="control trash" id="trash" data-act="trash" aria-label="Trash Talk" title="Taunt for Viral meter. Guard stops taunts.">TRASH TALK<small>T</small></button></div><button id="resetDrill" hidden aria-label="Reset practice at close range" title="Reset practice (R)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 3v6h6M3.5 8A7 7 0 1 1 4 14"/></svg>RESET</button><button id="pause" aria-label="Pause fight and show moves"><i></i>MOVES</button><button class="menuBtn" id="back" hidden>FIGHTER SELECT</button><div class="keyHint">WASD / ARROWS · J K H L I T U</div></div>
+<div id="coach" hidden aria-label="Practice combo"><span id="steps"><b>JAB</b>›<b>JAB</b>›<b>KICK</b></span><span id="instruction" hidden></span><span id="coachScore"></span></div><div class="quip" id="quip0" role="status" hidden><span lang="fil"></span><small></small></div><div class="quip" id="quip1" role="status" hidden><span lang="fil"></span><small></small></div><div class="side"><div class="headIcon" id="ppic"></div><div id="pname" class="name"></div><div id="pcrew" class="crew"></div><div class="bar"><div id="php"></div></div><div class="meter"><div id="pm"></div></div><div id="r0" class="reserve" hidden></div><b class="chain" id="chain0" hidden></b><b class="skill" id="skill0" hidden></b></div><div class="timer"><span id="time">60</span><small id="roundLabel">1 v 1</small></div><div class="side cpu"><div class="headIcon" id="cpic"></div><div id="cname" class="name"></div><div id="ccrew" class="crew"></div><div class="bar"><div id="chp"></div></div><div class="meter"><div id="cm"></div></div><div id="r1" class="reserve" hidden></div><b class="chain" id="chain1" hidden></b><b class="skill" id="skill1" hidden></b></div><div class="stageName" id="stageName"></div><div class="callout" id="callout">LABAN!</div></div>
+<div id="controls"><div id="training" hidden><span id="inputs"></span></div><div class="pad" role="group" aria-label="Eight-way controller"><button class="control up" data-act="up" aria-label="Jump"><span>JUMP</span></button><button class="control left" data-act="left" aria-label="Move left">◀︎</button><span class="center"><i id="stick"></i></span><button class="control right" data-act="right" aria-label="Move right">▶︎</button><button class="control downarrow" data-act="down" aria-label="Crouch"><span>CROUCH</span></button></div><div class="actions"><button class="control grab" data-act="grab" aria-label="Grab">GRAB<small>G</small></button><button class="control counter" data-act="counter" aria-label="Counter">COUNTER<small>C</small></button><button class="control heavy" data-act="heavy">HEAVY<small>H</small></button><button class="control" id="tagBtn" data-act="tag" hidden>TAG<small id="tagTimer">U</small></button><button class="control jab" data-act="jab">JAB<small>J</small></button><button class="control kick" data-act="kick">KICK<small>K</small></button><button class="control guard" data-act="block">GUARD<small>L · HOLD</small></button><button class="control viral" data-act="special"><span id="viralName">VIRAL</span><small>I · METER</small></button><button class="control trash" id="trash" data-act="trash" aria-label="Trash Talk" title="Taunt for Viral meter. Guard stops taunts."><span id="talkName">TRASH TALK</span><small>T</small></button></div><select id="drills" hidden aria-label="Practice drill">
+<option value="combo">Combo ▾</option><option value="grab">Grab ▾</option><option value="counter">Counter ▾</option><option value="finish">Finish ▾</option></select>
+<button id="resetDrill" hidden aria-label="Reset practice at close range" title="Reset practice (R)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 3v6h6M3.5 8A7 7 0 1 1 4 14"/></svg>RESET</button><button id="pause" aria-label="Pause fight and show moves"><i></i>MOVES</button><button class="menuBtn" id="back" hidden>FIGHTER SELECT</button><div class="keyHint">WASD / ARROWS · J K H L I T U</div></div>
+<div id="climax" hidden aria-label="Cinematic finish">
+ <div id="cutArt"></div><div id="cutTag">Pangwakas <i></i><i></i><i></i></div>
+ <div id="cutText"><span id="cutName"></span><strong id="cutTitle"></strong></div><b hidden id="cutCall">K.O.</b>
+</div>
 <div id="cinema"><div class="shot" id="shot"></div></div><div id="result"><div class="resultCard"><div id="winnerPortrait"></div><div class="score"><small id="resultMode"></small><b id="medal"></b><h1 id="resultTitle">VICTORY</h1><h2 id="resultCardName"></h2>
 <p id="resultText"></p><button class="play" id="again">REMATCH</button><button class="secondary" id="select">FIGHTER SELECT</button></div></div></div>
 <dialog id="settingsPanel" aria-labelledby="optionsTitle">
@@ -677,19 +759,22 @@ option,optgroup{background:#222a43;color:white}
    <b>→ ↓ ↘ + Heavy</b><span>Siklab · rising uppercut</span>
    <b>↓ ↙ ← + Kick</b><span>Ipoipo · spinning kick</span>
    <b>Jab › Jab › Kick</b><span>Tatlong Tama · time each hit</span>
+   <b>Grab · G</b><span>Throw a guarding rival. Jump or grab back to escape.</span>
+   <b>Counter · C</b><span>Tap just before a standing hit. Lows, throws and bolts beat it.</span>
+   <b>Finish · I</b><span id="finishGuide"></span>
    <b>Jump › Kick</b><span>Air kick · beats low guard</span>
   </div>
-  Slide the pad through the arrows in half a second, then tap the attack. Guard high or hold Down + Guard against sweeps. Viral needs full meter. Trash Talk steals meter. Practice lights up each hit. Tap Reset or press R to try again at close range.
+  Slide the pad through the arrows in half a second, then tap the attack. Guard high or hold Down + Guard against sweeps. Viral needs full meter. Trash Talk steals meter. Practice lights up each hit. Select a drill beside Reset. Press R to retry.
   <details><summary>Keyboard &amp; gamepad</summary>
-  Arrows / WASD to move. Jab J, Heavy H, Kick K, Guard L, Viral I, Tag U, Trash Talk T, Pause P.<br>
-  Standard controller in a match · D-pad or left stick. Jab X, Heavy B, Kick A, Viral Y, Guard RB / RT, Tag LB, Trash Talk LT.
+  Arrows / WASD to move. Jab J, Heavy H, Kick K, Guard L, Viral / Finish I, Grab G, Counter C, Tag U, Trash Talk T, Pause P.<br>
+  Standard controller in a match · D-pad or left stick. Jab X, Heavy B, Kick A, Viral Y, Guard RB / RT, Tag LB, Trash Talk LT, Grab L3, Counter R3. Y becomes Finish when ready.
   </details>
  </div>
 
  <button id="roomsBtn" class="play" hidden>PRIVATE DUEL</button>
  <button id="resume" class="play">DONE</button>
  <button id="exitMatch" class="plain" hidden>Fighter select</button>
- <footer>v0.12.1 · Last 50 solo rounds on this device</footer>
+ <footer>v0.13.0 · Last 50 solo rounds on this device</footer>
 </dialog>
 <dialog id="lobby" aria-labelledby="roomTitle">
  <div class="guide-head"><h2 id="roomTitle">Private duel</h2><button id="closeRoom" aria-label="Leave room">×</button></div>
@@ -707,7 +792,7 @@ option,optgroup{background:#222a43;color:white}
 <script>
 'use strict';
 const $=s=>document.getElementById(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), hypot=Math.hypot, rnd=(a,b)=>a+Math.random()*(b-a);
-const {CREWS,STYLES,FIGHTERS,MOVES,Combat,TagCombat}=ArcadeCombat;
+const {CREWS,STYLES,FIGHTERS,MOVES,Combat,TagCombat,canFinish}=ArcadeCombat;
 // Software 3D renderer: perspective projected polygon meshes, normals, flat lighting, depth sorting.
 const C=$('world'), ctx=C.getContext('2d',{alpha:false}), V=(x,y,z)=>[x,y,z], add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>mul(a,1/(hypot(...a)||1));
 const rot=(p,t)=>[p[0]*Math.cos(t)+p[2]*Math.sin(t),p[1],p[2]*Math.cos(t)-p[0]*Math.sin(t)], pitch=(p,t)=>[p[0],p[1]*Math.cos(t)-p[2]*Math.sin(t),p[1]*Math.sin(t)+p[2]*Math.cos(t)];
@@ -1446,8 +1531,19 @@ function tone(c,k){
  return toneCache.get(id)
 }
 function drawSprite(g,a,X,Y,scale,t){
+ if(a.fall&&kong?.cast)a={...a,move:'fall',pose:a.fall,elapsed:a.fall,fall:0};
+ let spec=a.move==='special'?a.data.finisher:MOVES[a.move];
+ if(a.pose!==undefined)spec={duration:1,impact:.45};
+ if(!kong?.cast&&stageClips[a.move]){
+  const move=stageClips[a.move];
+  const duration=MOVES[move]?.duration||.45;
+  const reaction=['caught','fall'].includes(a.move);
+  a={...a,move:MOVES[move]?move:null,elapsed:(a.pose??clamp(a.elapsed/spec.duration,0,1))*duration,
+    block:move==='guard',stun:move==='hit'?.25:0,fall:reaction?a.pose:0};
+  spec=MOVES[a.move]
+ }
  if(kong?.cast||a.data.key==='kiko'){
-  if(drawKong('fight',g,a,X,Y,scale,t,a.move==='special'?a.data.finisher:MOVES[a.move],prefs.quality==='low'))return
+  if(drawKong('fight',g,a,X,Y,scale,t,spec,prefs.quality==='low',g===ctx&&!prefs.soft,currentMap===2&&g===ctx&&!sim.sequence))return
  }
  const d=a.data,s=STYLES[d.id],ink='#101024',accent=s.accent,cloth=d.color,skin=s.skin,hair=s.hair,hat=s.hairdo,gear=s.gear,fit=s.fit;
  const light=tone(cloth,.35),deep=tone(cloth,-.5),skinShade=tone(skin,-.32),pale=tone(skin,.37);
@@ -1455,7 +1551,7 @@ function drawSprite(g,a,X,Y,scale,t){
  const breathe=Math.sin((3.25+.16*(d.id%4))*t+d.id)*1.65;
  const weight=Math.sin(t*3.45+d.id)*1.95;
  const move=a.move,superMove=move==='special',style=superMove?d.tech:move;
- const spec=superMove?d.finisher:MOVES[move];
+ spec=superMove?d.finisher:MOVES[move];
  const pulse=spec?clamp(a.elapsed<spec.impact?a.elapsed/spec.impact:1-(a.elapsed-spec.impact-.045)/(spec.duration-spec.impact-.045),0,1):0;
  const f=pulse*pulse*(3-2*pulse),kick=['kick','sweep','airkick','spin','ender'].includes(style)?f:0;
  const upper=style==='rising'||style==='lift',two=style==='burst',talk=style==='trash';
@@ -1676,27 +1772,44 @@ function drawSprite(g,a,X,Y,scale,t){
 }
 // Draw in arena space. These cues never move the collision bodies.
 const sparks=[],healthTracks=[{},{}];
+const recoils=new WeakMap();
+// Combat applies the push immediately. Display the two poses at contact first,
+// then interpolate only the displacement, leaving the simulation untouched.
+function visibleActor(q){
+ const shift=recoils.get(q);
+ if(!shift||sim.sequence||remote||prefs.soft)return q;
+ const u=clamp((clock-shift.after)/shift.duration,0,1);
+ if(u>=1){recoils.delete(q);return q}
+ return {...q,x:q.x-shift.dx*(1-ease(u))}
+}
 const impactStyles={
  guard:{size:.51,weight:.15,stop:0,count:3,color:'#78edff'},
  light:{size:.36,weight:.24,stop:.032,count:4,color:'#ffd25c'},
  solid:{size:.54,weight:.46,stop:.05,count:9,color:'#ffb43a'},
  heavy:{size:.76,weight:.69,stop:.082,count:15,color:'#ff7e35'},
- viral:{size:1.03,weight:.96,stop:.13,count:24,color:'#ffe54a'}
+ viral:{size:.86,weight:.96,stop:.13,count:24,color:'#ffe54a'}
 };
 function feedback(e,p){
- const viral=e.move==='special';
- const tier=e.block?'guard':viral?'viral':['heavy','rising','ender'].includes(e.move)?'heavy':
+ const viral=e.move==='special'||e.move==='finish'&&e.beat===3;
+ const tier=e.block?'guard':viral?'viral':['heavy','rising','ender','counter','grab'].includes(e.move)?'heavy':
   ['jab','lowjab','airjab'].includes(e.move)?'light':'solid';
  const fx=impactStyles[tier],x=e.contact,y=e.height;
  if(!remote)hitstop=Math.max(hitstop,fx.stop);
- if(viral)cinema=Math.max(cinema,.55);
+ if(!remote&&!prefs.soft&&!sim.sequence&&Number.isFinite(x)){
+  const target=sim.actors[e.target];
+  if(target&&target.hp>0){
+   const dx=target.x-x-e.side*.22;
+   if(dx*e.side>0)recoils.set(target,{dx,after:clock+fx.stop,duration:viral?.155:e.block?.065:.102})
+  }
+ }
+ if(e.move==='special')cinema=Math.max(cinema,.55);
  if(!prefs.soft){
   shake=Math.min(1,shake+fx.weight);
-  if(viral)flashFx=.23
+  if(viral)flashFx=.18
  }
- const color=viral?STYLES[p.data.id].accent:fx.color;
+ const color=e.move==='counter'?'#56eaff':viral?STYLES[p.data.id].accent:fx.color;
  if(sparks.length>=6)sparks.shift();
- sparks.push({x,y,side:e.side,at:clock,ttl:.19+fx.stop,size:fx.size,block:e.block,color,viral});
+ sparks.push({x,y,side:e.side,at:clock,ttl:(e.move==='grab'?.33:.19)+fx.stop,size:fx.size,block:e.block,color,viral,ground:e.move==='grab',reversal:e.move==='counter'});
  if(!prefs.soft)for(let i=0;i<fx.count&&particles.length<60;i++){
   const angle=rnd(-2.1,2.1),speed=rnd(.7,3.4)*(.65+fx.size);
   particles.push({x,y,dx:Math.cos(angle)*speed*e.side,dy:Math.sin(angle)*speed+.55,
@@ -1704,9 +1817,40 @@ function feedback(e,p){
  }
  impactSound(viral,e.block)
 }
+// These cues use the simulation clock and existing particle budget. They
+// change no combat state and do not require a second renderer on phones.
+function impactRings(X,floor,scale){
+ if(prefs.soft)return;
+ for(const s of sparks){
+  const t=(clock-s.at)/s.ttl;
+  if(t<0||t>=1)continue;
+  ctx.save();ctx.translate(X(s.x),floor);ctx.scale(scale,scale);
+  ctx.globalAlpha=(1-t)**1.4;
+  if(s.ground){
+   // A flattened contact wave tracks the ground under the falling fighter.
+   for(let i=0;i<2;i++){
+    ctx.strokeStyle=i?'#fff9c9':s.color;ctx.lineWidth=(i?.022:.06)*(1-t);
+    ctx.beginPath();ctx.ellipse(0,-.025,.3+(1-(1-t)**3)*(1.42-i*.29),.048+t*.16,0,0,Math.PI*2);ctx.stroke()
+   }
+   for(let j=-1;j<=1;j+=2)for(let i=0;i<6;i++){
+    const x=j*(.13+t*(.8+i*.15)),y=-t*(1-t)*(.51+(i*7%4)*.42);
+    ctx.fillStyle=i%2?'#fff3bb':s.color;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-j*.14,y+.058);ctx.lineTo(x-j*.025,y+.067);ctx.fill()
+   }
+  }else if(s.reversal){
+   ctx.translate(0,-s.y);ctx.scale(s.side,1);
+   for(let i=0;i<3;i++){
+    ctx.lineWidth=.055-i*.014;ctx.lineCap='round';ctx.strokeStyle=['#2ad2ff','#d9ffff','#71fff0'][i];
+    ctx.beginPath();ctx.arc(-.46,.25,.62+t*.49+i*.10,-1.7+t*.58,.24+t*.6);ctx.stroke()
+   }
+  }
+  ctx.restore()
+ }
+}
 function drawContacts(X,floor,scale){
  for(const s of sparks){
   const u=(clock-s.at)/s.ttl;if(u>=1)continue;
+  if(s.landing)continue;
   const radius=scale*s.size;
   ctx.save();ctx.translate(X(s.x),floor-s.y*scale);ctx.scale(s.side*radius,radius);
   ctx.globalAlpha=(1-u*u)*(prefs.soft?.74:1);
@@ -1741,7 +1885,7 @@ function drawContacts(X,floor,scale){
 }
 function advanceFeedback(dt){
  shake=Math.max(0,shake-dt*3.5);
- while(sparks.length&&clock-sparks[0].at>=sparks[0].ttl)sparks.shift();
+ for(let i=sparks.length-1;i>=0;i--)if(clock-sparks[i].at>=sparks[i].ttl)sparks.splice(i,1);
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
   p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy-=5.2*dt;
@@ -1758,13 +1902,93 @@ function updateLife(i,bar,a){
  bar.style.width=hp*100+'%';
  bar.parentNode.style.setProperty('--trail',state.trail*100+'%')
 }
+// Paired moves own their pose clock. The skeleton is sampled at the same
+// instants for WebGL and CPU rendering. Positions come from Combat.step().
+const stageClips={grab:'burst',counter:'guard',finish:'heavy',caught:'hit',fall:'hit',toss:'heavy',riposte:'jab',
+ ko_rush:'special',ko_drive:'heavy',ko_lift:'rising',ko_sweep:'spin',ko_counter:'jab',ko_burst:'burst'};
+function pairPose(q,seq){
+ const a=sim.actors[seq.owner],lead=q===a,t=seq.elapsed,phase=t/seq.duration;
+ let move,pose;
+ if(seq.kind==='grab'){
+  move=lead?'toss':'caught';pose=lead?phase:phase<.78?phase:.78*(1-ease((phase-.78)/.22))
+ }else if(seq.kind==='counter'){
+  move=lead?'riposte':'hit';pose=lead?t<=.24?t/.24*.45:.5+(t-.24)*2.2:0
+ }else if(lead){
+  // Chained attacks with the contact pose held for the last close-up.
+  const clips=a.data.finale.clips;
+  if(t<.35){move='counter';pose=t}
+  else if(t<.83){move=clips[0];pose=t<.62?(t-.35)/.27*.45:.5+(t-.62)/.21*.5}
+  else if(t<1.29){move=clips[1];pose=t<1.08?(t-.83)/.25*.45:.5+(t-1.08)/.21*.5}
+  else{move=clips[2];pose=t<=1.74?t-1.29:.5+clamp((t-1.94)/.54,0,1)*.5}
+ }else{
+  move=t<.58?'guard':t<1.74?'hit':'fall';pose=t<1.74?0:clamp((t-1.74)/.61,0,1)
+ }
+ return {...q,move,pose:clamp(pose,0,1),elapsed:clamp(pose,0,1),fall:0}
+}
+function syncScene(){
+ const s=sim.sequence,show=s?.kind==='finish';
+ const card=$('climax');
+ if(!!show!==!card.hidden){
+  document.body.classList.toggle('closing',!!show);card.hidden=!show;
+  if(show){
+   const d=sim.actors[s.owner].data;
+   token(d,$('cutArt'));card.style.setProperty('--ink',d.color);
+   card.classList.toggle('long',d.finale.title.length>14);
+   $('cutName').textContent=d.name;$('cutTitle').textContent=d.finale.title
+  }
+ }
+ if(!show)return;
+ const t=s.elapsed;
+ for(const [i,node] of [...$('cutTag').children].entries())node.classList.toggle('lit',s.beat>i);
+ const ko=t>1.88;
+ if($('cutCall').hidden===ko)$('cutCall').hidden=!ko;
+ if(!prefs.soft){
+  const entry=1-ease(clamp(t/.27,0,1));
+  $('cutArt').style.transform='translateX('+(-100*entry)+'%)';
+  $('cutText').style.transform='translateX('+(-100*entry)+'%) skewX(-9deg)';
+  $('cutCall').style.transform='skewX(-12deg) scale('+(1+.6*(1-ease(clamp((t-1.88)/.23,0,1))))+')'
+ }else for(const id of ['cutArt','cutText','cutCall'])$(id).style.transform=''
+}
+function sunburst(seq,cx,cy,scale){
+ const d=sim.actors[seq.owner].data,t=seq.elapsed;
+ const large=Math.max(W,H),r=scale*.84;
+ ctx.save();
+ ctx.fillStyle='#090b27a8';ctx.fillRect(0,0,W,H);
+ ctx.translate(cx,cy);
+ const glow=ctx.createRadialGradient(0,0,0,0,0,scale*3.25);
+ glow.addColorStop(0,d.color+'cf');glow.addColorStop(.64,d.color+'4c');glow.addColorStop(1,d.color+'00');
+ ctx.fillStyle=glow;ctx.fillRect(-W,-H,2*W,2*H);
+ if(!prefs.soft)ctx.rotate(-.14*t);
+ ctx.strokeStyle='#ffdd8185';ctx.lineWidth=Math.max(1,scale*.011);
+ for(const size of [1,1.08]){
+  ctx.beginPath();ctx.arc(0,0,r*size,0,Math.PI*2);ctx.stroke()
+ }
+ for(let i=0;i<8;i++){
+  ctx.rotate(Math.PI/4);
+  for(let j=-1;j<=1;j++){
+   const theta=j*.107;ctx.rotate(theta);
+   ctx.fillStyle=j?'#ffbb404d':'#ffde787c';
+   ctx.beginPath();ctx.moveTo(r*1.115,-r*.047);ctx.lineTo(r*(j?1.68:2.12),0);
+   ctx.lineTo(r*1.115,r*.047);ctx.fill();ctx.rotate(-theta)
+  }
+ }
+ if(!prefs.soft)for(let i=0;i<38;i++){
+  const tip=scale*(1.24+(i*1.74-t*1.2+8)%2.25);
+  ctx.rotate(2.4);ctx.fillStyle=i%4?'#ffdf872e':'#fff0af66';
+  ctx.beginPath();ctx.moveTo(tip,0);ctx.lineTo(large,-4);ctx.lineTo(large,4);ctx.fill()
+ }
+ ctx.restore()
+}
 function world(){
  if(mode==='menu')return;
- const [a,b]=sim.actors,mid=(a.x+b.x)*.5,dist=Math.abs(a.x-b.x),mobile=W<H;
- const high=Math.max(a.y,b.y),floor=H*(mobile?.612:.813);
- const scale=Math.min(W/(dist+(mobile?2.1:3.25)),H*(mobile?.195:.224)*(1+cameraZoom*.1),
+ const a=visibleActor(sim.actors[0]),b=visibleActor(sim.actors[1]),mid=(a.x+b.x)*.5,dist=Math.abs(a.x-b.x),mobile=W<H;
+ const s=sim.sequence,fin=s?.kind==='finish';
+ const high=Math.max(a.y,b.y),floor=H*(fin?(mobile?.723:.79):mobile?.612:.813);
+ const close=fin&&!prefs.soft?.046*Math.sin(Math.PI*clamp(s.elapsed/1.78,0,1))**2:0;
+ const scale=fin?Math.min(W*(mobile?1:.70)/((prefs.soft?1.77:dist)+1.81),H*((mobile?.177:.25)+close),(floor-H*(mobile?.278:.087))/((prefs.soft?1.21:high)+2.36)):
+  Math.min(W/(dist+(mobile?2.1:3.25)),H*(mobile?.195:.224)*(1+cameraZoom*.1),
   (floor-H*(mobile?.14:.215))/(high+2.48));
- const X=x=>W*.5+(x-mid)*scale;
+ const X=x=>W*(fin&&!mobile?.63:.5)+(x-mid)*scale;
  const img=venues[currentMap-2];
  ctx.save();ctx.fillStyle='#111631';ctx.fillRect(0,0,W,H);
  if(shake>0&&prefs.rumble&&!prefs.soft){
@@ -1780,10 +2004,18 @@ function world(){
  const shade=ctx.createLinearGradient(0,0,0,H);
  shade.addColorStop(0,'#080724c7');shade.addColorStop(.37,'#0c0a2770');shade.addColorStop(.7,'#170c2c44');shade.addColorStop(1,'#0a0a24c9');
  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+ if(fin)sunburst(s,X(mid),floor-1.14*scale,scale);
  for(const q of [a,b]){
-  ctx.fillStyle='#0c071da8';ctx.beginPath();ctx.ellipse(X(q.x),floor,scale*(.69-q.y*.13),scale*.096,0,0,Math.PI*2);ctx.fill()
+  // The key light casts towards the viewer's left. Lift softens the contact.
+  const lift=clamp(q.y/1.65,0,1);
+  ctx.save();ctx.translate(X(q.x)-scale*(.11+.17*lift),floor);
+  ctx.scale(scale*(.95+.15*lift),scale*(.143+.052*lift));
+  const shadow=ctx.createRadialGradient(.09,0,.035,0,0,1);
+  shadow.addColorStop(0,'#05051de6');shadow.addColorStop(.5,'#08061b9f');shadow.addColorStop(1,'#0d061b00');
+  ctx.fillStyle=shadow;ctx.globalAlpha=1-.64*lift;ctx.fillRect(-1,-1,2,2);ctx.restore()
  }
- for(const q of a.y>b.y?[b,a]:[a,b])drawSprite(ctx,q,X(q.x),floor-q.y*scale,scale,clock);
+ impactRings(X,floor,scale);
+ for(const q of a.y>b.y?[b,a]:[a,b])drawSprite(ctx,s?pairPose(q,s):q,X(q.x),floor-q.y*scale,scale,clock);
  for(const bolt of sim.bolts){
   ctx.save();ctx.translate(X(bolt.x),floor-1.36*scale);ctx.scale(scale*Math.sign(bolt.v),scale);
   ctx.shadowColor='#32d7ff';ctx.shadowBlur=16;
@@ -1844,6 +2076,8 @@ function settings(){
  const list=record(),lastLoss=list.map(x=>!x.won).lastIndexOf(true);
  $('rounds').textContent=list.length;$('chain').textContent=list.length-1-lastLoss;
  $('comboStat').textContent=Math.max(0,...list.map(x=>x.best));
+ const who=paused?sim.actors[0].data:FIGHTERS[selected];
+ $('finishGuide').textContent=who.finale.title+' · Full Viral vs 25% HP or less. Use up close.';
  $('optionsTitle').textContent=paused?'Fight paused':'Game settings';
  $('resume').textContent=paused?'RESUME':'DONE';
  $('exitMatch').hidden=!paused;$('roomsBtn').hidden=paused||!roomsOn;
@@ -1955,7 +2189,9 @@ function connect(host){
    $('back').textContent='LEAVE DUEL';$('pause').hidden=true;$('back').hidden=false
   }
   if(m.tick<=latestTick)return;
-  latestTick=m.tick;serverFrameAt=performance.now();sim.time=m.time;sim.done=m.done;sim.bolts=m.bolts||[];
+  latestTick=m.tick;serverFrameAt=performance.now();
+  sim.sequence=m.sequence?{...m.sequence,owner:m.sequence.owner^side,target:m.sequence.target^side}:null;
+  sim.lastFinish=m.lastFinish;sim.time=m.time;sim.done=m.done;sim.bolts=m.bolts||[];
   for(const i of [0,1]){const a=m.actors[i^side];Object.assign(sim.actors[i],a,{id:i,data:FIGHTERS[a.fighter]})}
   sim.events=m.events.map(ev=>({...ev,attacker:ev.attacker^side,target:ev.target^side}));
   showAttacks();handleHits();updateHUD();
@@ -2190,7 +2426,7 @@ studio.onpointermove=e=>{
 };
 studio.onlostpointercapture=studio.onpointercancel=studio.onpointerup=e=>{if(drag?.pointer===e.pointerId)drag=null};
 function drawStudio(now){
- if(now-fileFrame<(prefs.quality==='low'||kong?.software?66:40))return;
+ if(now-fileFrame<(kong?.software?48:prefs.quality==='low'?32:16))return;
  const ratio=Math.min(devicePixelRatio||1,prefs.quality==='low'?1:2),w=Math.ceil(studio.clientWidth*ratio),h=Math.ceil(studio.clientHeight*ratio);
  if(!w||!h)return;
  fileFrame=now;if(localModel){localModel.draw(w,h,yaw,closeup);return}
@@ -2381,7 +2617,10 @@ function setupRound(rematch){
  getKong();
  const spacing=practice?.62:2;
  sim.reset([FIGHTERS[selected],FIGHTERS[cpu]],[[-spacing,0],[spacing,0]],tag?[FIGHTERS[teamIDs[1]],FIGHTERS[teamIDs[3]]]:undefined);
- if(practice)sim.actors[0].meter=100;
+ readThreat=false;guardAge=0;
+ $('controls').classList.toggle('tag',tag);$('talkName').textContent=tag?'TALK':'TRASH TALK';
+ drills.hidden=!practice;
+ if(practice)prepareLesson();
  $('controls').classList.toggle('drill',practice);
  $('hud').classList.toggle('drill',practice);
  $('resetDrill').hidden=$('coach').hidden=!practice;
@@ -2426,6 +2665,7 @@ function recap(w){
  $('medal').textContent=grade;$('resultCardName').textContent=w===-1?'Even match':star.name;
  $('resultText').textContent=runHits+' hits  ·  '+Math.round(roundDamage)+' damage  ·  '+runBest+' best combo';
  $('resultMode').textContent=series?'ARCADE  •  '+(leg+1)+' / 5':playType==='tag'?'TAG TEAM':'VERSUS';
+ if(sim.lastFinish)$('resultMode').textContent+='  •  '+sim.lastFinish;
  $('again').textContent=more?'NEXT RIVAL »':series&&w===0?'NEW LADDER':'REMATCH';
  if(series&&w===0&&leg===4)$('resultTitle').textContent='CHAMPION!';
  $('again').onclick=()=>{if(more){leg++;start(false)}else if(series&&w===0)soloRound();else start(true)}
@@ -2447,7 +2687,7 @@ function makePortrait(d,button){
 }
 function drawHero(now){
  if(hero.hidden&&now-demoAt>=1860)return;
- if(now-heroFrame<(prefs.quality==='low'?66:42))return;heroFrame=now;
+ if(now-heroFrame<(kong?.software?48:prefs.quality==='low'?32:16))return;heroFrame=now;
  const d=FIGHTERS[selected],st=STYLES[selected],mobile=matchMedia('(max-aspect-ratio:1/1)').matches;
  const ratio=Math.min(window.devicePixelRatio||1,resolution),w=Math.ceil($('poster').clientWidth*ratio),h=Math.ceil($('poster').clientHeight*ratio);
  if(!w||!h)return;if(hero.width!==w||hero.height!==h){hero.width=w;hero.height=h}
@@ -2511,6 +2751,7 @@ addEventListener('hashchange',()=>{
  if(target&&mode==='menu'){if(guide.open)guide.close();pick(target.id);if(profile.open)showFile(target.id)}
 });
 function menu(){
+ document.body.classList.remove('closing');$('climax').hidden=true;
  if(connection)abandon();
  $('diagnostics').hidden=true;
  mode='menu';sparks.length=particles.length=0;cinema=hitstop=cameraZoom=flashFx=shake=0;cinemaOwner=-1;$('cinema').classList.remove('active');
@@ -2541,7 +2782,67 @@ function updateTrash(a){
  if(label!==skill.lastElementChild.textContent)skill.lastElementChild.textContent=label;
  skill.classList.toggle('cool',a.trashCD>0);
 }
-function start(rematch=false){sparks.length=0;beginRound();resetQuips();mode='match';cinema=hitstop=cameraZoom=flashFx=shake=0;cinemaOwner=-1;$('cinema').classList.remove('active');setupRound(rematch);$('menu').style.display=$('result').style.display='none';$('hud').style.display='flex';$('controls').style.display='block';$('pname').textContent=sim.actors[0].data.name+' · YOU';$('cname').textContent=sim.actors[1].data.name+' · CPU';$('pcrew').textContent=sim.actors[0].data.crew;$('ccrew').textContent=sim.actors[1].data.crew;$('stageName').textContent=ARENAS[currentMap].toUpperCase();$('callout').textContent='LABAN!';callout=1.3;aiWait=1.45;aiGuard=0;particles=[];held.clear();keys.clear();updateHUD()}
+function start(rematch=false){sparks.length=particles.length=0;beginRound();resetQuips();mode='match';cinema=hitstop=cameraZoom=flashFx=shake=0;cinemaOwner=-1;$('cinema').classList.remove('active');setupRound(rematch);$('menu').style.display=$('result').style.display='none';$('hud').style.display='flex';$('controls').style.display='block';$('pname').textContent=sim.actors[0].data.name+' · YOU';$('cname').textContent=sim.actors[1].data.name+' · CPU';$('pcrew').textContent=sim.actors[0].data.crew;$('ccrew').textContent=sim.actors[1].data.crew;$('stageName').textContent=ARENAS[currentMap].toUpperCase();$('callout').textContent='LABAN!';callout=1.3;aiWait=1.45;aiGuard=0;particles=[];held.clear();keys.clear();updateHUD()}
+let drill='combo',lessonTime=0,lastResult='';
+const lessonNames={grab:'GRAB',counter:'COUNTER',finish:'FINISH'};
+const drills=$('drills');
+drills.onchange=()=>{drill=drills.value;drills.blur();resetDrill()};
+function prepareLesson(){
+ lessonTime=0;lastResult='';drills.value=drill;
+ const [a,b]=sim.actors;
+ a.meter=100;
+ if(drill==='finish')b.hp=b.data.hp*.25;
+ $('coach').classList.toggle('assist',drill!=='combo');
+ $('steps').hidden=drill!=='combo';$('instruction').hidden=drill==='combo'
+}
+function lessonBot(a,b,dt){
+ if(sim.sequence)return {};
+ if(drill==='grab')return {block:true};
+ if(drill!=='counter')return {};
+ // Loop a visible, predictable heavy. Practice never updates the win record.
+ if(!a.hp||!b.hp)return {};
+ a.hp=a.data.hp;
+ if(b.stun||b.move||a.stun||a.y)return {};
+ const distance=Math.abs(b.x-a.x);
+ if(distance>1.4){lessonTime=0;return {x:Math.sign(a.x-b.x)}}
+ lessonTime+=dt;
+ if(lessonTime>=1.65){lessonTime=0;return {attack:'heavy'}}
+ return {}
+}
+function promptLesson(a,b){
+ const label=$('instruction'),distance=Math.abs(b.x-a.x);
+ let msg=drill==='grab'?(distance<=MOVES.grab.reach?'GRAB  •  BREAK GUARD':'STEP CLOSER'):
+  drill==='finish'?(distance<=2.6?'FINISH  •  '+a.data.finale.title.toUpperCase():'STEP CLOSER'):
+  sim.sequence?.kind==='counter'?'REVERSAL':b.move==='heavy'&&!b.hit?'COUNTER NOW':a.stun?'TRY AGAIN':'WAIT FOR HEAVY';
+ if(lastResult&&clock<drillUntil&&msg!=='COUNTER NOW')msg=lastResult;
+ if(label.textContent!==msg)label.textContent=msg;
+ label.classList.toggle('now',msg==='COUNTER NOW')
+}
+// Decide from visible windup and spacing. Roll once per threat, never on a
+// future command. Easy CPU opponents leave the parry to the player.
+let readThreat=false,guardAge=0;
+function closeCombat(a,b,dist,dt,cmd){
+ guardAge=a.block?guardAge+dt:0;
+ if(!a.move||a.elapsed<=dt)readThreat=false;
+ if(b.stun||b.move||b.y||cmd.tag||sim.sequence)return cmd;
+ if(difficulty&&dist<2.26&&!readThreat&&a.elapsed>=.105&&
+    ['heavy','spin','special','finish'].includes(a.move)&&!a.hit){
+  readThreat=true;
+  if(Math.random()<(difficulty===2?.34:.14)){
+   aiWait=.86;aiGuard=0;return {attack:'counter'}
+  }
+ }
+ if(a.move==='grab'&&!readThreat&&a.elapsed>=.1&&dist<1.44){
+  readThreat=true;
+  if(Math.random()<difficulty*.09){aiWait=.54;aiGuard=0;return {attack:'grab'}}
+ }
+ if(!b.block&&b.meter<100&&(guardAge>.38||a.move==='counter')&&dist<2.02){
+  if(dist>1.3)return {x:Math.sign(a.x-b.x)};
+  if(aiWait<=.18&&Math.random()<.07*(1+difficulty)){aiWait=.83;return {attack:'grab'}}
+ }
+ if(cmd.attack&&!cmd.block&&b.meter<100&&dist<1.34&&Math.random()<.15)return {attack:'grab'};
+ return cmd
+}
 const coachKeys=[...$('coach').querySelectorAll('b')];
 let drillHits=0,drillDamage=0,drillMessage='',drillUntil=0;
 function resetCoach(){
@@ -2552,6 +2853,7 @@ function coachHit(e,a){
  drillDamage=(a.combo>1?drillDamage:0)+e.damage;
  drillHits=e.move==='ender'?3:e.move==='jab'?Math.min(2,a.jabs):0;
  drillMessage=Math.round(drillDamage)+' DMG';
+ lastResult=e.move===drill&&drill!=='combo'?({grab:'THROW LANDED',counter:'COUNTER LANDED',finish:'K.O.'})[drill]:'';
  drillUntil=clock+1.65
 }
 function showCoach(a){
@@ -2561,6 +2863,7 @@ function showCoach(a){
  const far=Math.abs(a.x-sim.actors[1].x)>MOVES.jab.reach;
  const score=drillMessage||(far?'MOVE CLOSER':'0 DMG');
  if($('coachScore').textContent!==score)$('coachScore').textContent=score;
+ if(drill!=='combo')promptLesson(a,sim.actors[1]);
  const coach=$('coach');
  if(coach.dataset.hits===String(drillHits))return;
  coach.dataset.hits=drillHits;
@@ -2572,7 +2875,13 @@ function resetDrill(){
  start(true)
 }
 $('resetDrill').onclick=resetDrill;
-function updateHUD(){const [a,b]=sim.actors;updateCorners();comboUI();updateTrash(a);updateLife(0,$('php'),a);updateLife(1,$('chp'),b);$('pm').style.width=a.meter+'%';$('cm').style.width=b.meter+'%';$('time').textContent=playType==='practice'?'∞':Math.ceil(sim.time);const viral=document.querySelector('.viral');viral.classList.toggle('ready',a.meter>=100);const label=a.meter>=100?'I · READY':Math.floor(a.meter)+'%';if(viral.lastElementChild.textContent!==label)viral.lastElementChild.textContent=label}
+function updateHUD(){
+ syncScene();
+ const [a,b]=sim.actors;updateCorners();comboUI();updateTrash(a);updateLife(0,$('php'),a);updateLife(1,$('chp'),b);$('pm').style.width=a.meter+'%';$('cm').style.width=b.meter+'%';$('time').textContent=playType==='practice'?'∞':Math.ceil(sim.time);const viral=document.querySelector('.viral');viral.classList.toggle('ready',a.meter>=100);const closing=canFinish(a,b);
+ viral.classList.toggle('closer',closing);
+ const action=closing?'FINISH':'VIRAL';
+ if($('viralName').textContent!==action)$('viralName').textContent=action;
+ const label=closing?'I · KO':a.meter>=100?'I · READY':Math.floor(a.meter)+'%';if(viral.lastElementChild.textContent!==label)viral.lastElementChild.textContent=label}
 // Direction icons stay legible in WebViews without diagonal arrow glyphs.
 function drawCommand(el,text){
  if(el.dataset.command===text)return;
@@ -2591,11 +2900,11 @@ function drawCommand(el,text){
 for(const el of document.querySelectorAll('.movelist b'))drawCommand(el,el.textContent);
 // One stream for touch, keyboard and standard gamepads. Preserve even quick
 // down / diagonal / forward transitions between two simulation frames.
-const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'jab',KeyK:'kick',KeyL:'block',KeyI:'special',KeyT:'trash',KeyH:'heavy',KeyU:'tag'};
+const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyG:'grab',KeyC:'counter',KeyJ:'jab',KeyK:'kick',KeyL:'block',KeyI:'special',KeyT:'trash',KeyH:'heavy',KeyU:'tag'};
 const pad=document.querySelector('.pad'),directions=[...pad.querySelectorAll('[data-act]')];
 let gameKeys=new Set(),path=[],lastKey=5,trail=[],tapQueue=[],nextHint=0;
 const glyphs=['','↙','↓','↘','←','','→','↖','↑','↗'];
-const actionNames={jab:'JAB',kick:'KICK',heavy:'HEAVY',special:'VIRAL',tag:'TAG',block:'GUARD',trash:'TALK'};
+const actionNames={grab:'GRAB',counter:'COUNTER',jab:'JAB',kick:'KICK',heavy:'HEAVY',special:'VIRAL',tag:'TAG',block:'GUARD',trash:'TALK'};
 function is(act){
  for(const value of held.values())if(value===act||Array.isArray(value)&&value.includes(act))return true;
  for(const k of keys)if(keymap[k]===act)return true;
@@ -2618,9 +2927,9 @@ function recordDirection(){
  }
 }
 function press(act){
- if(paused||mode!=='match'||act==='tag'&&playType!=='tag')return;
+ if(paused||mode!=='match'||sim.sequence||act==='tag'&&playType!=='tag')return;
  if(actionNames[act]){
-  note(actionNames[act]);
+  note(act==='special'&&canFinish(...sim.actors)?'FINISH':actionNames[act]);
   // Preserve the held direction and only the motion *before* each press.
   // A thumb can leave Down before the next simulation tick or hit-stop ends.
   if(act!=='block'&&tapQueue.length<4)tapQueue.push(readCommand(act))
@@ -2675,7 +2984,7 @@ function pollPad(){
    if(Math.abs(x)>threshold)down.add(x<0?'left':'right');
    if(Math.abs(y)>threshold)down.add(y<0?'up':'down')
   }
-  for(const [i,k] of Object.entries({0:'kick',1:'heavy',2:'jab',3:'special',4:'tag',5:'block',6:'trash',7:'block',12:'up',13:'down',14:'left',15:'right'}))if(gp.buttons[i]?.pressed)down.add(k)
+  for(const [i,k] of Object.entries({0:'kick',1:'heavy',2:'jab',3:'special',4:'tag',5:'block',6:'trash',7:'block',10:'grab',11:'counter',12:'up',13:'down',14:'left',15:'right'}))if(gp.buttons[i]?.pressed)down.add(k)
  }
  gameKeys=down;recordDirection();for(const act of down)if(!prev.has(act))press(act)
 }
@@ -2694,11 +3003,13 @@ function comboUI(){
  if(practice){
   showCoach(a);
   const clue=reverse?'↓ ↙ ← + JAB':'↓ ↘ → + JAB';
-  const line=clock<nextHint&&trail.length?trail.join('  '):clue+'   •   KIDLAT';
+  const line=clock<nextHint&&trail.length?trail.join('  '):drill==='combo'?clue+'   •   KIDLAT':
+   ({grab:'G  •  GRAB',counter:'C  •  COUNTER',finish:'I  •  FINISH'})[drill];
   drawCommand($('inputs'),line)
  }
  for(const i of [0,1]){
   const b=sim.actors[i],el=$('skill'+i);
+  if(b.labelTime>0)el.dataset.action=b.move||'';
   el.hidden=!(b.labelTime>0);if(!el.hidden&&el.textContent!==b.moveLabel)el.textContent=b.moveLabel
  }
 }
@@ -2709,7 +3020,7 @@ for(const playButton of [$('fight'),$('enterPair'),$('controls')])playButton.add
 function update(dt){if(paused)return;clock+=dt;advanceFeedback(dt);cameraZoom+=(Number(cinema>0&&!prefs.soft)-cameraZoom)*Math.min(1,dt*7);cinema=Math.max(0,cinema-dt);flashFx=Math.max(0,flashFx-dt);if(!cinema){$('cinema').classList.remove('active');cinemaOwner=-1}if(mode==='result'){for(const a of sim.actors){if(a.hp<=0)a.fall=Math.min(1,(a.fall||0)+dt*2.9)}return}if(mode!=='match')return;
  if(remote){transmit();decayFx(dt);return}
  if(hitstop>0){hitstop=Math.max(0,hitstop-dt);return}
- const slow=cinema>0?.58:1;dt*=slow;const [a,b]=sim.actors;let cmd=command();let dx=a.x-b.x,dist=Math.abs(dx),cpu={x:0,z:0,block:aiGuard>0,attack:''};aiWait-=dt;aiGuard=Math.max(0,aiGuard-dt);const inReach=b.meter>=100?b.data.finisher.reach-.1:b.data.tech==='sweep'?1.93:1.62;
+ const slow=cinema>0?.58:1;dt*=slow;const [a,b]=sim.actors;let cmd=command();let dx=a.x-b.x,dist=Math.abs(dx),cpu={x:0,z:0,block:aiGuard>0,attack:''};aiWait-=dt;aiGuard=Math.max(0,aiGuard-dt);const inReach=canFinish(b,a)?2.32:b.meter>=100?b.data.finisher.reach-.1:b.data.tech==='sweep'?1.93:1.62;
  // Leave an opening for players to punish a taunt. Higher levels sometimes guard on reaction.
  if(!b.stun&&!b.move&&!b.block&&a.move==='trash'&&a.elapsed>.19&&a.elapsed<.23&&dist>1.75&&dist<4.6&&Math.random()<difficulty*.18){
   aiGuard=.48;cpu.block=true
@@ -2728,11 +3039,21 @@ function update(dt){if(paused)return;clock+=dt;advanceFeedback(dt);cameraZoom+=(
    cpu={x:b.face,z:0,path:[2,2+b.face,5+b.face],attack:'jab'};aiWait=1.2
   }
  }
- if(playType==='practice'||sim.time>(playType==='tag'?99:60)-1.2)cpu={};
- sim.step(dt,[cmd,cpu]);showAttacks();handleHits();decayFx(dt);
+ if(sim.sequence){cmd={};cpu={}}
+ else if(playType==='practice')cpu=lessonBot(a,b,dt);
+ else if(sim.time>(playType==='tag'?99:60)-1.2)cpu={};
+ else cpu=closeCombat(a,b,dist,dt,cpu);
+ const active=!!sim.sequence;
+ sim.step(dt,[cmd,cpu]);
+ if(active!==!!sim.sequence){
+  path=[];tapQueue=[];lastKey=5;cinema=0;cinemaOwner=-1;$('cinema').classList.remove('active')
+ }
+ showAttacks();handleHits();decayFx(dt);
  if(playType==='practice'){
   sim.time=60;a.meter=100;
-  if(!b.hp){b.hp=b.data.hp;b.stun=0;b.vx=b.vy=b.y=0;a.x=-1;b.x=1;b.z=a.z=0;sim.bolts=[];sim.done=false}
+  if(sim.done&&sim.lastFinish){resetDrill();return}
+  if(!b.hp&&drill==='finish'&&!sim.sequence){resetDrill();return}
+  if(!b.hp&&!sim.sequence){b.hp=b.data.hp;b.stun=0;b.vx=b.vy=b.y=0;a.x=-1;b.x=1;b.z=a.z=0;sim.bolts=[];sim.done=false}
  }
  if(sim.swaps?.length){$('callout').textContent=sim.swaps.map(s=>s.name+' IN!').join(' · ');callout=1.15}
  updateHUD();if(sim.done)finishRound(sim.winner())
@@ -2742,7 +3063,20 @@ function showAttacks(){for(const a of sim.actors){if(a.move==='special'&&a.elaps
 function handleHits(){
  for(const e of sim.events){
   const p=sim.actors[e.attacker];
+  if(e.cue){
+   if(e.cue==='intro'){resetQuips();cinema=0;cinemaOwner=-1;$('cinema').classList.remove('active')}
+   else if(e.cue==='land'&&!prefs.soft){
+    if(sparks.length>=6)sparks.shift();
+    sparks.push({x:e.contact,at:clock,ttl:.35,ground:true,landing:true,color:'#ffbe4d'});
+    shake=Math.max(shake,.32)
+   }
+   else if(e.cue==='break'){$('callout').textContent='GRAB BREAK';callout=.6;impactSound(false,true)}
+   continue
+  }
   if(e.move==='trash'){showQuip(e,p);continue}
+  if(e.move==='grab'||e.move==='counter'){
+   p.moveLabel=e.move==='grab'?'THROW':'REVERSAL';p.labelTime=.88
+  }
   if(playType==='practice')coachHit(e,p);
   if(e.attacker===0){
    roundDamage+=e.damage;
@@ -2759,6 +3093,8 @@ function decayFx(dt){
 syncPrefs();menu();offline();
 const initialView=new URLSearchParams(location.search).get('view');
 if(initialView==='practice'){
+ const lesson=new URLSearchParams(location.search).get('drill');
+ if(Object.hasOwn(lessonNames,lesson))drill=lesson;
  $('format').value='practice';$('format').onchange();soloRound()
 }else if(initialView==='3d'||initialView==='portrait'){
  zoomFile(initialView==='portrait');showFile(selected);profile.showModal();

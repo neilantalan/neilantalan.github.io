@@ -5,8 +5,8 @@ const {randomBytes,randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const {WebSocketServer}=require('ws');
 const {FIGHTERS,Combat}=require('../combat.js');
-const BUILD='0.12.1', route='/api/v1/arena';
-const order=['jab','kick','heavy','special','trash'];
+const BUILD='0.13.0', route='/api/v1/arena';
+const order=['grab','counter','jab','kick','heavy','special','trash'];
 const waitLimit=90_000;
 function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}={}){
  const root=path.join(__dirname,'..');
@@ -71,7 +71,7 @@ function makeServer({origin=process.env.PUBLIC_ORIGIN,limit=50,log=console.info}
  }
  function output(room){
   const sim=room.sim, actors=sim.actors.map(({data,...a})=>({...a,fighter:data.id}));
-  const msg={type:'frame',tick:room.tick,arena:room.arena,actors,bolts:sim.bolts,time:sim.time,events:room.events,done:sim.done,winner:sim.done?sim.winner():null};
+  const msg={type:'frame',tick:room.tick,arena:room.arena,actors,sequence:sim.sequence,lastFinish:sim.lastFinish,bolts:sim.bolts,time:sim.time,events:room.events,done:sim.done,winner:sim.done?sim.winner():null};
   for(const [side,p] of room.players.entries())send(p,{...msg,side});
   room.events.length=0;
  }

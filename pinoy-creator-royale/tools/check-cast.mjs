@@ -38,7 +38,7 @@ for(const f of FIGHTERS){
  const opened=color.array.slice();
  pose('idle',0,1);
  assert(color.array.some((x,i)=>i%4===3&&opened[i]-x>.8),f.key+' lids');
- for(const clip of ['trash','hit','special']){
+ for(const clip of ['trash','hit','special','viral_'+f.key]){
   pose(clip,.48,0);
   assert(position.array.some((x,i)=>Math.abs(x-rest[i])>1),f.key+' '+clip);
   assert(position.array.every(Number.isFinite))
