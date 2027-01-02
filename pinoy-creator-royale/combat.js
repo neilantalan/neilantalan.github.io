@@ -1,4 +1,4 @@
-// Bardagulan Royale engine 0.12.0 — shared rules for both local and private matches.
+// Bardagulan Royale engine 0.12.1 — shared rules for both local and private matches.
 'use strict';
 const ArcadeCombat=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
@@ -130,27 +130,29 @@ const direction=(x,z)=>5+x-3*z;
 const relative=(n,dir)=>dir>0?n:n+[0,2,0,-2,2,0,-2,2,0,-2][n];
 const params=a=>a.move==='special'?a.data.finisher:MOVES[a.move];
 const buttons=['jab','kick','heavy','trash','special'];
+const ATTACK_BUFFER=.235, JUMP_BUFFER=.12;
 function sample(a,n){
  if(a.lastDir===n)return;
+ const wasUp=a.lastDir>6;
  a.lastDir=n;
- if(n>6)a.requestJump=n-8;
+ if(n>6&&!wasUp)a.jump={dir:n-8,life:JUMP_BUFFER};
+ else if(n>6&&a.jump)a.jump.dir=n-8;
  if(n===5)return;
  a.motion.push({n,life:.56});if(a.motion.length>7)a.motion.shift()
 }
-function decide(a,button){
+function decide(a,button,low){
  if(a.y>0)return button==='kick'?'airkick':button==='jab'||button==='heavy'?'airjab':null;
  const seq=a.motion.map(v=>relative(v.n,a.face)).join('');
  if(button==='heavy'&&/6[32]*23(6)?$/.test(seq))return 'rising';
  if(button==='jab'&&/2(3)?6$/.test(seq))return 'burst';
  if(button==='kick'&&/2(1)?4$/.test(seq))return 'spin';
- if(button==='kick'&&a.duo>0)return 'ender';
- if(a.crouch&&button==='kick')return 'sweep';
- if(a.crouch&&button==='jab')return 'lowjab';
+ if(low&&button==='kick')return 'sweep';
+ if(low&&button==='jab')return 'lowjab';
  if(button==='special'&&a.meter<100||button==='trash'&&a.trashCD>0)return null;
  return button
 }
 function createActor(data,id,x){
- return {id,data,x,z:0,y:0,vx:0,vy:0,face:id===0?1:-1,crouch:false,lastDir:5,motion:[],buffer:null,
+ return {id,data,x,z:0,y:0,vx:0,vy:0,face:id===0?1:-1,crouch:false,lastDir:5,motion:[],buffer:null,jump:null,
   hp:data.hp,meter:0,trashCD:0,move:null,elapsed:0,hit:false,landed:false,stun:0,block:false,combo:0,
   comboTime:0,duo:0,jabs:0,walk:0,flash:0,moveLabel:'',labelTime:0};
 }
@@ -169,7 +171,7 @@ class Combat {
   if(!a.comboTime){a.combo=0;a.jabs=0}
   for(const v of a.motion)v.life-=dt;
   while(a.motion[0]?.life<=0)a.motion.shift();
-  a.requestJump=null;
+  if(a.jump&&(a.jump.life-=dt)<=0)a.jump=null;
   for(const n of cmd.path||[])sample(a,n);
   sample(a,direction(x,z));
   if(a.buffer&&(a.buffer.life-=dt)<=0)a.buffer=null;
@@ -178,19 +180,23 @@ class Combat {
    if(!a.y){a.vy=a.vx=0;if(params(a)?.air)a.move=null}
   }
   a.block=false;
+  if(a.stun||cmd.block||z>0)a.jump=null;
   if(a.stun){a.crouch=false;a.buffer=null;return}
-  if(!a.move&&!a.y&&a.requestJump!==null&&!cmd.block){
-   a.vy=7.5;a.vx=a.requestJump*a.data.speed*1.16;a.y=.045;a.motion=[];a.duo=a.jabs=0
+  if(!a.move&&!a.y&&a.jump){
+   a.vy=7.5;a.vx=a.jump.dir*a.data.speed*1.16;a.y=.045;a.motion=[];a.duo=a.jabs=0;
+   a.jump=a.buffer=null
   }
   a.crouch=!a.y&&(a.move?!!params(a)?.low:z>0);
   if(buttons.includes(cmd.attack)){
-   const move=decide(a,cmd.attack);
-   if(move){a.buffer={move,life:.235};if(MOVES[move]?.title)a.motion=[]}
+   const move=decide(a,cmd.attack,z>0);
+   if(move){a.buffer={move,life:ATTACK_BUFFER};if(MOVES[move]?.title)a.motion=[]}
   }
-  const follow=a.buffer?.move;
+  // Resolve a buffered kick when it can start. The second jab may still be
+  // winding up at the moment the button is pressed.
+  const follow=a.buffer?.move==='kick'&&a.duo>0?'ender':a.buffer?.move;
   const cancel=a.landed&&a.move==='jab'&&a.elapsed>=.14&&['jab','kick','heavy','ender','burst','spin','rising'].includes(follow);
   if(follow&&(!a.move||cancel)&&!cmd.block&&!!a.y===!!MOVES[follow].air){
-   a.move=follow;a.elapsed=0;a.hit=false;a.landed=false;a.buffer=null;a.crouch=!!params(a).low;
+   a.move=follow;a.elapsed=0;a.hit=false;a.landed=false;a.jump=a.buffer=null;a.crouch=!!params(a).low;
    if(follow==='trash')a.trashCD=MOVES.trash.cooldown;
    if(follow==='special')a.meter=0;
    if(follow!=='jab'){a.duo=0;a.jabs=0}
@@ -212,7 +218,7 @@ class Combat {
   t.hp=Math.max(0,t.hp-damage);t.flash=.14;t.stun=blocked?.09:m.stun;
   if(!blocked){
    if(t.move==='trash'&&!t.hit)this.events.push({attacker:t.id,target:a.id,damage:0,move:'trash',interrupted:true});
-   t.move=null;t.buffer=null;t.duo=t.jabs=0;t.motion=[];
+   t.move=null;t.jump=t.buffer=null;t.duo=t.jabs=0;t.motion=[];
    a.combo++;a.comboTime=1.12;
    if(!projectile)a.landed=true;
    if(move==='jab'){a.jabs++;if(a.jabs>=2)a.duo=.56}
@@ -220,9 +226,10 @@ class Combat {
     t.vy=6.25;t.y=Math.max(.04,t.y);t.vx=1.2*a.face
    }
   }
-  const side=Math.sign(t.x-a.x)||a.face;t.x+=side*(blocked?.1:m.push||.44);
+  const side=Math.sign(t.x-a.x)||a.face,contact=t.x-side*.22;
+  t.x+=side*(blocked?.1:m.push||.44);
   a.meter=Math.min(100,a.meter+m.gain);t.meter=Math.min(100,t.meter+7);
-  this.events.push({attacker:a.id,target:t.id,damage,block:blocked,move,height:t.y+(m.low?.51:m.air?1.76:1.39)})
+  this.events.push({attacker:a.id,target:t.id,damage,block:blocked,move,side,contact,height:t.y+(m.low?.51:m.air?1.76:['kick','ender','spin'].includes(move)?1.05:1.39)})
  }
  impact(a){
   if(!a.move||a.hp<=0)return;
@@ -243,6 +250,7 @@ class Combat {
     (!m.air||a.y-t.y<=(t.crouch?.99:1.6))){
      this.strike(a,t,move,m)
    }
+   if(move==='jab'&&!a.landed)a.duo=a.jabs=0;
   }
   if(a.elapsed>=m.duration)a.move=null
  }
@@ -286,7 +294,7 @@ class TagCombat extends Combat {
  swap(i,forced=false){
   const a=this.actors[i],b=this.reserve[i];
   if(!b.hp||(!forced&&(this.tagWait[i]>0||a.move||a.stun||a.block||a.y>0)))return false;
-  Object.assign(b,{x:a.x,z:0,y:0,vy:0,vx:0,face:a.face,crouch:false,lastDir:5,buffer:null,motion:[],jabs:0,duo:0,labelTime:0,block:false,walk:0,move:null,stun:0,
+  Object.assign(b,{x:a.x,z:0,y:0,vy:0,vx:0,face:a.face,crouch:false,lastDir:5,buffer:null,jump:null,motion:[],jabs:0,duo:0,labelTime:0,block:false,walk:0,move:null,stun:0,
     launch:0,flash:0,elapsed:0,combo:0,comboTime:0,hit:false,entry:.38});
   this.bolts=this.bolts.filter(q=>q.owner!==i);this.actors[i]=b;this.reserve[i]=a;this.tagWait[i]=6;
   this.swaps.push({side:i,name:b.data.name,forced});return true

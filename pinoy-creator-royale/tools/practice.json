@@ -1,0 +1,27 @@
+{
+  "viewport": [844,390],
+  "touch": true,
+  "steps": [
+    {"expectText":["#roundLabel","TRAIN"]},
+    {"expectText":["#coachScore","0 DMG"]},
+    {"capture":"ready"},
+    {"tap":".actions .jab"},
+    {"expectText":["#coachScore","8 DMG"]},
+    {"tap":".actions .jab"},
+    {"expectText":["#coachScore","16 DMG"]},
+    {"press":"k"},
+    {"expectText":["#coachScore","33 DMG"]},
+    {"expectText":["#skill0","TATLONG TAMA"]},
+    {"capture":"combo"},
+    {"tap":"#resetDrill"},
+    {"expectText":["#coachScore","0 DMG"]},
+    {"down":"ArrowDown"},
+    {"tap":".actions .kick"},
+    {"up":"ArrowDown"},
+    {"expectText":["#coachScore","12 DMG"]},
+    {"capture":"sweep"},
+    {"press":"r"},
+    {"expectText":["#coachScore","0 DMG"]},
+    {"capture":"reset"}
+  ]
+}

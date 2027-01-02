@@ -305,3 +305,48 @@ test('viewer exposes all three outfits and both preview actions in the offline r
  assert(html.includes('model.change(f.id,wardrobe[f.key])'));
  assert(file('sw.js').includes('glb-viewer.js'))
 });
+
+test('all fighters can buffer the finisher during the second jab, in both directions',()=>{
+ for(const f of FIGHTERS)for(const side of [0,1])for(const kick of [10,15,16,22]){
+  const c=new Combat(),other=FIGHTERS[(f.id+1)%44],hits=[];
+  c.reset(side?[other,f]:[f,other],[[-.62,0],[.62,0]]);
+  for(let i=0;i<75;i++){
+   const controls=[{},{}];
+   controls[side]={attack:i===0||i===9?'jab':i===kick?'kick':''};
+   c.step(1/60,controls);
+   hits.push(...c.events);
+  }
+  assert.deepEqual(hits.map(e=>e.move),['jab','jab','ender'],f.name);
+  assert(hits.every(e=>e.attacker===side&&e.side===(side?-1:1)&&Number.isFinite(e.contact)));
+  assert.equal(c.actors[side].buffer,null);
+ }
+});
+test('blocked and ducked second jabs do not unlock the combo',()=>{
+ for(const defend of [{z:1},{block:true}])for(const reverse of [false,true]){
+  const c=duel(reverse),hits=[];
+  for(let i=0;i<77;i++){
+   tick(c,{attack:({0:'jab',21:'jab',26:'kick'})[i]||''},i>=23&&i<35?defend:{});
+   hits.push(...c.events);
+  }
+  assert.equal(hits.at(-1).move,'kick');
+  assert(!hits.some(e=>e.move==='ender'));
+  assert.equal(hits.filter(e=>!e.block&&e.move==='jab').length,1)
+ }
+});
+test('a late jump tap survives recovery once, expires early and cancels on guard',()=>{
+ for(const inputAt of [3,16])for(const cancel of [false,true]){
+  const c=duel(false,4),a=c.actors[0];let jumps=0;
+  for(let i=0;i<110;i++){
+   const grounded=!a.y;
+   tick(c,{attack:i===0?'jab':'',path:i===inputAt?[9,5]:[],block:cancel&&i===17});
+   if(grounded&&a.y>0)jumps++
+  }
+  assert.equal(jumps,!cancel&&inputAt===16?1:0);
+  assert.equal(a.jump,null)
+ }
+});
+test('a buffered down kick uses the stance at the time of the press',()=>{
+ const c=duel();
+ for(let i=0;i<42;i++)tick(c,i===0?{attack:'heavy'}:i===33?{attack:'kick',z:1}:{});
+ assert.equal(c.actors[0].move,'sweep')
+});

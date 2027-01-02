@@ -1,4 +1,6 @@
-# Bardagulan Royale · 0.12.0
+# Bardagulan Royale · 0.12.1
+
+[Practice with Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.1&view=practice#kiko) · Tap **Jab → Jab → Kick**. Yellow marks the next button. Green confirms a hit. Kong's three hits deal 33 damage after rounding. Press **Reset** or **R** to restart at close range with the same rival.
 
 [Play the solo arcade](https://neilantalan.github.io/pinoy-creator-royale/) · [Bonus Stars](https://neilantalan.github.io/pinoy-creator-royale/#tanso) · [The Kooltos](https://neilantalan.github.io/pinoy-creator-royale/#punch) · [Pencilbox Comedy](https://neilantalan.github.io/pinoy-creator-royale/#sketch)
 
@@ -6,7 +8,7 @@ Choose **Single → SINGLE 1v1**. Tap your fighter, then an opponent, then Laban
 
 ### 3D roster
 
-[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.0&view=3d#punch)
+[Inspect Kong TKO](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.1&view=portrait#kiko) · [Kween Yaslam](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.1&view=portrait#diva) · [GB Labanador](https://neilantalan.github.io/pinoy-creator-royale/?v=0.12.1&view=3d#punch)
 
 Tap **3D · 360°** on a fighter card, then drag to turn the model. Switch between **Portrait** and **Full body**. Tap the **Viral** move to watch a full-body attack. Tap **Trash Talk** to preview the gesture and read the line. The arrows browse all 44 fighters. **Use Fighter** returns to selection with that character ready to play.
 
@@ -46,7 +48,9 @@ For a character on the left facing right, roll through the following directions 
 | Low sweep | ↓ + Kick | ↓ + Kick |
 | Air kick | Jump, then Kick | Jump, then Kick |
 
-Start the three-hit chain close to the rival. Tap each next button as the previous punch lands. Motion moves do not spend Viral meter. The yellow meter powers your fighter's separate signature move.
+Start the three-hit chain close to the rival. Tap each next button as the previous punch lands. The game accepts Kick during the second jab's windup and awards the finisher if both jabs connect. Down + Kick still triggers a sweep. A quick jump input in the last 120 ms of recovery carries into the next free moment. Motion moves do not spend Viral meter. The yellow meter powers your fighter's separate signature move.
+
+Blue arcs show a block. A burst marks a hit, and the pale section of the health bar shows recent damage. In Settings, adjust camera shake from 0 to 100% or turn on **Reduce flashes & shake** to disable shake, impact flashes, camera zoom and flying sparks.
 
 | Control | Keyboard | Standard browser gamepad |
 | --- | --- | --- |
@@ -81,13 +85,31 @@ Open [the local game](http://127.0.0.1:8080/) in two windows. Each player picks 
 The Docker alternative uses the game directory as its build context.
 
 ```sh
-docker build -t bardagulan:0.12.0 .
-docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.12.0
+docker build -t bardagulan:0.12.1 .
+docker run --rm -p 127.0.0.1:8080:8080 bardagulan:0.12.1
 ```
 
 The optional Kubernetes manifest uses a single non-root pod and an internal Service. After loading the container into a test cluster, apply server/kubernetes.yaml and port-forward service/bardagulan on port 8080. The deployment deliberately recreates the pod during an upgrade, ending active matches. Schedule a quiet window.
 
 For a controlled TLS deployment, use a dedicated hostname. Set DUEL_HOST on Caddy, PUBLIC_ORIGIN on Node to the matching https origin without a trailing slash, and keep Node private. The example Caddyfile hides diagnostics. Apply an edge connection limit per client IP. The built-in address bucket sees the proxy address behind a proxy. Do not trust arbitrary forwarded IP headers. A room code only invites a second player. It cannot verify their identity.
+
+## Browser replays
+
+The development checks use [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74) by Abhishek Barali and contributors (Apache-2.0). The game runs independently of this toolkit. The local replay launcher checks the upstream runner's checksum, starts a loopback server and runs three isolated browser sessions. It prints the temporary folder containing screenshots and JSON reports. Review the screenshots for clipping or overlap.
+
+Run from this game directory with Node 22 or later. A project with the pinned runner in `.agents/skills/web-game-playtest/scripts/` and Playwright installed can run `node tools/replay.mjs` directly. For a fresh checkout, use the following commands.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+git clone --filter=blob:none --no-checkout https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git .agents/gamedev-source
+git -C .agents/gamedev-source -c core.autocrlf=false checkout --detach 1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74
+node tools/replay.mjs .agents/gamedev-source/skills/web-engines/web-game-playtest/scripts/playtest.mjs
+```
+
+- `tools/practice.json` checks confirmed hit damage, Tatlong Tama, the low sweep and two kinds of reset in landscape and portrait. The final kick uses K to keep the timed link independent of another touch locator delay.
+- `tools/playtest.json` checks team selection, tagging, pause, a switch to solo, Trash Talk and a new round with tag available again.
+- `npm --prefix server test` covers both sides of the roster and early, guarded, missed and interrupted inputs. Run it after installing the server dependencies described above.
 
 ## Deployment and recovery
 
